@@ -1,0 +1,10 @@
+{
+  "appTitle": "KONG MASTER",
+  "bottomNavigationTitle1": "HOME",
+  "bottomNavigationTitle2": "WARN",
+  "bottomNavigationTitle3": "USER",
+  "helloWorld": "Hello World!",
+  "@helloWorld": {
+    "description": "The conventional newborn programmer greeting"
+  }
+}

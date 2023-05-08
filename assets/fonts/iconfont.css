@@ -1,0 +1,31 @@
+@font-face {
+  font-family: "iconfont"; /* Project id 3644766 */
+  src: url('iconfont.woff2?t=1663039199242') format('woff2'),
+       url('iconfont.woff?t=1663039199242') format('woff'),
+       url('iconfont.ttf?t=1663039199242') format('truetype');
+}
+
+.iconfont {
+  font-family: "iconfont" !important;
+  font-size: 16px;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-WIFIxinhao-ji:before {
+  content: "\e671";
+}
+
+.icon-WIFIxinhao-ji1:before {
+  content: "\e672";
+}
+
+.icon-WIFIxinhao-ji2:before {
+  content: "\e673";
+}
+
+.icon-WIFIxinhao-ji3:before {
+  content: "\e674";
+}
+

@@ -1,0 +1,37 @@
+{
+  "id": "3644766",
+  "name": "悟空2.0",
+  "font_family": "iconfont",
+  "css_prefix_text": "icon-",
+  "description": "",
+  "glyphs": [
+    {
+      "icon_id": "3338437",
+      "name": "WIFI信号-4级",
+      "font_class": "WIFIxinhao-ji",
+      "unicode": "e671",
+      "unicode_decimal": 58993
+    },
+    {
+      "icon_id": "3338440",
+      "name": "WIFI信号-3级",
+      "font_class": "WIFIxinhao-ji1",
+      "unicode": "e672",
+      "unicode_decimal": 58994
+    },
+    {
+      "icon_id": "3338443",
+      "name": "WIFI信号-2级",
+      "font_class": "WIFIxinhao-ji2",
+      "unicode": "e673",
+      "unicode_decimal": 58995
+    },
+    {
+      "icon_id": "3338444",
+      "name": "WIFI信号-1级",
+      "font_class": "WIFIxinhao-ji3",
+      "unicode": "e674",
+      "unicode_decimal": 58996
+    }
+  ]
+}
