@@ -1,0 +1,103 @@
+/*
+ * @Author: FishHaveMine 751174479@qq.com
+ * @Date: 2023-09-09 10:36:56
+ * @LastEditors: FishHaveMine 751174479@qq.com
+ * @LastEditTime: 2023-09-12 11:31:48
+ * @FilePath: /kong_matser/lib/views/public/DropdownList.dart
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+
+import '../../unit/style.dart';
+
+class MyDropdownButtonFormField extends StatefulWidget {
+
+
+
+  MyDropdownButtonFormField(
+      {Key? key,
+      required this.changeCallBack,
+      required this.title,
+      required this.optionsList,
+      required this.initValue,
+      this.isRequired = true,this.isDisable = false,})
+      : super(key: key);
+  bool isRequired = true;
+  bool isDisable = false;
+  final String title;
+  final String initValue;
+  final List<Map<String, dynamic>> optionsList;
+  final ValueChanged<dynamic> changeCallBack;
+  @override
+  State<MyDropdownButtonFormField> createState() => _MyDropdownButtonFormFieldState();
+}
+
+class _MyDropdownButtonFormFieldState extends State<MyDropdownButtonFormField> {
+  String? _selectedOption;
+
+  List<DropdownMenuItem<String>> stringItems = [];
+  @override
+  void initState() {
+    super.initState();
+    print('widget.initValue:${widget.initValue}');
+    if(widget.initValue.isNotEmpty && widget.initValue != '--') {
+      setState(() {
+        _selectedOption = widget.initValue;
+      });
+    }
+    List<Map<String, dynamic>> items = widget.optionsList; // 原始列表
+    stringItems = items.map((item) {
+      return DropdownMenuItem<String>(
+        value: item!['value'].toString(), // 假设 Map 中有一个名为 value 的键
+        child: Text(tr(item!['label'])), // 假设 Map 中有一个名为 label 的键
+      );
+    }).toList();
+    setState(() {
+      stringItems;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      ignoring: widget.isDisable,
+      child: DropdownButtonFormField<String>(
+      menuMaxHeight: 240,
+      validator: (String? value) {
+        if (widget.isRequired) {
+          if (value == null || value.isEmpty) {
+            return '请选择';
+          } else {
+            return null;
+          }
+        } else {
+          return null;
+        }
+      },
+      decoration: InputDecoration(
+        labelText: widget.title,
+        hintText: "请输入" + widget.title,
+        labelStyle: getTipContent(context),
+        focusedBorder: const UnderlineInputBorder(
+          borderSide: BorderSide(color: Color.fromRGBO(0,0,0,0.06))
+        ),
+        enabledBorder: const UnderlineInputBorder(
+          borderSide: BorderSide(color: Color.fromRGBO(0,0,0,0.06))
+        ),
+        // prefixIcon: Icon(Icons.person)
+      ),
+      value: _selectedOption,
+      items: stringItems,
+      onChanged: (newValue) {
+        setState(() {
+          _selectedOption = newValue!;
+        });
+        widget.changeCallBack(newValue);
+      },
+      selectedItemBuilder: (BuildContext context) {
+        return stringItems;
+      },
+    ));
+  }
+}

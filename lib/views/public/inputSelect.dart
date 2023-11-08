@@ -1,0 +1,192 @@
+import 'dart:convert';
+import 'dart:ffi';
+
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:kong/unit/style.dart';
+import './bottomSelectSheet.dart';
+
+/// [ initValue ] 传入的是选项value的列表
+/// [ changeCallBack ] 修改父类的对象， [ 返回 ] 类型为List<String>的对应选项value列表
+/// [ isMultiple ] 是否多选
+/// [ title ] 标题
+/// [ optionsList ] 选项列表
+/// [ isDisable ] 是否可编辑
+///
+back() {
+  print("默认返回");
+}
+
+/// 单选多选 传入/传出都统一是 List<String> 数组，
+class inputSelect extends StatefulWidget {
+  inputSelect(
+      {Key? key,
+      required this.isMultiple,
+      required this.changeCallBack,
+      required this.title,
+      required this.optionsList,
+      required this.initValue,
+      this.isRequired = true,
+      this.isNormalStyle = true,
+      this.showBorder = false,
+      this.textColor = Colors.black,
+      this.borderColor = const Color.fromRGBO(0, 0, 0, 0.06),
+      this.isDisable = false,
+      this.isNormalStyleTextAlign = TextAlign.end,
+      this.onValidator = back})
+      : super(key: key);
+  VoidCallback onValidator = () {};
+  bool isRequired = true;
+  bool isNormalStyle = true;
+  bool showBorder = false;
+  bool isDisable = false;
+  Color textColor = Colors.black;
+  Color borderColor = const Color.fromRGBO(0, 0, 0, 0.06);
+  TextAlign isNormalStyleTextAlign = TextAlign.end;
+  final bool isMultiple;
+  final String title;
+  final List<dynamic> initValue;
+  final List<Map<String, dynamic>> optionsList;
+  final ValueChanged<dynamic> changeCallBack;
+  @override
+  State<inputSelect> createState() => _inputSelectState();
+}
+
+class _inputSelectState extends State<inputSelect> {
+  TextEditingController myController = TextEditingController();
+  List<String> labelList = []; // 显示的label列表
+  List<String> valueList = []; // 显示的label列表
+  List<String> initValueState = []; // 显示的label列表
+  bool isNormalStyle = true;
+  bool showBorder = false;
+  @override
+  void initState() {
+    super.initState();
+    isNormalStyle = widget.isNormalStyle;
+    showBorder = widget.showBorder;
+
+    for (var item in widget.initValue) {
+      initValueState.add(item.toString());
+    }
+    widget.optionsList.forEach((item) => {
+          valueList.add(item['label'].toString()),
+          if (initValueState.indexOf(item['value'].toString()) != -1)
+            {labelList.add(item['label'].toString())}
+        });
+    myController.text =
+        labelList.toString().replaceAll('[', '').replaceAll(']', '');
+  }
+
+  @override
+  void dispose() {
+    // TODO: implement dispose
+    myController.dispose();
+    super.dispose();
+  }
+
+  void updataInitValue(value) {
+    initValueState = value;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      onTap: () async {
+        if (!widget.isDisable) {
+          List<Map<String, dynamic>> _options = widget.optionsList;
+          Future<sheetBack?> selectedIndex = await showCustomModalBottomSheet(
+              isMultiple: widget.isMultiple,
+              context,
+              _options,
+              baseValue: initValueState,
+              titleName: widget.title);
+          int choose = 0;
+          selectedIndex.then((value) => {
+                if (value != null)
+                  { print('TextFormField back :${value.indexValue}'),
+                    myController.text = '',
+                    value?.indexValue!.asMap().forEach((key, value) {
+                      // [ isMultiple ] 为 true 多选，显示多个标签
+                      if (widget.isMultiple) {
+                        myController.text +=
+                            value != -1 && _options[value!] != null? _options[value!]['label'].toString().tr() + ',': '';
+                      } else {
+                        // [ isMultiple ] 为 false 单选，显示单个标签
+                        myController.text =
+                            value != -1 && _options[value!] != null?  _options[value!]['label'].toString().tr(): '';
+                      }
+                    }),
+                    updataInitValue(value?.baseValue as List<String>),
+                    widget.changeCallBack(widget.isMultiple
+                        ? value?.baseValue as List<String>
+                        : value?.baseValue![0])
+                  }
+                // myController.text = _options[value!]['value'].toString(),
+                // widget.changeCallBack(value)
+              });
+        }
+      },
+      readOnly: true,
+      controller: myController,
+      style: TextStyle(
+        color: widget.textColor,
+      ),
+      decoration: isNormalStyle
+          ? showBorder
+              ? InputDecoration(
+                  labelText: tr(widget.title),
+                  hintText: "请输入" + tr(widget.title),
+                  labelStyle: getTipContent(context),
+                  filled: true,
+                  fillColor: Theme.of(context).backgroundColor,
+                  border: const OutlineInputBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(10)),
+                  ))
+              : InputDecoration(
+                  labelText: tr(widget.title),
+                  hintText: "请输入" + tr(widget.title),
+                                        labelStyle: getTipContent(context),
+                                        focusedBorder:
+                                             UnderlineInputBorder(
+                                                borderSide: BorderSide(
+                                                    color: widget.borderColor)),
+                                        enabledBorder:
+                                             UnderlineInputBorder(
+                                                borderSide: BorderSide(
+                                                    color: widget.borderColor)),
+                  // prefixIcon: Icon(Icons.person)
+                )
+          : InputDecoration(
+              isDense: true,
+              contentPadding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+              focusColor: Colors.transparent,
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(0.0),
+                borderSide:
+                    const BorderSide(color: Colors.transparent, width: 1.0),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderSide:
+                    const BorderSide(color: Colors.transparent, width: 1.0),
+                borderRadius: BorderRadius.circular(0.0),
+              ),
+              fillColor: Colors.transparent,
+            ),
+      textAlign:
+          isNormalStyle ? TextAlign.start : widget.isNormalStyleTextAlign,
+      validator: (String? value) {
+        if (widget.isRequired) {
+          if (value == null || value.isEmpty || myController.text == '') {
+            widget.onValidator();
+            return '请选择';
+          } else {
+            return null;
+          }
+        } else {
+          return null;
+        }
+      },
+      onSaved: (value) {},
+    );
+  }
+}

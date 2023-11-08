@@ -1,0 +1,116 @@
+POST接口: /auth/token
+用途：登录
+用法:
+axios.post('https://your_device_IP/auth/token', {username:"admin", password:"123AB@ab"}, { timeout: 5000}).then(response => {
+        if(response && response.data && response.data.access_token){
+            console.log(response.data);
+            var token = response.data.access_token //保存这个token
+        }else{
+            console.log("登录失败")
+        }
+    }).catch(error => {                
+        console.log("登录失败")
+    })
+
+POST接口: /flows/bin
+用途：上传流程程序
+注意：上传流程后，设备会重新加载流程，需要一定时间，可以延时几秒后，通过/debug GET接口获取点位信息，可以获取到点位信息表示流程已经重新加载并启动
+用法：参考 configflow.js
+
+POST接口: /user/file
+用途：上传自定义数据
+用法:
+axios.post('https://your_device_IP/user/file',
+    user_file_u8_arr, //可以是任意文件数据的字节数组, 少于(1024*1024-4096)个字节
+        { 
+        timeout: 10000, //因为擦除flash很耗时间,这个超时等待时间要足够
+        headers: {
+            "Accept":"application/json",
+            "Authorization": "Bearer "+token,  //要先登录获取token
+            "Content-Type":"application/octet-stream"
+            }
+    }).then(function (response) {
+        console.log(response.data);
+    }).catch(function (error) {
+        console.log(error);
+    });
+
+GET接口: /user/file
+用途：获取自定义数据,返回通过【上传自定义数据】接口上传的数据
+用法:
+axios.get('https://your_device_IP/user/file',
+        { 
+        timeout: 5000,
+        responseType: 'arraybuffer', /*接口返回数据不做其它处理*/
+        headers: {
+            "Accept":"application/json",
+            "Authorization": "Bearer "+token,  //要先登录获取token
+            "Content-Type":"application/octet-stream"
+        }
+    }).then(function (response) {
+        console.log(response.data);/*打印原始数据*/
+    }).catch(function (error) {
+        console.log(error);
+    });
+
+GET接口: /debug
+用途：获取节点(点位)实时运行数据
+注意：
+1.这个接口不需要登录验证
+2.每次调用接口返回的节点数量和节点都可能不一样，节点较多时，需要调用多次才可以获取整个系统的全部节点数据
+用法:
+axios.get('https://your_device_IP/debug',
+        { 
+        timeout: 1000,
+        headers: {
+            "Accept":"application/json",
+            "Content-Type":"application/octet-stream"
+        }
+    }).then(function (response) {
+        console.log(response.data);
+    }).catch(function (error) {
+        console.log(error);
+    });
+
+response.data示例数据：
+    {"pt":0,"count":4,"data":[ "1|0|8c9f7a|1|0|0.000","1|0|61e286|3|0|0.000","3|0|8c9f7a|1|0|0.000","3|0|61e286|3|0|0.000"]}
+数据说明:
+    pt: 不需要使用
+    count：所有设备的所有节点合计数量,不代表本次返回的节点数量
+    data:
+        "1|0|8c9f7a|1|0|0.000" ---> "device_id|app_id|node_id|node_state|node_outOfService|node_value"
+        node_state: 1:正常；2:已经1分钟未更新；3:超时未更新 (其它值无效/异常)
+        node_outOfService: 0:正常；1:处于强制模式 (其它值无效/异常)
+
+
+POST接口: /debug
+用途：获取节点(点位)实时运行数据
+注意：
+1.每次只能设置一个点
+用法:
+axios.post('https://your_device_IP/debug',
+        {
+            devid: 2,  /* 0 ~ 5 */
+            nodeid: "3aa4221",
+            /* 
+            outofs:
+                0:设置为正常模式,并将value设置为输出,只有bacnet可写点才可以设置输出值,其它类型点位无效，该操作将按最低优先级写入bacnet点；
+                1:设置为强制模式,并将value设置为输出.流程更新或者重启后将会自动退出强制模式；
+                其它值无效
+            */            
+            outofs: 0,
+            value: 0,   /* 32位浮点数 */
+        },/*传JSON数据,区分大小写*/
+        { 
+        timeout: 500,
+        headers: {
+            "Accept":"application/json",
+            "Authorization": "Bearer "+token,  //要先登录获取token
+            "Content-Type":"application/octet-stream"
+        }
+    }).then(function (response) {
+        
+    }).catch(function (error) {
+        console.log(error); //返回任何错误都表示设置失败
+    });
+

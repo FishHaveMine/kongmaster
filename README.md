@@ -1,3 +1,11 @@
+<!--
+ * @Author: FishHaveMine 751174479@qq.com
+ * @Date: 2022-08-25 10:25:23
+ * @LastEditors: FishHaveMine 751174479@qq.com
+ * @LastEditTime: 2023-08-31 17:24:49
+ * @FilePath: /kong_matser/README.md
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+-->
 # kong_matser
 
 A new Flutter project.
@@ -14,3 +22,24 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+
+
+# 功能清单
+基本功能
+1.kongclub账号登录
+2.获取kongclub admin账号上传的配置文件（ Product_Model.json 、 ddsflow_20230424135150.json 等）
+
+DDS系列
+1.系统配置（适配IO\温控器设备配置）
+  NFC获取设备的JSON配置，并按JSON内的model字段判断连接的设备类型，并跳转到配置表单页面；
+  配置结束后反写JSON回设备；
+2.WIFI-AP
+  判断手机是否已经连接WiFi，如果是则直接跳转设备点表配置页面；如果不是，则跳转到NFC读取页面进行开启WiFi；
+3.模拟配置
+  模拟设备点表配置
+4.离线配置
+  将手机本地的配置信息文件进行管理（删除、上传到云端）；
+  同步云端个人配置文件；
+
+wukong系列
+（通过蓝牙链接设备并进行配置、初版搬迁功能）

@@ -1,0 +1,14 @@
+<svg width="800" height="600" xmlns="http://www.w3.org/2000/svg">
+
+ <g>
+  <title>Layer 1</title>
+  <line stroke-linecap="undefined" stroke-linejoin="undefined" id="svg_1" y2="232" x2="688" y1="234" x1="54" stroke="#000" fill="none"/>
+  <line stroke-linecap="undefined" stroke-linejoin="undefined" id="svg_3" y2="329" x2="690" y1="331" x1="56" stroke="#000" fill="none"/>
+  <rect id="svg_5" height="208" width="103" y="174" x="690" stroke="#000" fill="none"/>
+  <path id="svg_7" d="m604,268c-19.8895,0 -36,-15.66298 -36,-35c0,-19.33702 16.1105,-35 36,-35c19.8895,0 36,15.66298 36,35c0,19.33702 -16.1105,35 -36,35z" opacity="undefined" stroke="#000" fill="#ffffff"/>
+  <text xml:space="preserve" text-anchor="start" font-family="Noto Sans JP" font-size="24" stroke-width="0" id="svg_10" y="188" x="552" stroke="#000" fill="#000000">空调开关</text>
+  <rect id="svg_11" height="86" width="67" y="190" x="327" stroke-width="0" stroke="#000" fill="#0000bf"/>
+  <rect id="svg_14" height="188" width="57" y="187" x="191" stroke-width="0" stroke="#000" fill="#ffff00"/>
+  <text xml:space="preserve" text-anchor="start" font-family="Noto Sans JP" font-size="24" id="svg_15" y="181" x="336" stroke-width="0" stroke="#000" fill="#000000">风机</text>
+ </g>
+</svg>

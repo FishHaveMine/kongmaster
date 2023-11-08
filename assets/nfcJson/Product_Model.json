@@ -1,0 +1,1296 @@
+{
+"fileInform": {
+    "version": "1.00.20230517"
+},
+
+"productList": [
+    {
+        "label": "mainModelv1",
+        "modelname": "mainModelv1",
+        "tag": [],
+        "property": {
+            "1": {
+                "support": [
+                    {
+                        "label": "1:DI",
+                        "name": "",
+                        "channelType": [
+                            "input",
+                            "1"
+                        ]
+                    },
+                    {
+                        "label": "1:NTC10K type2",
+                        "name": "",
+                        "channelType": [
+                            "input",
+                            "5"
+                        ]
+                    },
+                    {
+                        "label": "1:NTC10K type3",
+                        "name": "",
+                        "channelType": [
+                            "input",
+                            "6"
+                        ]
+                    }
+                ] 
+            },
+            "3": {
+                "support": [
+                    {
+                        "label": "3:DI",
+                        "name": "",
+                        "channelType": [
+                            "input",
+                            "1"
+                        ]
+                    },
+                    {
+                        "label": "3:NTC10K type2",
+                        "name": "",
+                        "channelType": [
+                            "input",
+                            "5"
+                        ]
+                    },
+                    {
+                        "label": "3:NTC10K type3",
+                        "name": "",
+                        "channelType": [
+                            "input",
+                            "6"
+                        ]
+                    }
+                ]  
+            },
+            "2": {
+                "support": [
+                    {
+                        "label": "2:0-10V",
+                        "name": "",
+                        "channelType": [
+                            "input",
+                            "2"
+                        ]
+                    }
+                ] 
+            },
+            "4": {
+                "support": [
+                    {
+                        "label": "4:AI 0-10V",
+                        "name": "",
+                        "channelType": [
+                            "input",
+                            "2"
+                        ]
+                    }
+                ] 
+            },
+            "17": {
+                "support": [
+                    {
+                        "label": "17:AO 0-10V",
+                        "name": "",
+                        "channelType": [
+                            "output",
+                            "2"
+                        ]
+                    }
+                ] 
+            },
+            "18": {
+                "support": [
+                    {
+                        "label": "18:AO 0-10V",
+                        "name": "",
+                        "channelType": [
+                            "output",
+                            "2"
+                        ]
+                    }
+                ] 
+            },
+            
+            "15": {
+                "support": [
+                    {
+                        "label": "innerT",
+                        "name": "",
+                        "channelType": [
+                            "input",
+                            "14"
+                        ]
+                    }
+                ] 
+            }
+        },
+        "unique": true
+    },
+    {
+        "label": "sensorTHv1",
+        "modelname": "sensorTHv1",
+        "tag": [
+            "airTH"
+        ],
+        "property": {
+            "1": {
+                "support": [
+                    {
+                        "label": "Temperature",
+                        "name": "Temperature",
+                        "function":["temperature"],
+                        "channelType": [
+                            "input",
+                            "14"
+                        ]
+                    }
+                ] 
+            },
+            "2": {
+                "support": [
+                    {
+                        "label": "Humidity",
+                        "name": "Humidity",
+                        "function":["humidity"],
+                        "channelType": [
+                            "input",
+                            "15"
+                        ]
+                    }
+                ] 
+            }
+        },
+        "unique": false
+    },
+    {
+        "label": "actuatorIOModelv1",
+        "modelname": "actuatorIOModelv1",
+        "tag": [
+            "actuator","damper"
+        ],
+        "property": {
+            "1": {
+                "support": [
+                    {
+                        "label": "AI:0-10V",
+                        "name": "AI:0-10V",
+                        "function":["feedback"],
+                        "channelType": [
+                            "input",
+                            "2"
+                        ]
+                    }
+                ] 
+            },
+            "2": {
+                "support": [
+                    {
+                        "label": "AO:0-10V",
+                        "name": "AO:0-10V",
+                        "function":["adjustment"],
+                        "channelType": [
+                            "output",
+                            "2"
+                        ]
+                    }
+                ] 
+            }
+        },
+        "unique": false
+    },
+    {
+        "label": "machineIOModelv1",
+        "modelname": "machineIOModelv1",
+        "tag": [
+            "fan",
+            "pump"
+        ],
+        "property": {
+            "1": {
+                "support": [
+                    {
+                        "label": "1:DI",
+                        "name": "1:DI",
+                        "function":["running"],
+                        "property": [
+                            "input",
+                            "1"
+                        ]
+                    }
+                ] 
+            },
+            "2": {
+                "support": [
+                    {
+                        "label": "2:DI",
+                        "name": "2:DI",
+                        "function":["fault"],
+                        "property": [
+                            "input",
+                            "1"
+                        ]
+                    }
+                ] 
+            },
+            "3": {
+                "support": [
+                    {
+                        "label": "3:DI",
+                        "name": "3:DI",
+                        "function":["localRemote"],
+                        "property": [
+                            "input",
+                            "1"
+                        ]
+                    }
+                ] 
+            },
+            "4": {
+                "support": [
+                    {
+                        "label": "4:DI",
+                        "name": "4:DI",
+                        "function":[],
+                        "property": [
+                            "input",
+                            "1"
+                        ]
+                    }
+                ] 
+            },
+            "5": {
+                "support": [
+                    {
+                        "label": "5:AO",
+                        "name": "5:AO",
+                        "function":["adjustment"],
+                        "property": [
+                            "output",
+                            "2"
+                        ]
+                    }
+                ] 
+            },
+            "6": {
+                "support": [
+                    {
+                        "label": "6:AI",
+                        "name": "6:AI",
+                        "function":["feedback"],
+                        "property": [
+                            "input",
+                            "2"
+                        ]
+                    }
+                ] 
+            },
+            "7": {
+                "support": [
+                    {
+                        "label": "7:DO",
+                        "name": "7:DO",
+                        "function":["ctrl"],
+                        "property": [
+                            "output",
+                            "1"
+                        ]
+                    }
+                ] 
+            },
+            "8": {
+                "support": [
+                    {
+                        "label": "8:DQ",
+                        "name": "8:DQ",
+                        "property": [
+                            "output",
+                            "6"
+                        ]
+                    }
+                ] 
+            },
+            "9": {
+                "support": [
+                    {
+                        "label": "9:DQ",
+                        "name": "9:DQ",
+                        "property": [
+                            "output",
+                            "6"
+                        ]
+                    }
+                ] 
+            },
+            "10": {
+                "support": [
+                    {
+                        "label": "10:DQ",
+                        "name": "10:DQ",
+                        "property": [
+                            "output",
+                            "6"
+                        ]
+                    }
+                ] 
+            },
+            "11": {
+                "support": [
+                    {
+                        "label": "11:DQ",
+                        "name": "11:DQ",
+                        "property": [
+                            "output",
+                            "6"
+                        ]
+                    }
+                ] 
+            }
+        },
+        "unique": false
+    }
+],
+    "channelType": {
+        "input": {
+            
+            "1": {
+                "label": "type_DI",
+                "options": [
+                    {
+                        "label": "reverse",
+                        "name": "reverse",
+                        "optionType": "select",
+                        "options": [
+                            false,
+                            true
+                        ]
+                    } 
+                ]
+            },
+            "2": {
+                "label": "type_AI_0010V",
+                "options": [
+                    {
+                        "label": "engMax",
+                        "name": "engMax",
+                        "optionType": "number",
+                        "options": 100
+                    }, 
+                    {
+                        "label": "engMin",
+                        "name": "engMin",
+                        "optionType": "number",
+                        "options": 0
+                    } 
+                ]
+            },
+            "3": {
+                "label": "type_AI_0020mA",
+                "options": [
+                    {
+                        "label": "engMax",
+                        "name": "engMax",
+                        "optionType": "number",
+                        "options": 100
+                    }, 
+                    {
+                        "label": "engMin",
+                        "name": "engMin",
+                        "optionType": "number",
+                        "options": 0
+                    } 
+                ]
+            },
+            "4": {
+                "label": "type_AI_0420mA",
+                "options": [
+                    {
+                        "label": "engMax",
+                        "name": "engMax",
+                        "optionType": "number",
+                        "options": 100
+                    }, 
+                    {
+                        "label": "engMin",
+                        "name": "engMin",
+                        "optionType": "number",
+                        "options": 0
+                    } 
+                ]
+            },
+            "5": {
+                "label": "NTC10k_type2"
+            },
+            "6": {
+                "label": "NTC10k_type3"
+            },
+            "7": {
+                "label": "NTC100k"
+            },
+            "8": {
+                "label": "Pt1000"
+            },
+            "9": {
+                "label": "LG-NI1000"
+            },
+            "10": {
+                "label": "type_AI_0210V",
+                "options": [
+                    {
+                        "label": "engMax",
+                        "name": "engMax",
+                        "optionType": "number",
+                        "options": 100
+                    }, 
+                    {
+                        "label": "engMin",
+                        "name": "engMin",
+                        "optionType": "number",
+                        "options": 0
+                    } 
+                ]
+            },
+            "14": {
+                "label": "Temperature",
+                "type": "type_Temperature"
+            },
+            "15": {
+                "label": "Humidity",
+                "type": "type_Humidity"
+            },
+            "16": {
+                "label": "CO2",
+                "type": "type_CO2"
+            }
+        },
+        "output": {
+            "1": {
+                "label": "type_DO",
+                "options": [
+                    {
+                        "label": "reverse",
+                        "name": "reverse",
+                        "optionType": "select",
+                        "options": [
+                            false,
+                            true
+                        ]
+                    } 
+                ]
+            },
+            "2": {
+                "label": "type_AO_0010V",
+                "options": [
+                    {
+                        "label": "engMax",
+                        "name": "engMax",
+                        "optionType": "number",
+                        "options": 100
+                    }, 
+                    {
+                        "label": "engMin",
+                        "name": "engMin",
+                        "optionType": "number",
+                        "options": 0
+                    } 
+                ]
+            },
+            "3": {
+                "label": "type_AO_0420mA",
+                "options": [
+                    {
+                        "label": "engMax",
+                        "name": "engMax",
+                        "optionType": "number",
+                        "options": 100
+                    }, 
+                    {
+                        "label": "engMin",
+                        "name": "engMin",
+                        "optionType": "number",
+                        "options": 0
+                    } 
+                ]
+            },
+            "4": {
+                "label": "type_AO_0210V",
+                "options": [
+                    {
+                        "label": "engMax",
+                        "name": "engMax",
+                        "optionType": "number",
+                        "options": 100
+                    }, 
+                    {
+                        "label": "engMin",
+                        "name": "engMin",
+                        "optionType": "number",
+                        "options": 0
+                    } 
+                ]
+            },
+            "5": {
+                "label": "type_AO_0020mA",
+                "options": [
+                    {
+                        "label": "engMax",
+                        "name": "engMax",
+                        "optionType": "number",
+                        "options": 100
+                    }, 
+                    {
+                        "label": "engMin",
+                        "name": "engMin",
+                        "optionType": "number",
+                        "options": 0
+                    } 
+                ]
+            }
+        }
+    },
+    "applicationSelectList": [
+        {
+            "label": "app01-名称",
+            "name": "app01",
+            "description": "" 
+        },
+        {
+            "label": "app02-名称",
+            "name": "app02",
+            "description": "" 
+        },
+        {
+            "label": "app03-名称",
+            "name": "app03",
+            "description": "" 
+        },
+        {
+            "label": "app04-名称",
+            "name": "app04",
+            "description": "" 
+        },
+        {
+            "label": "app05-名称",
+            "name": "app05",
+            "description": "" 
+        }
+    ],
+    "objectDetail": [
+        {
+            "label": "DEV_MC",
+            "properties": {
+                "optionType": "1",
+                "options": {
+                    "0": {
+                        "label": "Off"
+                    },
+                    "1": {
+                        "label": "On"
+                    }
+                },
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SA_T_PID_PGAIN",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SA_T_PID_IGAIN",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SA_T_PID_DGAIN",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SA_T_PID_DB",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "5"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "CV_U_SP",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "CV_L_SP",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SA_P_PID_PGAIN",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SA_P_PID_IGAIN",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SA_P_PID_DGAIN",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SA_P_PID_DB",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SF_FrqU_SP",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "50"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SF_FrqL_SP",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "50"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "RA_CO2_PID_PGAIN",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "RA_CO2_PID_IGAIN",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "RA_CO2_PID_DGAIN",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "RA_CO2_PID_DB",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "FAD_U_SP",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "FAD_L_SP",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "RAD_U_SP",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "RAD_L_SP",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "RAD_Fix",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0.5",
+                    "maxValue": "4"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "DT_S_SP",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "1000"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "DT_AFP_SP",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "1000"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SF_Run",
+            "properties": {
+                "optionType": "4",
+                "options": {
+                    "0": {
+                        "label": "Run"
+                    },
+                    "1": {
+                        "label": "Stop"
+                    }
+                },
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SF_F",
+            "properties": {
+                "optionType": "4",
+                "options": {
+                    "0": {
+                        "label": "Normal"
+                    },
+                    "1": {
+                        "label": "Fault"
+                    }
+                },
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SA_T_SP",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "50"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SA_P_SP",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "1000"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "RA_CO2_SP",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "1000"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "Season_SP",
+            "properties": {
+                "optionType": "1",
+                "options": {
+                    "0": {
+                        "label": "Cooling"
+                    },
+                    "1": {
+                        "label": "Heating"
+                    }
+                },
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "Alarm_Reset",
+            "properties": {
+                "optionType": "1",
+                "options": {
+                    "0": {
+                        "label": "Off"
+                    },
+                    "1": {
+                        "label": "Reset"
+                    }
+                },
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "Alarm",
+            "properties": {
+                "optionType": "4",
+                "options": {
+                    "0": {
+                        "label": "Normal"
+                    },
+                    "1": {
+                        "label": "Alarm"
+                    }
+                },
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "AFP_Alarm",
+            "properties": {
+                "optionType": "4",
+                "options": {
+                    "0": {
+                        "label": "Normal"
+                    },
+                    "1": {
+                        "label": "Fault"
+                    }
+                },
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SA_T",
+            "properties": {
+                "optionType": "6",
+                "options": {
+                    "minValue": "",
+                    "maxValue": ""
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SA_RH",
+            "properties": {
+                "optionType": "6",
+                "options": {
+                    "minValue": "",
+                    "maxValue": ""
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SA_P",
+            "properties": {
+                "optionType": "6",
+                "options": {
+                    "minValue": "",
+                    "maxValue": ""
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "RA_T",
+            "properties": {
+                "optionType": "6",
+                "options": {
+                    "minValue": "",
+                    "maxValue": ""
+                },
+                "resolution": "1",
+                "resolution": "1",
+                "stepLength": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "RA_RH",
+            "properties": {
+                "optionType": "6",
+                "options": {
+                    "minValue": "",
+                    "maxValue": ""
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "RA_CO2",
+            "properties": {
+                "optionType": "6",
+                "options": {
+                    "minValue": "",
+                    "maxValue": ""
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SF_CSt",
+            "properties": {
+                "optionType": "1",
+                "options": {
+                    "0": {
+                        "label": "Off"
+                    },
+                    "1": {
+                        "label": "On"
+                    }
+                },
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SF_Frq_Cst",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "50"
+                },
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SF_FrqFB",
+            "properties": {
+                "optionType": "6",
+                "options": {
+                    "minValue": "",
+                    "maxValue": ""
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "CV_Cst",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "CV_FB",
+            "properties": {
+                "optionType": "6",
+                "options": {
+                    "minValue": "",
+                    "maxValue": ""
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "FAD_Cst",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "FAD_FB",
+            "properties": {
+                "optionType": "6",
+                "options": {
+                    "minValue": "",
+                    "maxValue": ""
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "RAD_Cst",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "RAD_FB",
+            "properties": {
+                "optionType": "6",
+                "options": {
+                    "minValue": "",
+                    "maxValue": ""
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "PFil",
+            "properties": {
+                "optionType": "4",
+                "options": {
+                    "0": {
+                        "label": "Clear"
+                    },
+                    "1": {
+                        "label": "Block"
+                    }
+                },
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SFil",
+            "properties": {
+                "optionType": "4",
+                "options": {
+                    "0": {
+                        "label": "Clear"
+                    },
+                    "1": {
+                        "label": "Block"
+                    }
+                },
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SF_DP",
+            "properties": {
+                "optionType": "4",
+                "options": {
+                    "0": {
+                        "label": "Non-DP"
+                    },
+                    "1": {
+                        "label": "DP"
+                    }
+                },
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "AFP",
+            "properties": {
+                "optionType": "4",
+                "options": {
+                    "0": {
+                        "label": "Normal"
+                    },
+                    "1": {
+                        "label": "Over cold"
+                    }
+                },
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "AFP_Enable",
+            "properties": {
+                "optionType": "1",
+                "options": {
+                    "0": {
+                        "label": "Disable"
+                    },
+                    "1": {
+                        "label": "Enable"
+                    }
+                },
+                "defaultValue": ""
+            }
+        }
+    ]}

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 16.0.0, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg version="1.1" id="图层_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 width="207.887px" height="115.417px" viewBox="0 0 207.887 115.417" style="enable-background:new 0 0 207.887 115.417;"
+	 xml:space="preserve">
+<circle style="fill:#073368;" cx="56.8" cy="58.617" r="56.8"/>
+<circle style="fill:#3A8FFA;" cx="61.04" cy="56.8" r="56.8"/>
+<rect x="61.04" style="fill:#3A8FFA;" width="90.652" height="57.406"/>
+<circle style="fill:#073368;" cx="60.435" cy="56.8" r="37.701"/>
+<g>
+	<path style="fill:#1ED88D;" d="M60.791,30.645c-4.276,7.305-2.602,16.926,0,26.761h-2.851c-8.517-3.563-15.287-9.051-18.601-18.316
+		C45.504,33.959,52.524,30.645,60.791,30.645z"/>
+	<path style="fill:#1ED88D;" d="M33.603,57.655c7.447,4.24,17.175,2.53,27.188,0v2.851c-3.635,8.41-9.193,15.038-18.601,18.316
+		C36.988,72.764,33.603,65.851,33.603,57.655z"/>
+	<path style="fill:#1ED88D;" d="M61.219,83.312c4.275-7.305,2.601-16.926,0-26.761h2.851c8.517,3.563,15.287,9.051,18.601,18.315
+		C76.505,80.069,69.557,83.312,61.219,83.312z"/>
+	<path style="fill:#1ED88D;" d="M88.407,56.301c-7.447-4.241-17.176-2.53-27.188,0V53.45c3.635-8.409,9.193-15.037,18.601-18.315
+		C85.093,41.264,88.407,48.141,88.407,56.301z"/>
+	
+		<animateTransform  fill="remove" type="rotate" restart="always" calcMode="linear" additive="replace" accumulate="none" repeatCount="indefinite" dur="1s" to="360 61.04 56.8" from="0 61.04 56.8" attributeType="XML" attributeName="transform">
+		</animateTransform>
+</g>
+<ellipse style="fill:#1ED88D;" cx="61.575" cy="56.693" rx="5.38" ry="5.309"/>
+<polygon style="fill:#073368;" points="151.693,57.406 145.635,61.041 117.841,61.041 117.841,57.406 "/>
+<polygon style="fill:#1E9CD7;" points="186.115,27.082 198.408,27.082 198.408,23.447 207.887,29.184 198.408,34.422 
+	198.408,31.037 186.115,31.286 "/>
+<polygon style="fill:#1E9CD7;" points="163.773,18.138 175.959,18.138 175.959,14.503 185.473,20.24 175.959,25.478 175.959,22.093 
+	163.773,22.342 "/>
+<polygon style="fill:#1E9CD7;" points="163.773,35.277 175.959,35.277 175.959,31.643 185.473,37.415 175.959,42.653 
+	175.959,39.268 163.773,39.518 "/>
+</svg>

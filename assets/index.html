@@ -1,0 +1,448 @@
+<html>
+
+
+<head>
+  <title>My Local HTML File</title>
+</head>
+
+
+<body>
+  <button onclick="getValue">测试</button>
+  <svg width="800" height="600" xmlns="http://www.w3.org/2000/svg">
+    <g>
+      <title>Layer 1</title>
+      <line stroke-linecap="undefined" stroke-linejoin="undefined" id="svg_1" y2="232" x2="688" y1="234" x1="54"
+        stroke="#000" fill="none" />
+      <line stroke-linecap="undefined" stroke-linejoin="undefined" id="svg_3" y2="329" x2="690" y1="331" x1="56"
+        stroke="#000" fill="none" />
+      <rect id="svg_5" height="208" width="103" y="174" x="690" stroke="#000" fill="none" />
+      <path id="svg_7"
+        d="m604,268c-19.8895,0 -36,-15.66298 -36,-35c0,-19.33702 16.1105,-35 36,-35c19.8895,0 36,15.66298 36,35c0,19.33702 -16.1105,35 -36,35z"
+        opacity="undefined" stroke="#000" fill="#ffffff" />
+      <text xml:space="preserve" text-anchor="start" font-family="Noto Sans JP" font-size="24" stroke-width="0"
+        id="svg_10" y="188" x="552" stroke="#000" fill="#000000">空调开关</text>
+      <rect id="svg_11" height="86" width="67" y="190" x="327" stroke-width="0" stroke="#000" fill="#0000bf" />
+      <rect id="svg_14" height="188" width="57" y="187" x="191" stroke-width="0" stroke="#000" fill="#ffff00" />
+      <text xml:space="preserve" text-anchor="start" font-family="Noto Sans JP" font-size="24" id="svg_15" y="181"
+        x="336" stroke-width="0" stroke="#000" fill="#000000">风机</text>
+    </g>
+  </svg>
+
+
+  <script type="text/javascript">
+    function getValue () {
+      console.log('------------------ getValue ------------------ ')
+      try {
+        const Http = new XMLHttpRequest();
+        const url = 'http://192.168.100.150:8090/api/Dataone';
+        Http.open("GET", url);
+        Http.send();
+        Http.onreadystatechange = (e) => {
+          console.log(Http.responseText)
+        }
+      } catch (error) {
+        console.log('getValue error ' + error)
+      }
+    }
+
+    setInterval(() => {
+      getValue()
+    }, 1000);
+
+    //获取UTF8字符串的字节数组
+    function getUTF8StringBytes (str) {
+      var bytes = [];
+      if (str && typeof str === 'string') {
+        if (str.length > 0) {
+          for (var i = 0; i < str.length; i++) {
+            var c = str.substr(i, 1)
+            var ec = encodeURI(c)
+            if (c === ec) {
+              //ASCII(单字节)
+              bytes.push(c.charCodeAt(0))
+            } else {
+              //UTF8
+              var p = ec.substr(1).split('%')
+              for (var j = 0; j < p.length; j++) {
+                bytes.push(parseInt(p[j], 16))
+              }
+            }
+          }
+        }
+      }
+      return bytes
+    }
+
+
+    function config_node_property (n, prop, value) {
+      if (n && prop && Array.isArray(n.bin)) {
+        if (prop.type === 'int32_t' || prop.type === 'int16_t' || prop.type === 'int8_t') {
+          if (typeof value === "undefined" || isNaN(value)) {
+            //判断是否有效
+            throw new Error("配置值无效: " + n.name + "." + prop.name)
+          } else {
+            //转整形
+            var v = parseInt(value)
+            var num = Number(value)
+            if (v !== num) {
+              //判断是否浮点
+              throw new Error("配置值错误: " + n.name + "." + prop.name)
+            } else {
+              if (prop.offset >= 0 && (prop.offset + prop.bytes) < n.bin.length) {
+                for (var b = 0; b < prop.bytes && b < 4; b++) {
+                  //修改字节数据(小端模式)
+                  n.bin[prop.offset + b] = (v >> (b * 8)) & 0x000000ff;
+                }
+              } else {
+                throw new Error("应用配置有误: " + n.name + "." + prop.name)
+              }
+            }
+          }
+        } else if (prop.type === 'uint32_t' || prop.type === 'uint16_t' || prop.type === 'uint8_t') {
+          if (typeof value === "undefined" || isNaN(value)) {
+            //判断是否有效
+            throw new Error("配置值无效: " + n.name + "." + prop.name)
+          } else {
+            //转整形
+            var v = parseInt(value)
+            var num = Number(value)
+            if (v !== num || v < 0) {
+              //判断是否浮点
+              throw new Error("配置值错误: " + n.name + "." + prop.name)
+            } else {
+              if (prop.offset >= 0 && (prop.offset + prop.bytes) < n.bin.length) {
+                for (var b = 0; b < prop.bytes && b < 4; b++) {
+                  //修改字节数据(小端模式)
+                  n.bin[prop.offset + b] = (v >> (b * 8)) & 0x000000ff;
+                }
+              } else {
+                throw new Error("应用配置有误: " + n.name + "." + prop.name)
+              }
+            }
+          }
+        } else if (prop.type === 'boolean') {
+          if (typeof value !== "boolean") {
+            //判断是否有效
+            throw new Error("配置值无效: " + n.name + "." + prop.name)
+          } else {
+            var v = value === true ? 1 : 0
+            if (prop.offset >= 0 && (prop.offset + prop.bytes) < n.bin.length && prop.bytes === 1) {
+              //修改字节数据(小端模式)
+              n.bin[prop.offset] = v & 0x000000ff;
+            } else {
+              throw new Error("应用配置有误: " + n.name + "." + prop.name)
+            }
+          }
+        } else if (prop.type === 'float') {
+          if (typeof value === "undefined" || isNaN(value)) {
+            //判断是否有效
+            throw new Error("配置值无效: " + n.name + "." + prop.name)
+          } else {
+            var num = Number(value)
+            //浮点转字节数组
+            var f32_bytes_buffer = new Float32Array([num]).buffer
+            var u8_bytes = new Uint8Array(f32_bytes_buffer)
+            if (prop.offset >= 0 && (prop.offset + prop.bytes) < n.bin.length && prop.bytes === 4 && prop.bytes === u8_bytes.length) {
+              //修改字节数据(小端模式)
+              n.bin[prop.offset] = u8_bytes[0];
+              n.bin[prop.offset + 1] = u8_bytes[1];
+              n.bin[prop.offset + 2] = u8_bytes[2];
+              n.bin[prop.offset + 3] = u8_bytes[3];
+            } else {
+              throw new Error("应用配置有误: " + n.name + "." + prop.name)
+            }
+          }
+        } else if (prop.type === 'string') {
+          if (!value || typeof value !== "string") {
+            //判断是否有效
+            throw new Error("配置值无效: " + n.name + "." + prop.name)
+          } else {
+            var strBytes = getUTF8StringBytes(value)
+            if (prop.offset >= 0 && (prop.offset + prop.bytes) < n.bin.length && strBytes.length < prop.bytes/*留一个字节空间,不要<=*/) {
+              //修改字节数据(小端模式)
+              for (var b = 0; b < strBytes.length; b++) {
+                n.bin[prop.offset + b] = strBytes[b] & 0x00ff
+              }
+              n.bin[prop.offset + strBytes.length] = 0;
+            } else {
+              throw new Error("应用配置有误: " + n.name + "." + prop.name)
+            }
+          }
+        } else {
+          throw new Error("属性值类型有误: " + n.name + "." + prop.name)
+        }
+      }
+    }
+
+    function hasConfigProperty (n, property) {
+      var ret = null
+      if (n && n.fields && property) {
+        n.fields.forEach(function (f) {
+          if (f.name == property) {
+            ret = f
+            return false
+          }
+        })
+      }
+      return ret
+    }
+
+
+    function getbin_ex (devices) {
+      var dev_exits = 0;
+      var bin_ex = [] //最终bin数据文件
+      //创建所有设备应用,并输出一个最终bin数据文件
+      var back = {
+        scuccess: false,
+        msg: '',
+        bin_ex: []
+      }
+      console.log("getbin_ex:" + devices.length)
+      devices.forEach(function (dev) {
+        if ((dev_exits & (1 << dev.dev_idx)) !== 0) {
+          // throw new Error("设备IDx重复: " + dev.dev_idx)
+          back.msg = "设备IDx重复: " + dev.dev_idx
+          return back
+        }
+        dev_exits |= (1 << dev.dev_idx);
+
+        var dev_appbin = config_device_flow(dev)
+        if (!dev_appbin || dev_appbin.length < 1) {
+          // throw new Error("设备应用数据创建失败: "+ dev.dev_idx)
+          back.msg = "设备应用数据创建失败: " + dev.dev_idx
+          return back
+        }
+
+        //每一设备应用的bin头长度为8个字节
+        bin_ex.push(0x4D) //M 固定
+        bin_ex.push(0x44) //D 固定
+        bin_ex.push(devices.length & 0x000000ff) //设备数量
+        bin_ex.push(0) //固定
+        bin_ex.push(dev_appbin.length & 0x000000ff)
+        bin_ex.push((dev_appbin.length >> 8) & 0x000000ff)
+        bin_ex.push((dev_appbin.length >> 16) & 0x000000ff)
+        bin_ex.push((dev_appbin.length >> 24) & 0x000000ff)
+        for (var i = 0; i < dev_appbin.length; i++) {
+          bin_ex.push(dev_appbin[i])
+        }
+      })
+
+      //保证数组字节数量对齐16
+      while ((bin_ex.length % 16) !== 0) {
+        bin_ex.push(0xff)
+      }
+
+      //转成 ArrayBuffer 类型的字节数组再发送, 不同的编程语言操作不一
+      var bin_u8_arr = new Uint8Array(bin_ex)
+      back.scuccess = true
+      back.bin_ex = JSON.stringify(bin_u8_arr);
+      Report.postMessage(back);
+      return back
+    }
+
+
+    function getbin_exIOS (devices) {
+      var dev_exits = 0;
+      var bin_ex = [] //最终bin数据文件
+      //创建所有设备应用,并输出一个最终bin数据文件
+      var back = {
+        scuccess: false,
+        msg: '',
+        bin_ex: []
+      }
+      console.log("getbin_ex:" + devices.length)
+      devices.forEach(function (dev) {
+        if ((dev_exits & (1 << dev.dev_idx)) !== 0) {
+          // throw new Error("设备IDx重复: " + dev.dev_idx)
+          back.msg = "设备IDx重复: " + dev.dev_idx
+          return back
+        }
+        dev_exits |= (1 << dev.dev_idx);
+
+        var dev_appbin = config_device_flow(dev)
+        if (!dev_appbin || dev_appbin.length < 1) {
+          // throw new Error("设备应用数据创建失败: "+ dev.dev_idx)
+          back.msg = "设备应用数据创建失败: " + dev.dev_idx
+          return back
+        }
+
+        //每一设备应用的bin头长度为8个字节
+        bin_ex.push(0x4D) //M 固定
+        bin_ex.push(0x44) //D 固定
+        bin_ex.push(devices.length & 0x000000ff) //设备数量
+        bin_ex.push(0) //固定
+        bin_ex.push(dev_appbin.length & 0x000000ff)
+        bin_ex.push((dev_appbin.length >> 8) & 0x000000ff)
+        bin_ex.push((dev_appbin.length >> 16) & 0x000000ff)
+        bin_ex.push((dev_appbin.length >> 24) & 0x000000ff)
+        for (var i = 0; i < dev_appbin.length; i++) {
+          bin_ex.push(dev_appbin[i])
+        }
+      })
+
+      //保证数组字节数量对齐16
+      while ((bin_ex.length % 16) !== 0) {
+        bin_ex.push(0xff)
+      }
+
+      //转成 ArrayBuffer 类型的字节数组再发送, 不同的编程语言操作不一
+      var bin_u8_arr = new Uint8Array(bin_ex)
+      back.scuccess = true
+      back.bin_ex = JSON.stringify(bin_u8_arr);
+      Report.postMessage(JSON.stringify(bin_u8_arr));
+      return JSON.stringify(bin_u8_arr)
+    }
+
+
+    function config_device_flow (dev) {
+      //console.logdev)
+      var ret = null;
+
+      if (!dev) {
+        return ret
+      }
+
+      var dev_idx = dev.dev_idx
+      var dev_name = dev.name
+      var app_idx = dev.app_idx
+      var dev_config = dev.config
+      console.log("dev_name:" + dev_name)
+
+      if (isNaN(dev_idx) || isNaN(app_idx)) {
+        return ret
+      }
+
+      dev_idx = parseInt(dev_idx)
+      app_idx = parseInt(app_idx)
+
+      if (dev_idx < 0 || dev_idx > 5) {
+        return ret
+      }
+
+
+      if (dev.json_str) {
+        var json_str = dev.json_str
+        if (json_str) {
+          var json_content = null
+          try {
+            //解析应用,转为JSON对象
+            json_content = json_str
+          } catch (error) {
+            //console.logerror)
+            json_content = null
+          }
+          if (json_content) {
+            //console.log'//建立一个节点与节点名的表,方便后续查询/修改配置使用 json_content:' + Array.isArray(json_content))
+            //建立一个节点与节点名的表,方便后续查询/修改配置使用
+            var nodes = new Map()
+            json_content.forEach(function (n) {
+              if (n && n.name) {
+                if (!nodes.has(n.name)) {
+                  nodes.set(n.name, n)
+                } else {
+                  throw new Error("应用节点名出现重复: " + n.name)
+                }
+              }
+            });
+
+            //console.log'Array.isArray(dev_config):' + Array.isArray(dev_config))
+            if (dev_config && Array.isArray(dev_config)) {
+              //如果这个设备需要配置                    
+              dev_config.forEach(function (cfg) {
+                if (cfg) {
+                  if (cfg.nodeName && nodes.has(cfg.nodeName)) {
+                    //找出匹配节点名称的节点
+                    var n = nodes.get(cfg.nodeName)
+                    if (n) {
+                      //找出匹配属性名称的属性
+                      var prop = hasConfigProperty(n, cfg.property)
+                      if (prop) {
+                        //配置节点属性值
+                        config_node_property(n, prop, cfg.value)
+                      } else {
+                        throw new Error("配置属性不存在: " + cfg.nodeName + "." + cfg.property)
+                      }
+                    }
+                  } else {
+                    throw new Error("配置节点名不存在: " + cfg.nodeName)
+                  }
+                }
+              })
+            }
+
+            //把应用的所有节点的二进制数据合并为一个字节数组
+
+            var nodes_bin = []
+
+            nodes.forEach(function (n, n_name) {
+              //根据设备名修改bannet点位前缀
+              //console.log'/根据设备名修改bannet点位前缀:' + dev_name)
+              if (dev_name) {
+                n.fields.forEach(function (fl) {
+                  if (fl.name && fl.name === 'bacnetObjectPrefix') {
+                    try {
+                      var strBytesArr = n.bin.slice(fl.offset, (fl.bytes + fl.offset - 1))
+                      var slen = 0;
+                      var strBacName = ''
+                      for (var i = 0; i < strBytesArr.length; i++) {
+                        if (strBytesArr[i] !== 0) {
+                          slen++;
+                        }
+                      }
+                      if (slen > 0) {
+                        var abuffer = new ArrayBuffer(slen);
+                        var strBytesArrZ = new Uint8Array(abuffer);
+                        for (var i = 0; i < slen; i++) {
+                          strBytesArrZ[i] = strBytesArr[i]
+                        }
+                        var utf8decoder = new TextDecoder();
+                        strBacName = utf8decoder.decode(abuffer)
+                      }
+                      //console.log'fl.name:' + n_name + '      strBacName:' + strBacName);
+                      strBacName = dev_name + '_' + n_name
+                      config_node_property(n, fl, strBacName)
+                    } catch (error) {
+                      //console.logerror)
+                      throw new Error("配置节点BACnet名出错: " + n_name)
+                    }
+                    return false
+                  }
+                })
+              }
+
+              //合并bin
+              nodes_bin = nodes_bin.concat(n.bin)
+            });
+
+            var dev_bin = []
+
+            dev_bin.push(0x4D) //M 固定
+            dev_bin.push(0x44) //D 固定dev_idx
+            dev_bin.push((dev_idx) & 0x000000ff) //设备index
+            dev_bin.push((app_idx) & 0x000000ff) //应用index
+            dev_bin.push(nodes.size & 0x000000ff) //本设备应用程序包含的节点数
+            dev_bin.push((nodes.size >> 8) & 0x000000ff)
+            dev_bin.push((nodes.size >> 16) & 0x000000ff)
+            dev_bin.push((nodes.size >> 24) & 0x000000ff)
+            dev_bin.push(nodes_bin.length & 0x000000ff) //本设备应用程序字节数
+            dev_bin.push((nodes_bin.length >> 8) & 0x000000ff)
+            dev_bin.push((nodes_bin.length >> 16) & 0x000000ff)
+            dev_bin.push((nodes_bin.length >> 24) & 0x000000ff)
+
+            dev_bin = dev_bin.concat(nodes_bin)
+
+            if (dev_bin && dev_bin.length > 0) {
+              //返回这个字节数组
+              ret = dev_bin
+            }
+          }
+        }
+      }
+
+      return ret
+    }
+
+    //console.log'unit load comply!!!!!!!!!!!!!')
+  </script>
+</body>
+</htm

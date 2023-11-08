@@ -1,0 +1,51 @@
+{
+  "productAddList": [
+    {
+      "modelLabel": "mainModelv1",
+      "modelname": "mainModelv1",
+      "description": "主模块",
+      "address": 10,
+      "property": {}
+    },
+    {
+      "modelLabel": "sensorTHv1",
+      "modelname": "sensorTHv1",
+      "description": "主模块",
+      "address": 23,
+      "property": {}
+    },
+    {
+      "modelLabel": "sensorTHv1",
+      "modelname": "sensorTHv1",
+      "description": "主模块",
+      "address": 24,
+      "property": {}
+    }
+  ],
+  "devices": [
+    {
+      "name": "空调机组",
+      "description": "这是一个模块",
+      "dev_idx": 0,
+      "app_idx": 0,
+      "config": [
+        {
+          "nodeName": "SF_Run",
+          "property": "hwExpander",
+          "value": 10
+        },
+        {
+          "nodeName": "SF_Run",
+          "property": "hwChannelIndex",
+          "value": 3
+        },
+        {
+          "nodeName": "SA_T_PID_PGAIN",
+          "property": "swInputDefault",
+          "value": 3
+        }
+      ],
+      "json_str": ""
+    }
+  ]
+}

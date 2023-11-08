@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<mxGraphModel pageHeight="1169" pageWidth="827" pageScale="1" page="1" fold="1" arrows="1" connect="1" tooltips="1" guides="1" gridSize="10" grid="1" dy="832" dx="2249">
+    <root>
+        <mxCell id="0"></mxCell>
+        <mxCell id="1" parent="0"></mxCell>
+        <mxCell id="24" parent="1" vertex="1" style="image;html=1;image=stencils/png/al-img_37.png;fontFamily=Helvetica;" value="">
+            <mxGeometry as="geometry" height="230" width="340" y="144" x="-20"></mxGeometry>
+        </mxCell>
+        <mxCell id="23" parent="1" vertex="1" style="image;html=1;image=stencils/png/al-img_36.png;fontFamily=Helvetica;" value="">
+            <mxGeometry as="geometry" height="320" width="740" y="190" x="80"></mxGeometry>
+        </mxCell>
+        <mxCell id="25" parent="1" vertex="1" style="image;html=1;image=stencils/png/al-img_41.png;fontFamily=Helvetica;" value="">
+            <mxGeometry as="geometry" height="169" width="230" y="324" x="610"></mxGeometry>
+        </mxCell>
+        <mxCell id="26" parent="1" vertex="1" style="image;html=1;image=stencils/png/al-img_26.png;fontFamily=Helvetica;" value="">
+            <mxGeometry as="geometry" height="80" width="80" y="360" x="490"></mxGeometry>
+        </mxCell>
+        <mxCell id="27" parent="1" vertex="1" style="image;html=1;image=stencils/png/al-img_27.png;fontFamily=Helvetica;" value="">
+            <mxGeometry as="geometry" height="80" width="80" y="244" x="180"></mxGeometry>
+        </mxCell>
+        <object id="28" nodeName="Ra" node="RA_T/RA_RH" label="2">
+            <mxCell parent="1" vertex="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontFamily=Helvetica;">
+                <mxGeometry as="geometry" height="30" width="30" y="260" x="180"></mxGeometry>
+            </mxCell>
+        </object>
+        <object id="29" nodeName="新风" node="SF_Run/SF_F" label="1">
+            <mxCell parent="1" vertex="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontFamily=Helvetica;">
+                <mxGeometry as="geometry" height="30" width="30" y="374" x="530"></mxGeometry>
+            </mxCell>
+        </object>
+    </root>
+</mxGraphModel>

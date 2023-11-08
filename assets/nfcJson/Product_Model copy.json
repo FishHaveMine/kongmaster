@@ -1,0 +1,474 @@
+
+
+/*********************************
+系列产品清单
+"label": app显示标签，对应多语言文件
+"name": 唯一属性名称
+"unique": “modelAddList”中是否只能存在一个
+*********************************/
+"productList": [
+    //主模块
+    //UI1(NTC10K),UI2(0~10V),UI3(NTC10K),UI4(0~10V),UI5~UI14(预留), UI15(内置SHT3x温度),UI16(内置SHT3x湿度)
+    //AO17(0~12V)，AO18(0~12V)， AO19~AO32
+    {
+        "label": "mainModelv1",
+        "name": "mainModelv1",
+        "tag": [],
+        "property": {
+            "1": {
+                "support": [
+                    {
+                        "label": "1:DI",
+                        "name": "",
+                        "channelType": [
+                            "input",
+                            "1"
+                        ]
+                    },
+                    {
+                        "label": "1:NTC10K type2",
+                        "name": "",
+                        "channelType": [
+                            "input",
+                            "5"
+                        ]
+                    },
+                    {
+                        "label": "1:NTC10K type3",
+                        "name": "",
+                        "channelType": [
+                            "input",
+                            "6"
+                        ]
+                    }
+                ] //包括channelType的类型
+            },
+            "3": {
+                "support": [
+                    {
+                        "label": "3:DI",
+                        "name": "",
+                        "channelType": [
+                            "input",
+                            "1"
+                        ]
+                    },
+                    {
+                        "label": "3:NTC10K type2",
+                        "name": "",
+                        "channelType": [
+                            "input",
+                            "5"
+                        ]
+                    },
+                    {
+                        "label": "3:NTC10K type3",
+                        "name": "",
+                        "channelType": [
+                            "input",
+                            "6"
+                        ]
+                    }
+                ] //包括channelType的类型 
+            },
+            "2": {
+                "support": [
+                    {
+                        "label": "2:0-10V",
+                        "name": "",
+                        "channelType": [
+                            "input",
+                            "2"
+                        ]
+                    }
+                ] //包括channelType的类型
+            },
+            "4": {
+                "support": [
+                    {
+                        "label": "4:AI 0-10V",
+                        "name": "",
+                        "channelType": [
+                            "input",
+                            "2"
+                        ]
+                    }
+                ] //包括channelType的类型
+            },
+            "17": {
+                "support": [
+                    {
+                        "label": "17:AO 0-10V",
+                        "name": "",
+                        "channelType": [
+                            "output",
+                            "2"
+                        ]
+                    }
+                ] //包括channelType的类型
+            },
+            /*************************************
+            **********取消******************/
+            "18": {
+                "support": [
+                    {
+                        "label": "18:AO 0-10V",
+                        "name": "",
+                        "channelType": [
+                            "output",
+                            "2"
+                        ]
+                    }
+                ] //包括channelType的类型
+            },
+           // **************************************/
+            "15": {
+                "support": [
+                    {
+                        "label": "内置温度",
+                        "name": "",
+                        "channelType": [
+                            "input",
+                            "21"
+                        ]
+                    }
+                ] //包括channelType的类型
+            }
+            /*************待定******************
+        "16":{
+            "support":[
+                {
+                    "label":"内置湿度",
+                    "name":"",
+                    "channelType":["input",22]
+                }
+            ]//包括channelType的类型
+        }
+        ***************************/
+        },
+        "unique": true
+    },
+    //温湿度传感器
+    {
+        "label": "sensorTHv1",
+        "name": "sensorTHv1",
+        "tag": [
+            "temperature",
+            "humidity"
+        ],
+        "property": {
+            "1": {
+                "support": [
+                    {
+                        "label": "Temperature",
+                        "name": "Temperture",
+                        "channelType": [
+                            "input",
+                            "21"
+                        ]
+                    }
+                ] //包括channelType的类型
+            },
+            "2": {
+                "support": [
+                    {
+                        "label": "Humidity",
+                        "name": "Humidity",
+                        "channelType": [
+                            "input",
+                            "22"
+                        ]
+                    }
+                ] //包括channelType的类型
+            }
+        },
+        "unique": false
+    },
+    //执行器IO模块
+    {
+        "label": "actuatorIOModelv1",
+        "name": "actuatorIOModelv1",
+        "tag": [
+            "feedback",
+            "actuator"
+        ]
+        "property": {
+            "1": {
+                "support": [
+                    {
+                        "label": "AI:0-10V",
+                        "name": "AI:0-10V",
+                        "channelType": [
+                            "input",
+                            "2"
+                        ]
+                    }
+                ] //包括channelType的类型
+            },
+            "2": {
+                "support": [
+                    {
+                        "label": "AO:0-10V",
+                        "name": "AO:0-10V",
+                        "channelType": [
+                            "output",
+                            "2"
+                        ]
+                    }
+                ] //包括channelType的类型
+            }
+        },
+        "unique": false
+    },
+    //机电IO模块
+    {
+        "label": "machineIOModelv1",
+        "name": "machineIOModelv1",
+        "tag": [
+            "fan",
+            "pump"
+        ],
+        "property": {
+            "1": {
+                "label": "DO",
+                "name": "DO",
+                "property": [
+                    "21"
+                ] //包括chanelType的类型
+            }
+        },
+        "unique": false
+    }
+]
+/*****************
+所有的通道类型
+输入通道：
+1.DI
+2.0-10V AI
+3.0-20mA AI
+4.4-20mA AI
+5.NTC10k_type2 AI
+6.NTC10k_type3 AI
+7.NTC100k AI
+8.Pt1000 AI
+9.LG-NI1000 AI
+10.2-10V AI
+21.温度 AI
+22.湿度 AI
+23.CO2 AI
+*********************
+输出通道：
+1.DO
+2.0-10V AO
+3.4-20mA AO
+4.2-10V AO
+5.0-20mA AO
+*****************/
+"channelType": {
+    "input": {
+        //数字输入
+        "1": {
+            "label": "type_DI",
+            "options": {
+                "label": "取反",
+                "name": "reverse",
+                "optionType": "select",
+                "options": [
+                    false,
+                    true
+                ]
+            } //是否取反
+        },
+        //0-10V模拟输入
+        "2": {
+            "label": "type_AI_0010V",
+            "options": {
+                "label": "最大值",
+                "name": "engMax",
+                "optionType": "number",
+                "options": 100
+            }, //工程转换最大值
+            "options": {
+                "label": "最小值",
+                "name": "engMin",
+                "optionType": "number",
+                "options": 0
+            } ///工程转换最小值
+        },
+        "3": {
+            "label": "type_AI_0020mA",
+            "options": {
+                "label": "最大值",
+                "name": "engMax",
+                "optionType": "number",
+                "options": 100
+            }, //工程转换最大值
+            "options": {
+                "label": "最小值",
+                "name": "engMin",
+                "optionType": "number",
+                "options": 0
+            } ///工程转换最小值
+        },
+        "4": {
+            "label": "type_AI_0420mA",
+            "options": {
+                "label": "最大值",
+                "name": "engMax",
+                "optionType": "number",
+                "options": 100
+            }, //工程转换最大值
+            "options": {
+                "label": "最小值",
+                "name": "engMin",
+                "optionType": "number",
+                "options": 0
+            } ///工程转换最小值
+        },
+        "5": {
+            "label": "NTC10k_type2"
+        },
+        "6": {
+            "label": "NTC10k_type3"
+        },
+        "7": {
+            "label": "NTC100k"
+        },
+        "8": {
+            "label": "Pt1000"
+        },
+        "9": {
+            "label": "LG-NI1000"
+        },
+        "10": {
+            "label": "type_AI_0210V",
+            "options": {
+                "label": "最大值",
+                "name": "engMax",
+                "optionType": "number",
+                "options": 100
+            }, //工程转换最大值
+            "options": {
+                "label": "最小值",
+                "name": "engMin",
+                "optionType": "number",
+                "options": 0
+            } ///工程转换最小值
+        },
+        "21": {
+            "label": "Temperature",
+            "type": "type_Temperature"
+        },
+        "22": {
+            "label": "Humidity",
+            "type": "type_Humidity"
+        },
+        "23": {
+            "label": "CO2",
+            "type": "type_CO2"
+        }
+    },
+    "output": {
+        "1": {
+            "label": "type_DO",
+            "options": {
+                "label": "取反",
+                "name": "reverse",
+                "optionType": "select",
+                "options": [
+                    false,
+                    true
+                ]
+            } //是否取反
+        },
+        "2": {
+            "label": "type_AO_0010V",
+            "options": {
+                "label": "最大值",
+                "name": "engMax",
+                "optionType": "number",
+                "options": 100
+            }, //工程转换最大值
+            "options": {
+                "label": "最小值",
+                "name": "engMin",
+                "optionType": "number",
+                "options": 0
+            } ///工程转换最小值
+        },
+        "3": {
+            "label": "type_AO_0420mA",
+            "options": {
+                "label": "最大值",
+                "name": "engMax",
+                "optionType": "number",
+                "options": 100
+            }, //工程转换最大值
+            "options": {
+                "label": "最小值",
+                "name": "engMin",
+                "optionType": "number",
+                "options": 0
+            } ///工程转换最小值
+        },
+        "4": {
+            "label": "type_AO_0210V",
+            "options": {
+                "label": "最大值",
+                "name": "engMax",
+                "optionType": "number",
+                "options": 100
+            }, //工程转换最大值
+            "options": {
+                "label": "最小值",
+                "name": "engMin",
+                "optionType": "number",
+                "options": 0
+            } ///工程转换最小值
+        },
+        "5": {
+            "label": "type_AO_0020mA",
+            "options": {
+                "label": "最大值",
+                "name": "engMax",
+                "optionType": "number",
+                "options": 100
+            }, //工程转换最大值
+            "options": {
+                "label": "最小值",
+                "name": "engMin",
+                "optionType": "number",
+                "options": 0
+            } ///工程转换最小值
+        }
+    }
+}
+
+//应用可选清单
+"applicationSelectList": [
+    {
+        "label": "app01-名称",
+        "name": "app01",
+        "description": "" //使用说明
+    },
+    {
+        "label": "app02-名称",
+        "name": "app02",
+        "description": "" //使用说明
+    },
+    {
+        "label": "app03-名称",
+        "name": "app03",
+        "description": "" //使用说明
+    },
+    {
+        "label": "app04-名称",
+        "name": "app04",
+        "description": "" //使用说明
+    },
+    {
+        "label": "app05-名称",
+        "name": "app05",
+        "description": "" //使用说明
+    }
+]

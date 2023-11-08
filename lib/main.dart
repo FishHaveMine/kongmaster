@@ -1,183 +1,104 @@
+/*
+ * @Author: FishHaveMine 751174479@qq.com
+ * @Date: 2023-09-26 09:44:41
+ * @LastEditors: FishHaveMine 751174479@qq.com
+ * @LastEditTime: 2023-11-02 15:32:41
+ * @FilePath: /kong_matser/lib/main.dart
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
 // Copyright 2018 The Flutter team. All rights reserved.
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+import 'dart:io';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:kong/views/public/function/index.dart';
+import 'package:kong/views/welcomeHome.dart';
 import 'package:provider/provider.dart';
 import './globalData.dart';
-
 import './router/index.dart';
-
-import './views/home.dart';
-import './views/deviceList.dart';
-import './views/userCenter.dart';
+import 'views/api/MyHttpOverrides.dart';
 import './views/themes/index.dart';
-
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
-
-void main() {
-  runApp(MyApp());
+import 'views/page/NFC/page/ddssettting/page/svgPrint/svgDemo.dart';
+void main() async {
+  HttpOverrides.global = MyHttpOverrides();
+  WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
+  WidgetsFlutterBinding.ensureInitialized();
+  await EasyLocalization.ensureInitialized();
+  runApp(
+    EasyLocalization(
+        supportedLocales: const [Locale('en', 'US'), Locale('zh', 'CN')],
+        path:
+            'assets/translations', // <-- change the path of the translation files
+        fallbackLocale: const Locale('en', 'US'),
+        child: MyApp()),
+  );
 }
-
 class MyApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [
-        ChangeNotifierProvider( create: (_) => GlobalData()),
-      ],
-      child: Consumer<GlobalData>(
-      builder: (context, darkModeProvider, _) {
-        return MyAppRe();
+    return ScreenUtilInit(
+      designSize: const Size(375, 560),
+      minTextAdapt: true,
+      splitScreenMode: true,
+      builder: (context, child) {
+        return MultiProvider(
+            providers: [
+              ChangeNotifierProvider(create: (_) => GlobalData()),
+            ],
+            child: Consumer<GlobalData>(
+              builder: (context, darkModeProvider, _) {
+                return const MyAppRe();
+              },
+            ));
+        ;
       },
-    ));
+    );
   }
 }
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 class MyAppRe extends StatefulWidget {
   const MyAppRe({super.key});
-
   @override
   MyAppState createState() => MyAppState();
 }
-
-class _AppSetting {
-  _AppSetting();
-  late Null Function(Locale locale) changeLocale;
-  late Locale _locale;
-}
-
 class MyAppState extends State<MyAppRe> {
-  static _AppSetting setting = _AppSetting();
-
   @override
   void initState() {
     super.initState();
-    setting._locale = Locale('zh');
-    setting.changeLocale = (Locale locale) {
-      setState(() {
-        setting._locale = locale;
-      });
-    };
+    FlutterNativeSplash.remove();
+    loadTheBaseMsg(context);
   }
-
   @override
   Widget build(BuildContext context) {
     return GetMaterialApp(
+      navigatorKey: navigatorKey,
       navigatorObservers: [FlutterSmartDialog.observer],
       builder: FlutterSmartDialog.init(),
-      theme:  Themes.white,
+      theme: Themes.white,
       darkTheme: ThemeData.dark(),
       themeMode: ThemeMode.light,
       debugShowCheckedModeBanner: false,
       onGenerateTitle: (context) {
         ///根据语言环境来获取 taskTitle
-        return AppLocalizations.of(context).helloWorld;
+        return tr('helloWorld');
       },
-      home: const FirstPage(),
+      home:  const welcomePgae(),
+      key: ValueKey(context.locale.toString()),
       routes: routesBase,
       onGenerateRoute: onGenerateRoute,
       onUnknownRoute: (setting) {
-        return MaterialPageRoute(builder: (_) => FirstPage());
+        return MaterialPageRoute(builder: (_) =>  const welcomePgae());
       },
-      locale: setting._locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      localeResolutionCallback: (
-        Locale? locale,
-        Iterable<Locale> supportedLocales,
-      ) {
-        return locale;
-      },
+      localizationsDelegates: context.localizationDelegates,
+      supportedLocales: context.supportedLocales,
+      locale: context.locale,
     );
-  }
-}
-
-class FirstPage extends StatefulWidget {
-  const FirstPage({super.key});
-
-  @override
-  State<FirstPage> createState() => _FirstPageState();
-}
-
-class _FirstPageState extends State<FirstPage> {
-  int _currentIndex = 0;
-  List _HomePage = [
-    HomePage(),
-    deviceListPage(),
-    UserPage(),
-  ];
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar:
-        AppBar(title: Text(AppLocalizations.of(context)!.appTitle), actions: [
-        Padding(
-            padding: EdgeInsets.fromLTRB(0, 0, 15, 0),
-            child: IconButton(
-              onPressed: () {
-                print('onPressed');
-                changeLocale(context);
-              },
-              iconSize: 24,
-              icon: Icon(Icons.language),
-            ))
-      ]),
-      body: this._HomePage[this._currentIndex],
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: this._currentIndex,
-        onTap: (int Index) {
-          setState(() {
-            this._currentIndex = Index;
-          });
-        },
-        items: [
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: AppLocalizations.of(context)!.bottomNavigationTitle1),
-          BottomNavigationBarItem(icon: Icon(Icons.dns), label: AppLocalizations.of(context)!.bottomNavigationTitle2),
-          BottomNavigationBarItem(icon: Icon(Icons.portrait), label: AppLocalizations.of(context)!.bottomNavigationTitle3)
-        ],
-      ),
-    );
-    ;
-  }
-}
-
-void changeLocale(context) {
-  showDialog(
-    context: context,
-    barrierDismissible: false,
-    builder: (BuildContext context) {
-      return new SimpleDialog(
-        title: new Text("请选择语言"),
-        children: <Widget>[
-          SimpleDialogOption(
-            onPressed: () {
-              switchLanguage(0);
-              Navigator.of(context).pop();
-            },
-            child: const Text("中文"),
-          ),
-          SimpleDialogOption(
-            onPressed: () {
-              switchLanguage(1);
-              Navigator.of(context).pop();
-            },
-            child: const Text("英语"),
-          ),
-        ],
-      );
-    },
-  );
-}
-
-void switchLanguage(int index) {
-  switch (index) {
-    case 0:
-      MyAppState.setting.changeLocale(Locale('zh'));
-      break;
-    case 1:
-      MyAppState.setting.changeLocale(Locale('en'));
-      break;
   }
 }

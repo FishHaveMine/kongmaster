@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="300px" height="400.00px" viewBox="0 0 60.66 222.64" >
+  <defs>
+    <style>.cls-1{fill:none;}.cls-2{fill:#ce3737;}.cls-3{fill:#6a1317;}.cls-10,.cls-13,.cls-3,.cls-5,.cls-8,.cls-9{fill-rule:evenodd;}.cls-4{fill:#0a2c40;}.cls-5{fill:#293d4d;}.cls-6{fill:#902323;}.cls-7{fill:#abcac9;}.cls-8{fill:url(#GradientFill_16);}.cls-9{fill:#fff;}.cls-10{fill:url(#GradientFill_16-2);}.cls-11{fill:url(#GradientFill_17);}.cls-12{fill:url(#GradientFill_17-2);}.cls-13{fill:url(#GradientFill_19);}.cls-14{clip-path:url(#clip-path);}.cls-15{fill:#a7a5a1;}.cls-16{fill:#c3bfba;}.cls-17{fill:#bfbebb;}</style>
+    <linearGradient id="GradientFill_16" x1="26.4" y1="24.18" x2="24.94" y2="3.37" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#efefef"/>
+      <stop offset="0.42" stop-color="#f5f0e7"/>
+      <stop offset="1" stop-color="#f9f0e2"/>
+    </linearGradient>
+    <linearGradient id="GradientFill_16-2" x1="5.67" y1="129.21" x2="26.48" y2="127.75" xlink:href="#GradientFill_16"/>
+    <linearGradient id="GradientFill_17" x1="50.7" y1="125.79" x2="60.66" y2="125.79" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#c9e0dc"/>
+      <stop offset="0.54" stop-color="#ddeceb"/>
+      <stop offset="1" stop-color="#c9e0dc"/>
+    </linearGradient>
+    <linearGradient id="GradientFill_17-2" x1="11.51" y1="178.34" x2="21.46" y2="178.34" xlink:href="#GradientFill_17"/>
+    <linearGradient id="GradientFill_19" x1="7.52" y1="165.62" x2="24.9" y2="165.62" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#cdc8bc"/>
+      <stop offset="1" stop-color="#efefef"/>
+    </linearGradient>
+    <clipPath id="clip-path">
+      <rect class="cls-1" x="8.07" y="158.69" width="13.2" height="13.2"/>
+    </clipPath>
+  </defs>
+  <title>heatcoil</title>
+  <g id="图层_2" data-name="图层 2">
+    <g id="图层_1-2" data-name="图层 1">
+      <rect class="cls-2" width="29.39" height="151.74"/>
+      <polygon class="cls-3" points="29.52 0.03 49.71 7.47 49.71 9.9 29.52 12.64 29.52 0.03"/>
+      <rect class="cls-4" x="29.53" y="10.73" width="20.38" height="138.31"/>
+      <polygon class="cls-3" points="29.52 142.13 57.16 142.14 58.91 151.66 29.52 151.76 29.52 142.13"/>
+      <polygon class="cls-5" points="29.55 109.16 29.55 117.69 49.9 116.06 49.9 109.18 29.55 109.16"/>
+      <polygon class="cls-5" points="29.55 93.76 29.55 102.29 49.9 100.66 49.9 93.79 29.55 93.76"/>
+      <polygon class="cls-5" points="29.55 78.37 29.55 86.9 49.9 85.27 49.9 78.39 29.55 78.37"/>
+      <polygon class="cls-5" points="29.55 62.97 29.55 71.5 49.9 69.87 49.9 63 29.55 62.97"/>
+      <polygon class="cls-5" points="29.55 47.58 29.55 56.11 49.9 54.48 49.9 47.6 29.55 47.58"/>
+      <polygon class="cls-5" points="29.55 32.18 29.55 40.72 49.9 39.08 49.9 32.21 29.55 32.18"/>
+      <polygon class="cls-5" points="29.55 124.55 29.55 133.08 49.9 131.45 49.9 124.58 29.55 124.55"/>
+      <rect class="cls-6" x="29.4" width="0.65" height="151.77"/>
+      <rect class="cls-7" x="23.13" y="8.67" width="30.81" height="9.96"/>
+      <path class="cls-8" d="M21.77,7.51c4.38,0,8.85-.11,13.27-.11V19.67c-4.46,0-9.5.09-13.87-.35a5.92,5.92,0,0,1,.3-11.81Z"/>
+      <path class="cls-9" d="M39.74,7.93c-.71-.09-1.24.38-1.06,1.42V17.5c0,2.05,1.14,1.71,2.07,1.71H48.6c1.62,0,1.67.24,1.65,1.3L50.43,29,60.59,29q-.09-5.88-.18-11.75c0-5-4.57-9.29-8.62-9.29Z"/>
+      <path class="cls-10" d="M22.3,124.58c0,4.38.11,8.85.11,13.27H10.13c0-4.46-.09-9.5.35-13.87a5.92,5.92,0,0,1,11.81.3C22.29,124.38,22.3,124.48,22.3,124.58Z"/>
+      <rect class="cls-11" x="50.7" y="28.95" width="9.96" height="193.69"/>
+      <rect class="cls-12" x="11.51" y="134.05" width="9.96" height="88.57"/>
+      <path class="cls-13" d="M10,155.31H22.29a22.45,22.45,0,0,1,2.61,11.85,33.13,33.13,0,0,1-2.37,8.77H10.69a14.65,14.65,0,0,1-3.08-8.53C7.43,162.68,7.94,158.45,10,155.31Z"/>
+      <path class="cls-9" d="M14.11,171a5.74,5.74,0,1,0-5.74-5.74A5.75,5.75,0,0,0,14.11,171Z"/>
+      <rect class="cls-15" x="9.74" y="175.9" width="13.05" height="1.31" rx="0.61" ry="0.61"/>
+      <rect class="cls-16" x="9.27" y="177.21" width="13.98" height="3.08" rx="1.43" ry="1.43"/>
+      <rect class="cls-15" x="9.74" y="154.08" width="13.05" height="1.31" rx="0.61" ry="0.61"/>
+      <rect class="cls-17" x="9.27" y="151" width="13.98" height="3.08" rx="1.43" ry="1.43"/>
+    </g>
+  </g>
+</svg>

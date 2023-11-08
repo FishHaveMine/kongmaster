@@ -1,0 +1,86 @@
+{
+  "productAddList": [
+    {
+      "modelLabel": "mainModelv1",
+      "modelname": "mainModelv1",
+      "description": "主模块",
+      "address": 10,
+      "property": {}
+    },
+    {
+      "modelLabel": "sensorTHv1",
+      "modelname": "sensorTHv1",
+      "description": "主模块",
+      "address": 23,
+      "property": {}
+    },
+    {
+      "modelLabel": "sensorTHv1",
+      "modelname": "sensorTHv1",
+      "description": "主模块",
+      "address": 24,
+      "property": {}
+    }
+  ],
+  // [
+  //   {
+  //     "modelname": "sensorTHv1",
+  //     "nodeName": "SF_Run",
+  //     "hwChannelIndex":[
+  //       "SF_Run": 3,
+  //       "SF_Run": 3,
+  //       "SF_Run": 3
+  //     ]
+  //   }
+  // ]
+  "devices": [
+    {
+      "name": "空调机组",
+      "description": "这是一个模块",
+      "dev_idx": 0,
+      "app_idx": 0,
+      "config": [
+        {
+          "nodeName": "SF_Run",
+          "property": "hwExpander",
+          "value": 10
+        },
+        {
+          "nodeName": "SF_Run",
+          "property": "hwChannelIndex",
+          //根据应用 node "type": "hwInput" or ”hwOutput“ 读取节点 hwInputMode / hwOutputMode 内的 options.originalValue
+
+          //  {
+          //       "name": "hwOutputMode",
+          //       "type": "uint8_t",
+          //       "offset": 520,
+          //       "ele": 1,
+          //       "bytes": 1,
+          //       "isArray": false,
+          //       "options": {
+          //           "prompt": "输出模式",
+          //           "optionType": "select",
+          //           "options": [
+          //               {
+          //                   "1": "DO"
+          //               },
+          //               {
+          //                   "2": "0-10V"
+          //               },
+          //               {
+          //                   "3": "4-20mA"
+          //               }
+          //           ],
+          //           "originalValue": 1
+          //       }
+          //   },
+
+          // 下拉的类型 originalValue：1 类型 input
+          // 然后在 productList 对应的模块内 property 遍历  寻找 channelType 包含 input 1 的
+          "value": 3 // 写入 property 的key
+        }
+      ],
+      "json_str": ""
+    }
+  ]
+}

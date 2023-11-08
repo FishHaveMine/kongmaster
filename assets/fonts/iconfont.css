@@ -1,8 +1,8 @@
 @font-face {
-  font-family: "iconfont"; /* Project id 3644766 */
-  src: url('iconfont.woff2?t=1663039199242') format('woff2'),
-       url('iconfont.woff?t=1663039199242') format('woff'),
-       url('iconfont.ttf?t=1663039199242') format('truetype');
+  font-family: "iconfont"; /* Project id 4025286 */
+  src: url('iconfont.woff2?t=1682062799725') format('woff2'),
+       url('iconfont.woff?t=1682062799725') format('woff'),
+       url('iconfont.ttf?t=1682062799725') format('truetype');
 }
 
 .iconfont {
@@ -13,19 +13,55 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-.icon-WIFIxinhao-ji:before {
-  content: "\e671";
+.icon-lajitong:before {
+  content: "\e609";
 }
 
-.icon-WIFIxinhao-ji1:before {
-  content: "\e672";
+.icon-edit1:before {
+  content: "\e611";
 }
 
-.icon-WIFIxinhao-ji2:before {
-  content: "\e673";
+.icon-a-lixian1:before {
+  content: "\e605";
 }
 
-.icon-WIFIxinhao-ji3:before {
-  content: "\e674";
+.icon-guanyu:before {
+  content: "\e606";
+}
+
+.icon-xingzhuang:before {
+  content: "\e607";
+}
+
+.icon-lianjie:before {
+  content: "\e608";
+}
+
+.icon-pifu:before {
+  content: "\e60a";
+}
+
+.icon-wode:before {
+  content: "\e60b";
+}
+
+.icon-wifi:before {
+  content: "\e60c";
+}
+
+.icon-qiehuanshebei:before {
+  content: "\e60d";
+}
+
+.icon-edit:before {
+  content: "\e60e";
+}
+
+.icon-xitongguanli:before {
+  content: "\e60f";
+}
+
+.icon-yuyan:before {
+  content: "\e610";
 }
 

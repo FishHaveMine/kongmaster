@@ -1,18 +1,14 @@
 // Copyright 2017, Paul DeMarco.
 // All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
-import 'package:kong_matser/views/public/MyIcons.dart';
-
+import 'package:kong/views/public/myIcons.dart';
 class ScanResultTile extends StatelessWidget {
   const ScanResultTile({Key? key, required this.result, this.onTap})
       : super(key: key);
-
   final ScanResult result;
   final VoidCallback? onTap;
-
   Widget _buildTitle(BuildContext context) {
     if (result.device.name.isNotEmpty) {
       return Column(
@@ -33,7 +29,6 @@ class ScanResultTile extends StatelessWidget {
       return Text(result.device.id.toString());
     }
   }
-
   Widget _buildAdvRow(BuildContext context, String title, String value) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
@@ -58,12 +53,10 @@ class ScanResultTile extends StatelessWidget {
       ),
     );
   }
-
   String getNiceHexArray(List<int> bytes) {
     return '[${bytes.map((i) => i.toRadixString(16).padLeft(2, '0')).join(', ')}]'
         .toUpperCase();
   }
-
   String getNiceManufacturerData(Map<int, List<int>> data) {
     if (data.isEmpty) {
       return 'N/A';
@@ -75,7 +68,6 @@ class ScanResultTile extends StatelessWidget {
     });
     return res.join(', ');
   }
-
   String getNiceServiceData(Map<String, List<int>> data) {
     if (data.isEmpty) {
       return 'N/A';
@@ -86,19 +78,15 @@ class ScanResultTile extends StatelessWidget {
     });
     return res.join(', ');
   }
-
   @override
   Widget build(BuildContext context) {
     return ExpansionTile(
       title: _buildTitle(context),
       leading: iconSwitch(result.rssi),
       trailing: ElevatedButton(
-        child: const Text('CONNECT'),
-        style: ElevatedButton.styleFrom(
-          primary: Colors.black,
-          onPrimary: Colors.white,
-        ),
+        style: ElevatedButton.styleFrom(),
         onPressed: (result.advertisementData.connectable) ? onTap : null,
+        child: const Text('CONNECT'),
       ),
       children: <Widget>[
         _buildAdvRow(
@@ -119,29 +107,25 @@ class ScanResultTile extends StatelessWidget {
     );
   }
 }
-
 Widget iconSwitch(rssi) {
-  var back = Icon(MyIcons.wifi4);
+  var back = const Icon(MyIcons.wifi4);
   if (rssi.abs() > 80) {
-    back = Icon(MyIcons.wifi4);
+    back = const Icon(MyIcons.wifi4);
   } else if (rssi.abs() > 70) {
-    back = Icon(MyIcons.wifi3);
+    back = const Icon(MyIcons.wifi3);
   } else if (rssi.abs() > 50) {
-    back = Icon(MyIcons.wifi2);
+    back = const Icon(MyIcons.wifi2);
   } else {
-    back = Icon(MyIcons.wifi1);
+    back = const Icon(MyIcons.wifi1);
   }
   return back;
 }
-
 class ServiceTile extends StatelessWidget {
   final BluetoothService service;
   final List<CharacteristicTile> characteristicTiles;
-
   const ServiceTile(
       {Key? key, required this.service, required this.characteristicTiles})
       : super(key: key);
-
   @override
   Widget build(BuildContext context) {
     if (characteristicTiles.isNotEmpty) {
@@ -167,14 +151,12 @@ class ServiceTile extends StatelessWidget {
     }
   }
 }
-
 class CharacteristicTile extends StatelessWidget {
   final BluetoothCharacteristic characteristic;
   final List<DescriptorTile> descriptorTiles;
   final VoidCallback? onReadPressed;
   final VoidCallback? onWritePressed;
   final VoidCallback? onNotificationPressed;
-
   const CharacteristicTile(
       {Key? key,
       required this.characteristic,
@@ -183,7 +165,6 @@ class CharacteristicTile extends StatelessWidget {
       this.onWritePressed,
       this.onNotificationPressed})
       : super(key: key);
-
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<List<int>>(
@@ -238,19 +219,16 @@ class CharacteristicTile extends StatelessWidget {
     );
   }
 }
-
 class DescriptorTile extends StatelessWidget {
   final BluetoothDescriptor descriptor;
   final VoidCallback? onReadPressed;
   final VoidCallback? onWritePressed;
-
   const DescriptorTile(
       {Key? key,
       required this.descriptor,
       this.onReadPressed,
       this.onWritePressed})
       : super(key: key);
-
   @override
   Widget build(BuildContext context) {
     return ListTile(
@@ -293,12 +271,9 @@ class DescriptorTile extends StatelessWidget {
     );
   }
 }
-
 class AdapterStateTile extends StatelessWidget {
   const AdapterStateTile({Key? key, required this.state}) : super(key: key);
-
   final BluetoothState state;
-
   @override
   Widget build(BuildContext context) {
     return Container(

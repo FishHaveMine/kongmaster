@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="175.95px" height="119.98px" viewBox="0 0 175.95 119.98">
+  <defs>
+    <style>.cls-1{stroke:#9fa0a0;stroke-miterlimit:22.93;stroke-width:0.57px;fill:url(#GradientFill_21);}.cls-1,.cls-2,.cls-3,.cls-4,.cls-5{fill-rule:evenodd;}.cls-2{fill:url(#GradientFill_22);}.cls-3{fill:url(#GradientFill_23);}.cls-4{fill:url(#GradientFill_24);}.cls-5{fill:#56b549;}</style>
+    <linearGradient id="GradientFill_21" x1="1.93" y1="59.99" x2="221.43" y2="59.99" gradientTransform="matrix(-1, 0, 0, 1, 175.95, 0)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9fa0a0"/>
+      <stop offset="0.02" stop-color="#a2a3a3"/>
+      <stop offset="0.3" stop-color="#c3c4c4"/>
+      <stop offset="0.56" stop-color="#dbdcdc"/>
+      <stop offset="0.8" stop-color="#eaeaea"/>
+      <stop offset="1" stop-color="#efefef"/>
+    </linearGradient>
+    <radialGradient id="GradientFill_22" cx="60.21" cy="60.49" r="69.7" gradientTransform="matrix(-1, 0, 0, 1, 175.95, 0)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="0.32" stop-color="#ebebe8"/>
+      <stop offset="0.74" stop-color="#d7d5d0"/>
+      <stop offset="1" stop-color="#cfcdc7"/>
+    </radialGradient>
+    <radialGradient id="GradientFill_23" cx="60.21" cy="60.49" r="67.68" gradientTransform="matrix(-1, 0, 0, 1, 175.95, 0)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="1" stop-color="#dcdddd"/>
+    </radialGradient>
+    <radialGradient id="GradientFill_24" cx="60.21" cy="60.49" r="42.07" gradientTransform="matrix(-1, 0, 0, 1, 175.95, 0)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2e3837"/>
+      <stop offset="0.35" stop-color="#2c3130"/>
+      <stop offset="0.87" stop-color="#251e1b"/>
+      <stop offset="1" stop-color="#231815"/>
+    </radialGradient>
+  </defs>
+  <title>fanleft</title>
+  <g id="图层_2" data-name="图层 2">
+    <g id="图层_1-2" data-name="图层 1">
+      <path class="cls-1" d="M141.78.47C80.07.41,62,.34.28.28V91.23c34-.59,24.43-.66,58.47-1.25,13.29,22.67,38.06,32.29,61.56,29.15a63.56,63.56,0,0,0,54.83-71.47C172.48,26.8,160.21,10.55,141.78.47Z"/>
+      <path class="cls-2" d="M115.74,109.78A49.29,49.29,0,1,1,165,60.49,49.38,49.38,0,0,1,115.74,109.78Z"/>
+      <path class="cls-3" d="M115.74,108.35A47.86,47.86,0,1,1,163.6,60.49,48,48,0,0,1,115.74,108.35Z"/>
+      <path class="cls-4" d="M115.74,90.24a29.75,29.75,0,1,1,29.75-29.75A29.81,29.81,0,0,1,115.74,90.24Z"/>
+      <g id="fun" >
+        <g>
+        <path class="cls-5" d="M115,42.67c-.81-3.94-1.62-7.81-2.43-11.75a29.61,29.61,0,0,1,5.65-.06Z"/>
+        <path class="cls-5" d="M115,78.32c-.81,3.94-1.62,7.81-2.43,11.75a29.59,29.59,0,0,0,5.65.06Z"/>
+        <path class="cls-5" d="M97.92,60.89,86.16,63.32a29.59,29.59,0,0,1-.06-5.65Z"/>
+        <path class="cls-5" d="M133.57,60.89l11.75,2.43a29.58,29.58,0,0,0,.06-5.65Z"/>
+        <path class="cls-5" d="M103.42,73.38l-6.6,10a29.57,29.57,0,0,1-4-4Z"/>
+        <path class="cls-5" d="M128.63,48.17l10-6.6a29.59,29.59,0,0,0-4-4Z"/>
+        <path class="cls-5" d="M102.81,48.17l-10-6.6a29.59,29.59,0,0,1,4-4Z"/>
+        <path class="cls-5" d="M128,73.38l6.6,10a29.6,29.6,0,0,0,4-4Z"/>
+        <path class="cls-5" d="M100.07,51.93,88.68,48.16a29.59,29.59,0,0,1,2.77-4.93Z"/>
+        <path class="cls-5" d="M130.94,69.76l9,8a29.56,29.56,0,0,0,2.88-4.87Z"/>
+        <path class="cls-5" d="M98.39,56.28l-12-.7a29.56,29.56,0,0,1,1.41-5.48Z"/>
+        <path class="cls-5" d="M132.82,65.51l10.73,5.38a29.57,29.57,0,0,0,1.52-5.45Z"/>
+        <path class="cls-5" d="M98.61,65.52,87.88,70.9a29.59,29.59,0,0,1-1.52-5.45Z"/>
+        <path class="cls-5" d="M133,56.29l12-.7a29.58,29.58,0,0,0-1.41-5.48Z"/>
+        <path class="cls-5" d="M100.48,69.77l-9,8a29.57,29.57,0,0,1-2.88-4.87Z"/>
+        <path class="cls-5" d="M131.36,51.95l11.39-3.78A29.58,29.58,0,0,0,140,43.24Z"/>
+        <path class="cls-5" d="M107.16,76.13c-1.27,3.82-2.5,7.57-3.78,11.39a29.58,29.58,0,0,1-4.93-2.77Z"/>
+        <path class="cls-5" d="M125,45.26l8-9a29.57,29.57,0,0,0-4.87-2.88Z"/>
+        <path class="cls-5" d="M111.5,77.81c-.24,4-.46,8-.7,12a29.57,29.57,0,0,1-5.48-1.41Z"/>
+        <path class="cls-5" d="M120.73,43.38c1.8-3.6,3.58-7.12,5.38-10.73a29.57,29.57,0,0,0-5.45-1.52C120.69,35.22,120.71,39.29,120.73,43.38Z"/>
+        <path class="cls-5" d="M120.74,77.59c1.8,3.6,3.58,7.12,5.38,10.73a29.59,29.59,0,0,1-5.45,1.52C120.7,85.75,120.73,81.68,120.74,77.59Z"/>
+        <path class="cls-5" d="M111.52,43.16c-.24-4-.46-8-.7-12a29.6,29.6,0,0,0-5.48,1.41Z"/>
+        <path class="cls-5" d="M125,75.72l8,9a29.57,29.57,0,0,1-4.87,2.88Z"/>
+        <path class="cls-5" d="M107.17,44.84c-1.27-3.82-2.5-7.57-3.78-11.39a29.58,29.58,0,0,0-4.93,2.77Z"/>
+		 <animateTransform attributeName="transform"
+         attributeType="XML"
+         type="rotate"
+         from="360 115.74 60.49"
+         to="0 115.74 60.49"
+         dur="10s"
+         repeatCount="indefinite"/>
+		
+        </g>
+       
+      </g>
+    </g>
+  </g>
+</svg>

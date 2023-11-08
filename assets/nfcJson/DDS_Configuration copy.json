@@ -1,0 +1,116 @@
+{
+  "productAddList": [
+    {
+      "modelLabel": "mainModelv1", //productList中的label
+      "modelname": "mainModelv1", //productList中的name
+      "description": "主模块", //设备名称,用户自定义名称
+      "address": 0, //0~99,不可重复,固定为0
+      "property": {
+        "1": {
+          "occupy": false //false:未占用；true:已占用
+        },
+        "2": {
+          "occupy": false //false:未占用；true:已占用
+        },
+        "3": {
+          "occupy": false //false:未占用；true:已占用
+        },
+        "4": {
+          "occupy": false //false:未占用；true:已占用
+        },
+        "15": {
+          "occupy": false //false:未占用；true:已占用
+        },
+        "17": {
+          "occupy": false //false:未占用；true:已占用
+        },
+        "18": {
+          "occupy": false //false:未占用；true:已占用
+        }
+        /********待定********
+            "16":{
+                "occupy":false//false:未占用；true:已占用
+            }
+            *****************/
+      }
+    },
+    {
+      //示例
+      "modelLabel": "sensorTHv1", //productList中的label
+      "modelname": "sensorTHv1", //productList中的name
+      "description": "回风温湿度", //设备名称,用户自定义名称
+      "address": 1, //0~99,不可重复
+      "property": {
+        "1": {
+          "occupy": false //false:未占用；true:已占用
+        },
+        "2": {
+          "occupy": false //false:未占用；true:已占用
+        }
+      }
+    },
+    {
+      //示例
+      "modelLabel": "actuatorIOModelv1", //productList中的label
+      "modelname": "actuatorIOModelv1", //productList中的name
+      "description": "水阀执行器", //设备名称,用户自定义名称
+      "address": 2, //0~99,不可重复
+      "property": {
+        "1": {
+          "occupy": false //false:未占用；true:已占用
+        },
+        "2": {
+          "occupy": false //false:未占用；true:已占用
+        }
+      }
+    },
+    {
+      //示例
+      "modelLabel": "sensorTHv1", //productList中的label
+      "modelname": "sensorTHv1", //productList中的name
+      "description": "回风温湿度", //设备名称,用户自定义名称
+      "address": 3, //0~99,不可重复
+      "property": {
+        "1": {
+          "occupy": false //false:未占用；true:已占用
+        },
+        "2": {
+          "occupy": false //false:未占用；true:已占用
+        }
+      }
+    }
+  ],
+  "devices": [
+    {
+      //设备0
+      "dev_idx": 0 /*范围0~5,也就是最多6台设备,唯一不能重复*/,
+      "app_idx": 0 /*范围0~(应用数量-1)*/,
+      "config": [
+        /*假设这台设备需要配置2个项目,有些配置项会要求几个一起配置或者有其它限制值，这个后续需要细化，配置错误值可能会导致流程序无法正常执行*/
+        {
+          "nodeName": "变量1" /*节点名字，如果应用流程内没有这个节点就要报错*/,
+          "property": "bacnetObjectPrefix" /*节点内名为"bacnetObjectPrefix"的属性，这里修改的是BACNet对象名称*/,
+          "value": "T01" /*配置值，这个值需要与属性值类型匹配，具体可以查看应用文件*/
+        },
+        {
+          "nodeName": "变量1" /*节点名字，如果应用流程内没有这个节点就要报错*/,
+          "property": "powerDownSave" /*节点内名为"powerDownSave"的属性，这里修改的掉电保存使能*/,
+          "value": 1 /*配置值，这个值需要与属性值类型匹配，具体可以查看应用文件*/
+        }
+      ],
+      "json_str": ""  /* 流程源文件数据 */
+    },
+    {
+      //设备1
+      "dev_idx": 1,
+      "app_idx": 0,
+      "config": null /*这一台没有额外的配置，全部使用默认配置*/
+    },
+    {
+      //设备3
+      "dev_idx": 3,
+      "app_idx": 1,
+      "config": null /*这一台没有额外的配置，全部使用默认配置*/
+    }
+  ]
+}

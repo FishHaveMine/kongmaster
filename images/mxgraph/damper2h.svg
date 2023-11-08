@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg"  width="122.06px" height="38.58px" >
+<svg   viewBox="0 0 60.9 5.14" databind="databind2" style="display: block;">
+  <defs>
+    <style>.cls-1{fill:#065a79;}.cls-1,.cls-2,.cls-3{fill-rule:evenodd;}.cls-2{fill:#176a79;}.cls-3{fill:#107399;}.cls-4{fill:#329eb5;}.cls-5{fill:#084f60;}</style>
+  </defs>
+  <title>airvalve2close</title>
+  <g id="图层_2" data-name="图层 2">
+    <g id="图层_1-2" data-name="图层 1">
+      <polygon class="cls-1" points="0 4.4 0.14 5.14 15.14 0.62 14.96 0 0 4.4"/>
+      <polygon class="cls-2" points="15.14 0.62 18.62 0.5 18.1 0 14.96 0 15.14 0.62"/>
+      <polygon class="cls-3" points="0.14 5.14 3.91 4.75 3.91 4.5 18.62 0.5 15.14 0.62 0.14 5.14"/>
+      <polygon class="cls-1" points="3.81 4.4 3.95 5.14 18.96 0.62 18.78 0 3.81 4.4"/>
+      <polygon class="cls-2" points="18.96 0.62 22.43 0.5 21.92 0 18.78 0 18.96 0.62"/>
+      <polygon class="cls-3" points="3.95 5.14 7.72 4.75 7.72 4.5 22.43 0.5 18.96 0.62 3.95 5.14"/>
+      <polygon class="cls-1" points="7.66 4.4 7.8 5.14 22.81 0.62 22.63 0 7.66 4.4"/>
+      <polygon class="cls-2" points="22.81 0.62 26.28 0.5 25.77 0 22.63 0 22.81 0.62"/>
+      <polygon class="cls-3" points="7.8 5.14 11.57 4.75 11.57 4.5 26.28 0.5 22.81 0.62 7.8 5.14"/>
+      <polygon class="cls-1" points="11.51 4.4 11.65 5.14 26.66 0.62 26.48 0 11.51 4.4"/>
+      <polygon class="cls-2" points="26.66 0.62 30.13 0.5 29.61 0 26.48 0 26.66 0.62"/>
+      <polygon class="cls-3" points="11.65 5.14 15.42 4.75 15.42 4.5 30.13 0.5 26.66 0.62 11.65 5.14"/>
+      <polygon class="cls-1" points="15.35 4.4 15.49 5.14 30.5 0.62 30.32 0 15.35 4.4"/>
+      <polygon class="cls-2" points="30.5 0.62 33.97 0.5 33.45 0 30.32 0 30.5 0.62"/>
+      <polygon class="cls-3" points="15.49 5.14 19.26 4.75 19.26 4.5 33.97 0.5 30.5 0.62 15.49 5.14"/>
+      <polygon class="cls-1" points="19.16 4.4 19.3 5.14 34.31 0.62 34.13 0 19.16 4.4"/>
+      <polygon class="cls-2" points="34.31 0.62 37.79 0.5 37.27 0 34.13 0 34.31 0.62"/>
+      <polygon class="cls-3" points="19.3 5.14 23.08 4.75 23.08 4.5 37.79 0.5 34.31 0.62 19.3 5.14"/>
+      <polygon class="cls-1" points="23.01 4.4 23.15 5.14 38.16 0.62 37.98 0 23.01 4.4"/>
+      <polygon class="cls-2" points="38.16 0.62 41.63 0.5 41.12 0 37.98 0 38.16 0.62"/>
+      <polygon class="cls-3" points="23.15 5.14 26.92 4.75 26.92 4.5 41.63 0.5 38.16 0.62 23.15 5.14"/>
+      <polygon class="cls-1" points="26.86 4.4 27 5.14 42.01 0.62 41.83 0 26.86 4.4"/>
+      <polygon class="cls-2" points="42.01 0.62 45.48 0.5 44.97 0 41.83 0 42.01 0.62"/>
+      <polygon class="cls-3" points="27 5.14 30.77 4.75 30.77 4.5 45.48 0.5 42.01 0.62 27 5.14"/>
+      <polygon class="cls-1" points="30.75 4.4 30.88 5.14 45.89 0.62 45.71 0 30.75 4.4"/>
+      <polygon class="cls-2" points="45.89 0.62 49.37 0.5 48.85 0 45.71 0 45.89 0.62"/>
+      <polygon class="cls-3" points="30.88 5.14 34.66 4.75 34.66 4.5 49.37 0.5 45.89 0.62 30.88 5.14"/>
+      <polygon class="cls-1" points="34.56 4.4 34.7 5.14 49.7 0.62 49.52 0 34.56 4.4"/>
+      <polygon class="cls-2" points="49.7 0.62 53.18 0.5 52.66 0 49.52 0 49.7 0.62"/>
+      <polygon class="cls-3" points="34.7 5.14 38.47 4.75 38.47 4.5 53.18 0.5 49.7 0.62 34.7 5.14"/>
+      <polygon class="cls-1" points="38.41 4.4 38.54 5.14 53.55 0.62 53.37 0 38.41 4.4"/>
+      <polygon class="cls-2" points="53.55 0.62 57.03 0.5 56.51 0 53.37 0 53.55 0.62"/>
+      <polygon class="cls-3" points="38.54 5.14 42.32 4.75 42.32 4.5 57.03 0.5 53.55 0.62 38.54 5.14"/>
+      <polygon class="cls-1" points="42.26 4.4 42.39 5.14 57.4 0.62 57.22 0 42.26 4.4"/>
+      <polygon class="cls-2" points="57.4 0.62 60.88 0.5 60.36 0 57.22 0 57.4 0.62"/>
+      <polygon class="cls-3" points="42.39 5.14 46.17 4.75 60.88 0.5 57.4 0.62 42.39 5.14"/>
+      <rect class="cls-4" x="0.02" y="1.68" width="60.88" height="2.06"/>
+      <rect class="cls-5" x="0.02" y="1.59" width="60.88" height="0.09"/>
+      <rect class="cls-5" x="0.02" y="3.65" width="60.88" height="0.09"/>
+    </g>
+  </g>
+</svg>
+<svg  viewBox="0 0 61.03 19.29" databind="databind1" style="display: none;">
+<defs>
+      <style>.cls-1{fill:#065a79;}.cls-2{fill:#176a79;}.cls-2,.cls-4{fill-rule:evenodd;}.cls-3{fill:#329eb5;}.cls-4,.cls-5{fill:#084f60;}</style>
+    </defs>
+    <title>airvalve2open</title>
+    <g id="图层_2" data-name="图层 2">
+      <g id="图层_1-2" data-name="图层 1">
+        <rect class="cls-1" x="2.04" width="1.6" height="19.29"/>
+        <polygon class="cls-2" points="3.63 0 4.08 1.13 4.12 18.39 3.63 19.29 3.63 0"/>
+        <rect class="cls-1" x="7.09" width="1.59" height="19.29"/>
+        <polygon class="cls-2" points="8.68 0 9.12 1.13 9.16 18.39 8.68 19.29 8.68 0"/>
+        <rect class="cls-1" x="12.13" width="1.6" height="19.29"/>
+        <polygon class="cls-2" points="13.73 0 14.17 1.13 14.21 18.39 13.73 19.29 13.73 0"/>
+        <rect class="cls-1" x="17.18" width="1.59" height="19.29"/>
+        <polygon class="cls-2" points="18.77 0 19.21 1.13 19.25 18.39 18.77 19.29 18.77 0"/>
+        <rect class="cls-1" x="22.22" width="1.6" height="19.29"/>
+        <polygon class="cls-2" points="23.82 0 24.26 1.13 24.3 18.39 23.82 19.29 23.82 0"/>
+        <rect class="cls-1" x="27.27" width="1.6" height="19.29"/>
+        <polygon class="cls-2" points="28.86 0 29.31 1.13 29.34 18.39 28.86 19.29 28.86 0"/>
+        <rect class="cls-1" x="32.32" width="1.6" height="19.29"/>
+        <polygon class="cls-2" points="33.91 0 34.35 1.13 34.39 18.39 33.91 19.29 33.91 0"/>
+        <rect class="cls-1" x="37.36" width="1.6" height="19.29"/>
+        <polygon class="cls-2" points="38.96 0 39.4 1.13 39.44 18.39 38.96 19.29 38.96 0"/>
+        <rect class="cls-1" x="42.41" width="1.59" height="19.29"/>
+        <polygon class="cls-2" points="44 0 44.44 1.13 44.48 18.39 44 19.29 44 0"/>
+        <rect class="cls-1" x="47.45" width="1.6" height="19.29"/>
+        <polygon class="cls-2" points="49.05 0 49.49 1.13 49.53 18.39 49.05 19.29 49.05 0"/>
+        <rect class="cls-1" x="52.5" width="1.59" height="19.29"/>
+        <polygon class="cls-2" points="54.09 0 54.54 1.13 54.57 18.39 54.09 19.29 54.09 0"/>
+        <rect class="cls-1" x="57.54" width="1.6" height="19.29"/>
+        <polygon class="cls-2" points="59.14 0 59.58 1.13 59.62 18.39 59.14 19.29 59.14 0"/>
+        <rect class="cls-3" y="7.83" width="61.01" height="4.57"/>
+        <polygon class="cls-4" points="0 8.11 0 7.72 61.03 7.72 61.03 8.12 0 8.11"/>
+        <rect class="cls-5" y="12.39" width="61.03" height="0.05"/>
+      </g>
+    </g>
+  </svg>
+</svg>
+
+ 

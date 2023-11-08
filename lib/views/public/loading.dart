@@ -1,65 +1,48 @@
-import 'package:flutter/material.dart';
 
-class Loading extends StatelessWidget {
-  Loading({required this.showDialogText});
-  String showDialogText;
-  @override
-  Widget build(BuildContext context) {
-    return new Material(
-      type: MaterialType.transparency,
-      child: new Center(
-        child: new SizedBox(
-          width: 120.0,
-          height: 120.0,
-          child: new Container(
-            decoration: ShapeDecoration(
-              color: Color(0xffffffff),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.all(
-                  Radius.circular(8.0),
-                ),
-              ),
-            ),
-            child: new Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: <Widget>[
-                new Padding(
-                  padding: const EdgeInsets.only(
-                    top: 20.0,
-                  ),
-                  child: new CircularProgressIndicator(
-                    valueColor: new AlwaysStoppedAnimation(Color(0xffAA1F52))),
-                ),
-                new Padding(
-                  padding: const EdgeInsets.only(
-                    top: 10.0,
-                  ),
-                  child: new Text(
-                    showDialogText,
-                    style: TextStyle(
-                      fontSize: 16.0,
-                      color: Colors.black,
-                      height: 2.5,
-                      letterSpacing: 0.7,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+import 'package:flutter/material.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import 'package:get/get.dart';
+
+void showTheLoadingTip({String tip = ''}) {
+  SmartDialog.dismiss();
+  loadingPresent.changePresent(0);
+  SmartDialog.show(
+      clickMaskDismiss: false,
+      builder: (_) {
+        return Container(
+          height: 80,
+          width: 180,
+          decoration: BoxDecoration(
+            color: Colors.black,
+            borderRadius: BorderRadius.circular(10),
           ),
-        ),
-      ),
-    );
-    ;
-  }
+          alignment: Alignment.center,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(tip, style: TextStyle(color: Colors.white)),
+              loadingPresent(),
+            ],
+          ),
+        );
+      });
 }
 
-void showLoading(BuildContext context, {required String showDialogText}) {
-  showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext context) {
-        return new Loading(showDialogText: showDialogText);
-      });
+class loadingPresent extends StatelessWidget {
+  loadingPresent({super.key});
+  static var _present = 0.obs;
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() => Container(
+          child: Text(
+            '' + _present.toString() + '%',
+            style: TextStyle(color: Colors.white),
+          ),
+        ));
+  }
+
+  static void changePresent(int present) {
+    _present.value = present;
+  }
 }

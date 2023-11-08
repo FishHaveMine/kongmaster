@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 23.0.0, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="图层_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 width="175.9px" height="120px" viewBox="0 0 175.9 120" style="enable-background:new 0 0 175.9 120;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill-rule:evenodd;clip-rule:evenodd;fill:#0C91BF;}
+	.st1{fill-rule:evenodd;clip-rule:evenodd;fill:#CC3429;}
+	.st2{fill-rule:evenodd;clip-rule:evenodd;fill:#EB6145;}
+	.st3{fill-rule:evenodd;clip-rule:evenodd;fill:url(#SVGID_1_);}
+	.st4{fill-rule:evenodd;clip-rule:evenodd;fill:#8895A6;}
+</style>
+<title>fanleft</title>
+<g>
+	<g id="图层_1-2">
+		<path class="st0" d="M141.8,0.5C80.1,0.4,62,0.3,0.3,0.3v91c34-0.6,24.4-0.7,58.5-1.3c13.3,22.7,38.1,32.3,61.6,29.2
+			c34.8-4.5,59.4-36.4,54.9-71.2c0-0.1,0-0.2,0-0.3C172.5,26.8,160.2,10.6,141.8,0.5z"/>
+		<path class="st1" d="M115.7,109.8c-27.2,0-49.3-22-49.3-49.3c0-27.2,22-49.3,49.3-49.3c27.2,0,49.3,22,49.3,49.3c0,0,0,0,0,0
+			C165,87.7,142.9,109.7,115.7,109.8z"/>
+		<path class="st2" d="M115.7,108.3c-26.4,0-47.9-21.4-47.9-47.9s21.4-47.9,47.9-47.9s47.9,21.4,47.9,47.9
+			C163.5,86.9,142.1,108.3,115.7,108.3z"/>
+		
+			<radialGradient id="SVGID_1_" cx="-261.79" cy="61.51" r="42.07" gradientTransform="matrix(-1 0 0 -1 -146.05 122)" gradientUnits="userSpaceOnUse">
+			<stop  offset="0" style="stop-color:#2E3837"/>
+			<stop  offset="0.35" style="stop-color:#2C3130"/>
+			<stop  offset="0.87" style="stop-color:#251E1B"/>
+			<stop  offset="1" style="stop-color:#231815"/>
+		</radialGradient>
+		<path class="st3" d="M115.7,90.2C99.3,90.2,86,76.9,86,60.5s13.3-29.8,29.7-29.8s29.8,13.3,29.8,29.7c0,0,0,0,0,0
+			C145.5,76.9,132.2,90.2,115.7,90.2z"/>
+		<g id="fun">
+			<g>
+				<g>
+					<path class="st4" d="M115,42.7c-0.8-3.9-1.6-7.8-2.4-11.8c1.9-0.2,3.8-0.2,5.7-0.1L115,42.7z"/>
+					<path class="st4" d="M115,78.3c-0.8,3.9-1.6,7.8-2.4,11.8c1.9,0.2,3.8,0.2,5.7,0.1L115,78.3z"/>
+					<path class="st4" d="M97.9,60.9l-11.8,2.4c-0.2-1.9-0.2-3.8-0.1-5.7L97.9,60.9z"/>
+					<path class="st4" d="M133.6,60.9l11.8,2.4c0.2-1.9,0.2-3.8,0.1-5.7L133.6,60.9z"/>
+					<path class="st4" d="M103.4,73.4l-6.6,10c-1.5-1.2-2.8-2.5-4-4L103.4,73.4z"/>
+					<path class="st4" d="M128.6,48.2l10-6.6c-1.2-1.5-2.5-2.8-4-4L128.6,48.2z"/>
+					<path class="st4" d="M102.8,48.2l-10-6.6c1.2-1.5,2.5-2.8,4-4L102.8,48.2z"/>
+					<path class="st4" d="M128,73.4l6.6,10c1.5-1.2,2.8-2.5,4-4L128,73.4z"/>
+					<path class="st4" d="M100.1,51.9l-11.4-3.8c0.8-1.7,1.7-3.4,2.8-4.9L100.1,51.9z"/>
+					<path class="st4" d="M130.9,69.8l9,8c1.1-1.5,2.1-3.2,2.9-4.9L130.9,69.8z"/>
+					<path class="st4" d="M98.4,56.3l-12-0.7c0.3-1.9,0.8-3.7,1.4-5.5L98.4,56.3z"/>
+					<path class="st4" d="M132.8,65.5l10.7,5.4c0.7-1.8,1.2-3.6,1.5-5.4L132.8,65.5z"/>
+					<path class="st4" d="M98.6,65.5l-10.7,5.4c-0.7-1.8-1.2-3.6-1.5-5.4L98.6,65.5z"/>
+					<path class="st4" d="M133,56.3l12-0.7c-0.3-1.9-0.8-3.7-1.4-5.5L133,56.3z"/>
+					<path class="st4" d="M100.5,69.8l-9,8c-1.1-1.5-2.1-3.2-2.9-4.9L100.5,69.8z"/>
+					<path class="st4" d="M131.4,52l11.4-3.8c-0.8-1.7-1.7-3.4-2.8-4.9L131.4,52z"/>
+					<path class="st4" d="M107.2,76.1c-1.3,3.8-2.5,7.6-3.8,11.4c-1.7-0.8-3.4-1.7-4.9-2.8L107.2,76.1z"/>
+					<path class="st4" d="M125,45.3l8-9c-1.5-1.1-3.2-2.1-4.9-2.9L125,45.3z"/>
+					<path class="st4" d="M111.5,77.8c-0.2,4-0.5,8-0.7,12c-1.9-0.3-3.7-0.8-5.5-1.4L111.5,77.8z"/>
+					<path class="st4" d="M120.7,43.4c1.8-3.6,3.6-7.1,5.4-10.7c-1.8-0.7-3.6-1.2-5.4-1.5C120.7,35.2,120.7,39.3,120.7,43.4z"/>
+					<path class="st4" d="M120.7,77.6c1.8,3.6,3.6,7.1,5.4,10.7c-1.8,0.7-3.6,1.2-5.4,1.5C120.7,85.8,120.7,81.7,120.7,77.6z"/>
+					<path class="st4" d="M111.5,43.2c-0.2-4-0.5-8-0.7-12c-1.9,0.3-3.7,0.8-5.5,1.4L111.5,43.2z"/>
+					<path class="st4" d="M125,75.7l8,9c-1.5,1.1-3.2,2.1-4.9,2.9L125,75.7z"/>
+					<path class="st4" d="M107.2,44.8c-1.3-3.8-2.5-7.6-3.8-11.4c-1.7,0.8-3.4,1.7-4.9,2.8L107.2,44.8z"/>
+				</g>
+			</g>
+		</g>
+	</g>
+</g>
+</svg>

@@ -1,37 +1,100 @@
 {
-  "id": "3644766",
-  "name": "悟空2.0",
+  "id": "4025286",
+  "name": "kong app",
   "font_family": "iconfont",
   "css_prefix_text": "icon-",
   "description": "",
   "glyphs": [
     {
-      "icon_id": "3338437",
-      "name": "WIFI信号-4级",
-      "font_class": "WIFIxinhao-ji",
-      "unicode": "e671",
-      "unicode_decimal": 58993
+      "icon_id": "35165867",
+      "name": "垃圾桶",
+      "font_class": "lajitong",
+      "unicode": "e609",
+      "unicode_decimal": 58889
     },
     {
-      "icon_id": "3338440",
-      "name": "WIFI信号-3级",
-      "font_class": "WIFIxinhao-ji1",
-      "unicode": "e672",
-      "unicode_decimal": 58994
+      "icon_id": "35165877",
+      "name": "edit",
+      "font_class": "edit1",
+      "unicode": "e611",
+      "unicode_decimal": 58897
     },
     {
-      "icon_id": "3338443",
-      "name": "WIFI信号-2级",
-      "font_class": "WIFIxinhao-ji2",
-      "unicode": "e673",
-      "unicode_decimal": 58995
+      "icon_id": "35165426",
+      "name": "离线 (1)",
+      "font_class": "a-lixian1",
+      "unicode": "e605",
+      "unicode_decimal": 58885
     },
     {
-      "icon_id": "3338444",
-      "name": "WIFI信号-1级",
-      "font_class": "WIFIxinhao-ji3",
-      "unicode": "e674",
-      "unicode_decimal": 58996
+      "icon_id": "35165427",
+      "name": "关于",
+      "font_class": "guanyu",
+      "unicode": "e606",
+      "unicode_decimal": 58886
+    },
+    {
+      "icon_id": "35165428",
+      "name": "形状",
+      "font_class": "xingzhuang",
+      "unicode": "e607",
+      "unicode_decimal": 58887
+    },
+    {
+      "icon_id": "35165429",
+      "name": "连接",
+      "font_class": "lianjie",
+      "unicode": "e608",
+      "unicode_decimal": 58888
+    },
+    {
+      "icon_id": "35165432",
+      "name": "皮肤",
+      "font_class": "pifu",
+      "unicode": "e60a",
+      "unicode_decimal": 58890
+    },
+    {
+      "icon_id": "35165433",
+      "name": "我的",
+      "font_class": "wode",
+      "unicode": "e60b",
+      "unicode_decimal": 58891
+    },
+    {
+      "icon_id": "35165435",
+      "name": "wifi",
+      "font_class": "wifi",
+      "unicode": "e60c",
+      "unicode_decimal": 58892
+    },
+    {
+      "icon_id": "35165436",
+      "name": "切换设备",
+      "font_class": "qiehuanshebei",
+      "unicode": "e60d",
+      "unicode_decimal": 58893
+    },
+    {
+      "icon_id": "35165437",
+      "name": "edit",
+      "font_class": "edit",
+      "unicode": "e60e",
+      "unicode_decimal": 58894
+    },
+    {
+      "icon_id": "35165439",
+      "name": "系统管理",
+      "font_class": "xitongguanli",
+      "unicode": "e60f",
+      "unicode_decimal": 58895
+    },
+    {
+      "icon_id": "35165440",
+      "name": "语言",
+      "font_class": "yuyan",
+      "unicode": "e610",
+      "unicode_decimal": 58896
     }
   ]
 }
