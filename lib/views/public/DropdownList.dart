@@ -2,7 +2,7 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-09-09 10:36:56
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2023-09-12 11:31:48
+ * @LastEditTime: 2024-02-26 13:54:42
  * @FilePath: /kong_matser/lib/views/public/DropdownList.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -76,14 +76,16 @@ class _MyDropdownButtonFormFieldState extends State<MyDropdownButtonFormField> {
         }
       },
       decoration: InputDecoration(
-        labelText: widget.title,
-        hintText: "请输入" + widget.title,
+        labelText: widget.title == '' ? null : widget.title,
+        hintText: "请输入${widget.title}",
         labelStyle: getTipContent(context),
-        focusedBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: Color.fromRGBO(0,0,0,0.06))
+        filled: widget.title == '',
+        fillColor: const Color.fromRGBO(243, 243, 243, 1),
+        focusedBorder: UnderlineInputBorder(
+          borderSide: widget.title == '' ? const BorderSide(color: Color.fromRGBO(0,0,0,0.0)) : const BorderSide(color: Color.fromRGBO(0,0,0,0.06))
         ),
-        enabledBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: Color.fromRGBO(0,0,0,0.06))
+        enabledBorder:  UnderlineInputBorder(
+          borderSide: widget.title == '' ? const BorderSide(color: Color.fromRGBO(0,0,0,0.0)) : const BorderSide(color: Color.fromRGBO(0,0,0,0.06))
         ),
         // prefixIcon: Icon(Icons.person)
       ),

@@ -6,7 +6,7 @@ Map<String, dynamic> nodeMap = {};
  * 修改设备应用模式后初始化设备的 Conifg 属性
  */
 List<dynamic> initDeviceConifg(json_str) {
-  print('遍历生成点位地图');
+  // print('遍历生成点位地图');
   List<dynamic> baseConfig = [];
   var flowObject;
   if (json_str.runtimeType == String) {
@@ -45,12 +45,14 @@ List<dynamic> initDeviceConifg(json_str) {
     if (_flowItem['configuration'] == null) {
       //非配置项节点
       if (_flowItem['name'].runtimeType == String) {
-        if (configuration.indexOf(_flowItem['name']) != -1 ||
-            swInputDefault.indexOf(_flowItem['name']) != -1) {
+        if (configuration.contains(_flowItem['name']) ||
+            swInputDefault.contains(_flowItem['name'])) {
           //匹配需要修改的节点
-          int addType = configuration.indexOf(_flowItem['name']) != -1
+          int addType = configuration.contains(_flowItem['name'])
               ? 1
               : 2; //  1：硬件  2：参数、调试
+
+          // print('${_flowItem['name']} : ${addType}');
           int _hwExpanderIndex = 0;
           int _hwChannelIndex = 0;
 
@@ -64,23 +66,25 @@ List<dynamic> initDeviceConifg(json_str) {
           ];
           List<dynamic> _datas = _flowItem['fields']
               .where((_fieldsItem) =>
-                  _editingKey.indexOf(_fieldsItem['name']) != -1)
+                  _editingKey.contains(_fieldsItem['name']))
               .toList();
           _flowItem['_editingList'] = _datas;
           for (var _fieldsItem in _datas) {
             // inputTypeItem _editingItem = inputTypeItem(_fieldsItem);
             // _flowItem['_editingList'].add(_fieldsItem);
             if (_fieldsItem['name'] == "swInputDefault" && addType == 2) {
+              // print('${_fieldsItem['name']} : 创建属性 swInputDefault');
               baseConfig.add({
                 "nodeName": _flowItem['name'],
                 "property": "swInputDefault",
                 "value": _fieldsItem['options']['originalValue']
               });
-              swInputDefault.remove(_flowItem['name']);
+              // swInputDefault.remove(_flowItem['name']);
               break;
             }
 
             if (_fieldsItem['name'] == "hwExpander" && addType == 1) {
+              // print('${_fieldsItem['name']} : 创建属性 hwExpander');
               baseConfig.add({
                 "nodeName": _flowItem['name'],
                 "property": "hwExpander",
@@ -89,6 +93,7 @@ List<dynamic> initDeviceConifg(json_str) {
               _hwExpanderIndex = 1;
             }
             if (_fieldsItem['name'] == "hwChannelIndex" && addType == 1) {
+              // print('${_fieldsItem['name']} : 创建属性 hwChannelIndex');
               baseConfig.add({
                 "nodeName": _flowItem['name'],
                 "property": "hwChannelIndex",
@@ -97,7 +102,7 @@ List<dynamic> initDeviceConifg(json_str) {
               _hwChannelIndex = 1;
             }
             if (_hwExpanderIndex == 1 && _hwChannelIndex == 1 && addType == 1) {
-              configuration.remove(_flowItem['name']);
+              // configuration.remove(_flowItem['name']);
               break;
             }
           }
@@ -106,5 +111,20 @@ List<dynamic> initDeviceConifg(json_str) {
       }
     }
   }
+  // print(baseConfig);
   return baseConfig;
+}
+
+
+checkConfigByType(baseConfig,type){
+  List<String> typeName = [];
+  if(baseConfig.isEmpty) {
+    return;
+  }
+  for (var element in baseConfig) {
+    if(element['property'] == type){
+      typeName.add(element['nodeName']);
+    }
+  }
+  // print(typeName);
 }

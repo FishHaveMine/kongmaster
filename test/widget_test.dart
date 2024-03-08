@@ -8,7 +8,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:kong_matser/main.dart(beifen)';
+import 'package:kong/main.dart(beifen)';
 
 void main() {
   testWidgets('Counter increments smoke test', (WidgetTester tester) async {

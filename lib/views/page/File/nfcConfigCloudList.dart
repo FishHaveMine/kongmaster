@@ -36,7 +36,9 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
   List<Map<String, dynamic>> _options = [
     {'label': tr('allProject'), 'name': tr('allProject'), 'value': 'all'},
   ];
-  List<String> chooseProject = [];
+  List<String> chooseProject = [
+    'all'
+  ];
   Future<void> initProject() async {
     final prefs = await SharedPreferences.getInstance();
     final String? projectListString = prefs.getString('projectList');
@@ -50,7 +52,7 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
               'value': projectItem['id']
             },
           );
-          chooseProject.add(projectItem['id'].toString());
+          // chooseProject.add(projectItem['id'].toString());
         }
       }
     }
@@ -103,16 +105,17 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
   }
 
   void refreshList(value) {
+    List<dynamic> w = value.where((item) => item['creator']['id'] != 1).toList();
     setState(() {
       chooseIndexList = [];
-      configList = value;
+      configList = w;
     });
   }
 
   void chooseIndex(int index) {
     if (editing.value) {
       setState(() {
-        if (chooseIndexList.indexOf(index) == -1) {
+        if (!chooseIndexList.contains(index)) {
           chooseIndexList.add(index);
         } else {
           chooseIndexList.remove(index);
@@ -169,23 +172,24 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
     SmartDialog.showLoading(msg: tr("loadCloundConfig"));
     try {
       final prefs = await SharedPreferences.getInstance();
-      String? userId = await prefs.getString('userId');
-      FormData formData = FormData.fromMap({
-        "userId": userId,
-        "projectId": chooseProject.join(','),
-      });
-      final response = await HttpUtildio.get(Api.FILELIST, parameters: {
-        "userId": userId,
-        "projectId": chooseProject.join(','),
-      });
-      print(response);
-      if (response.data['success']) {
+      // String? userId = await prefs.getString('userId');
+      var parametersSend = {
+        "product": 262,
+        "fileClass": 5,
+      };
+      if(chooseProject.isNotEmpty && chooseProject[0] != 'all') {
+        parametersSend['project'] = int.parse(chooseProject[0]);
+      }
+      final response = await HttpUtildio.get(Api.USERFILELIST, parameters: parametersSend);
+      if (response.data['success'] && response.data['data'] != null) {
         list = response.data['data'];
       } else {
         SmartDialog.showToast(tr('cloundConfigNull'));
       }
       refreshList(list);
-    } catch (e) {}
+    } catch (e) {
+      print(e);
+    }
   }
 
   _downloadChoose() async {
@@ -205,12 +209,12 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
           'id': configList[indexKey]['id']
           // 'downloader': userId
         });
-        if (response.toString().indexOf('"data":null,"success":false') != -1) {
+        if (response.toString().contains('"data":null,"success":false')) {
           // SmartDialog.showToast("加载配置失败");
         } else {
           String loaclfileName =
-              await _createFile(configList[indexKey]['fileName']);
-          await _writeFile(loaclfileName, response);
+              await _createFile(configList[indexKey]['filename']);
+          await _writeFile(loaclfileName, json.encode(response.data));
           // SmartDialog.showToast("已下载配置到本地");
           successItem = successItem + 1;
         }
@@ -283,13 +287,16 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
 
   List<Widget> _initlistdata() {
     List<Widget> tmplist = []; //创建一个存储widget的列表
+    if(configList.isEmpty) {
+      return tmplist;
+    }
     for (var index = 0; index < configList.length; index++) {
       String fileName =
-          this.configList[index]['fileName'].replaceAll('.json', '');
+          configList[index]['filename'] != null ? configList[index]['filename'].replaceAll('.json', '') : '';
       bool isShowItem = false;
       if (searchFile.value == "") {
         isShowItem = true;
-      } else if (fileName.indexOf(searchFile.value) != -1) {
+      } else if (fileName.contains(searchFile.value)) {
         isShowItem = true;
       }
       //list为接收到的数据,在头文件引入
@@ -299,10 +306,10 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
             child: Container(
               decoration: BoxDecoration(
                 color: Colors.transparent,
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(8),
               ),
-              margin: EdgeInsets.all(0),
-              padding: EdgeInsets.all(0),
+              margin: const EdgeInsets.all(0),
+              padding: const EdgeInsets.all(0),
               child: Center(
                   child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -326,12 +333,12 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
                   if (editing.value)SizedBox(height: 8.w),
                   if (editing.value)
                     RoundCheckBox(
-                      isChecked: chooseIndexList.indexOf(index) != -1,
+                      isChecked: chooseIndexList.contains(index),
                       onTap: (selected) {
                         chooseIndex(index);
                       },
                       size: 15,
-                      checkedWidget: Icon(
+                      checkedWidget: const Icon(
                         Icons.check,
                         color: Colors.white,
                         size: 10,
@@ -350,20 +357,24 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
   }
 
   Widget _ListView(index) {
-    String fileName =
-        this.configList[index]['fileName'].replaceAll('.json', '');
+    String fileName = '';
+    try {
+      fileName = configList[index]['filename'].replaceAll('.json', '');
+    } catch (e) {
+      
+    }
     return ListTile(
         onTap: () {
           chooseIndex(index);
         },
         leading: editing.value
             ? RoundCheckBox(
-                isChecked: chooseIndexList.indexOf(index) != -1,
+                isChecked: chooseIndexList.contains(index),
                 onTap: (selected) {
                   chooseIndex(index);
                 },
                 size: 15,
-                checkedWidget: Icon(
+                checkedWidget: const Icon(
                   Icons.check,
                   color: Colors.white,
                   size: 10,
@@ -394,7 +405,7 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
                     //设置列数
                     crossAxisCount: 3,
                     //设置内边距
-                    padding: EdgeInsets.all(10),
+                    padding: const EdgeInsets.all(10),
                     //设置横向间距
                     crossAxisSpacing: 10,
                     //设置主轴间距
@@ -407,7 +418,7 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
                       return _ListView(index);
                     },
                     separatorBuilder: (BuildContext context, int index) {
-                      return Divider(
+                      return const Divider(
                           indent: 15, // 分割线左侧间距
                           endIndent: 15, // 分割线右侧间距
                           color: Color.fromRGBO(162, 159, 159, 1));
@@ -419,7 +430,7 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
         width: 375.w,
         height: contextHeight,
         child: Center(
-          child: Text("nulldata",
+          child: const Text("nulldata",
               style: TextStyle(
                 fontSize: 16,
                 // 文字颜色
@@ -444,11 +455,11 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
                     children: [
                       Container(
                           color: Theme.of(context).backgroundColor,
-                          padding: EdgeInsets.all(15),
+                          padding: const EdgeInsets.all(15),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text("fileInfo",
+                              const Text("fileInfo",
                                   style: TextStyle(
                                     fontSize: 16,
                                     // 文字颜色
@@ -457,7 +468,7 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
                               Container(
                                 decoration: BoxDecoration(
                                   color: Colors.white,
-                                  borderRadius: BorderRadius.circular(4),
+                                  borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Wrap(
                                   children: [
@@ -466,10 +477,17 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
                                           showingType.value = 2;
                                         },
                                         child: Container(
-                                          color: showingType.value != 1
-                                              ? Color(0xFFE1EFFC)
-                                              : Colors.white,
-                                          padding: EdgeInsets.all(10),
+                                           decoration: BoxDecoration(
+                                            borderRadius:
+                                                const BorderRadius.only(
+                                              topLeft: Radius.circular(8.0),
+                                              bottomLeft: Radius.circular(8.0),
+                                            ),
+                                            color: showingType.value != 1
+                                                ? const Color(0xFFE1EFFC)
+                                                : Colors.white,
+                                          ),
+                                          padding: const EdgeInsets.all(10),
                                           child: Icon(
                                             Icons.format_list_bulleted_rounded,
                                             size: 16,
@@ -477,7 +495,7 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
                                                 ? Theme.of(context)
                                                     .colorScheme
                                                     .secondary
-                                                : Color(0xFF999999),
+                                                : const Color(0xFF999999),
                                           ),
                                         )),
                                     GestureDetector(
@@ -485,10 +503,17 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
                                           showingType.value = 1;
                                         },
                                         child: Container(
-                                          color: showingType.value == 1
-                                              ? Color(0xFFE1EFFC)
-                                              : Colors.white,
-                                          padding: EdgeInsets.all(10),
+                                           decoration: BoxDecoration(
+                                            borderRadius:
+                                                const BorderRadius.only(
+                                              topRight: Radius.circular(8.0),
+                                              bottomRight: Radius.circular(8.0),
+                                            ),
+                                            color: showingType.value == 1
+                                                ? const Color(0xFFE1EFFC)
+                                                : Colors.white,
+                                          ),
+                                          padding: const EdgeInsets.all(10),
                                           child: Icon(
                                             Icons.apps,
                                             size: 16,
@@ -496,7 +521,7 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
                                                 ? Theme.of(context)
                                                     .colorScheme
                                                     .secondary
-                                                : Color(0xFF999999),
+                                                : const Color(0xFF999999),
                                           ),
                                         ))
                                   ],
@@ -506,7 +531,7 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
                           )),
                       Container(
                           color: Colors.white,
-                          padding: EdgeInsets.fromLTRB(35, 10, 35, 10),
+                          padding: const EdgeInsets.fromLTRB(35, 10, 35, 10),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -516,7 +541,7 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
                                       "/" +
                                       (_options.length - 1).toString() +
                                       ")",
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                     fontSize: 16,
                                     // 文字颜色
                                     color: Color(0xFF999999),
@@ -530,7 +555,7 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
                                     onPressed: () async {
                                       Future<sheetBack?> selectedIndex =
                                           await showCustomModalBottomSheet(
-                                              isMultiple: true,
+                                              isMultiple: false,
                                               context,
                                               _options,
                                               baseValue: chooseProject,
@@ -572,7 +597,7 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
                                                 .secondary,
                                           ),
                                         ).tr(),
-                                        Padding(padding: EdgeInsets.all(2.5)),
+                                        const Padding(padding: EdgeInsets.all(2.5)),
                                         Image.asset(
                                           'images/filtration.png',
                                           width: 16,
@@ -588,8 +613,8 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
                             width: double.infinity,
                             child: SingleChildScrollView(
                                 key: ValueKey(searchFile.value),
-                                physics: BouncingScrollPhysics(),
-                                padding: EdgeInsets.all(10),
+                                physics: const BouncingScrollPhysics(),
+                                padding: const EdgeInsets.all(10),
                                 child: _buildWidget()),
                           ),
                         ),
@@ -603,7 +628,7 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
                 child: Container(
                   width: 375.w,
                   height: 90,
-                  padding: EdgeInsets.all(15),
+                  padding: const EdgeInsets.all(15),
                   color: Colors.white,
                   child: Column(
                     children: [
@@ -618,11 +643,11 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
                                       backgroundColor: Theme.of(context)
                                           .colorScheme
                                           .secondary,
-                                      padding: EdgeInsets.all(15),
+                                      padding: const EdgeInsets.all(15),
                                       shape: RoundedRectangleBorder(
                                           borderRadius:
                                               BorderRadius.circular(15))),
-                                  icon: Icon(Icons.file_download_outlined),
+                                  icon: const Icon(Icons.file_download_outlined),
                                   label:
                                       Text("${tr('download')}${tr('config')}"),
                                   onPressed: () async {

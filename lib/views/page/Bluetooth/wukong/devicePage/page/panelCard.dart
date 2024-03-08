@@ -1,5 +1,8 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get_rx/src/rx_typedefs/rx_typedefs.dart';
 import 'package:kong/views/page/Class/deviceTypeList.dart';
+import 'package:kong/views/page/NFC/page/ddssettting/page/unit.dart';
 import 'package:kong/views/public/inputSelect.dart';
 
 import 'model/deviceCard_viewModel.dart';
@@ -64,13 +67,13 @@ class _panelCardState extends State<panelCard> {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
         child: Container(
-            padding: EdgeInsets.fromLTRB(0, 15, 0, 15),
+            padding: const EdgeInsets.fromLTRB(0, 15, 0, 15),
             child: Column(
               children: [
                 Card(
                   child: ExpansionPanelList(
                     // key: ValueKey(activeItem),
-                    animationDuration: Duration(seconds: 1),
+                    animationDuration: const Duration(seconds: 1),
                     expansionCallback: (ExpandedKey, isExpanded) {
                       if (activeItem == ExpandedKey) {
                         change(999);
@@ -86,7 +89,7 @@ class _panelCardState extends State<panelCard> {
                             title: Text("面板" +
                                 (item + 1).toString() +
                                 ':' +
-                                sceneListState[item]['funtion']),
+                                tr(sceneListState[item]['funtion'])),
                           );
                         },
                         body: Container(
@@ -105,14 +108,14 @@ class _panelCardState extends State<panelCard> {
                   ),
                 ),
                 Padding(
-                  padding: EdgeInsets.fromLTRB(0, 15, 0, 0),
+                  padding: const EdgeInsets.fromLTRB(0, 15, 0, 0),
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                        minimumSize: Size(double.infinity, 50),
+                        minimumSize: const Size(double.infinity, 50),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(30))),
-                    icon: Icon(Icons.add),
-                    label: Text("添加面板"),
+                            borderRadius: BorderRadius.circular(8))),
+                    icon: const Icon(Icons.add),
+                    label: const Text("添加面板"),
                     onPressed: () {
                       addSence();
                     },
@@ -143,6 +146,7 @@ class _buildTheSecenConfigItemInputState
        * 配置对象的  input 、 output 内容要根据 funtion 改变（通过  functionTypeMap 获取）
        */
   String funtionState = "";
+  String channel = "";
 
   late List<dynamic> inputListState;
   late List<int> inputList;
@@ -160,6 +164,11 @@ class _buildTheSecenConfigItemInputState
 
     outputListState = widget.configItem['output'];
     outputList = Iterable<int>.generate(outputListState.length).toList();
+        try {
+          channel = widget.configItem['input'][0]['channel'];
+        } catch (e) {
+          channel = '';
+        }
   }
 
   void changeItemfuntion(value) {
@@ -175,14 +184,41 @@ class _buildTheSecenConfigItemInputState
       outputList = Iterable<int>.generate(outputListState.length).toList();
 
       funtionState = value;
+
+        try {
+          channel = widget.configItem['input'][0]['channel'];
+        } catch (e) {
+          channel = '';
+        }
+        setState(() {
+          funtionState;
+          channel;
+        });
+    });
+  }
+
+  void addOutPut() {
+    var additem = {"type": "output", "name": ""};
+    widget.configItem['output'].add(additem);
+    setState(() {
+      outputListState = widget.configItem['output'];
+      outputList = Iterable<int>.generate(outputListState.length).toList();
+    });
+  }
+
+  void delectOutPut(index) {
+    widget.configItem['output'].removeAt(index);
+    setState(() {
+      outputListState = widget.configItem['output'];
+      outputList = Iterable<int>.generate(outputListState.length).toList();
     });
   }
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      key: ValueKey("panel_" + widget.configItemIndex.toString()),
-      padding: EdgeInsets.all(15),
+      key: ValueKey("panel_${widget.configItemIndex}${outputListState.length}"),
+      padding: const EdgeInsets.all(15),
       child: Column(
         children: [
           GestureDetector(
@@ -193,7 +229,7 @@ class _buildTheSecenConfigItemInputState
                 }
               },
               child: Padding(
-                padding: EdgeInsets.fromLTRB(0, 0, 0, 15),
+                padding: const EdgeInsets.fromLTRB(0, 0, 0, 15),
                 child: inputSelect(
                   key: ValueKey(
                       funtionState + widget.configItemIndex.toString()),
@@ -210,39 +246,96 @@ class _buildTheSecenConfigItemInputState
                   },
                 ),
               )),
-          Column(
-            key: ValueKey(funtionState +
-                '_inputList' +
-                widget.configItemIndex.toString()),
-            children: [
-              ...inputList.map((item) {
-                return panelInputWeidge(configItem: inputListState[item]);
-              }),
-            ],
-          ),
-          Column(
-            key: ValueKey(funtionState +
-                '_outputList' +
-                widget.configItemIndex.toString()),
-            children: [
-              ...outputList.map((item) {
-                return panelOutputWeidge(
-                  configItem: outputListState[item],
-                  parentFuntion: funtionState,
-                );
-              }),
-            ],
+          const SizedBox(
+            width: double.infinity,
+            child: Text('输入'),
           ),
           Padding(
-            padding: EdgeInsets.fromLTRB(15, 15, 15, 15),
+              padding: const EdgeInsets.all(15),
+              child: Column(
+                key: ValueKey(
+                    '${funtionState}_inputList${widget.configItemIndex}_${channel}'),
+                children: [
+                  ...inputList.map((item) {
+                    return Padding(
+                        padding: const EdgeInsets.fromLTRB(0, 0, 0, 25),
+                        child: panelInputWeidge(
+                            configItem: inputListState[item],
+                            channel: channel,
+                            onChannelChange: (val) {
+                              setState(() {
+                                channel = val;
+                              });
+                            }));
+                  }),
+                ],
+              )),
+          SizedBox(
+            width: double.infinity,
+            child: funtionState == 'toggleLight'
+                ? Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('输出'),
+                      // IconButton(
+                      //     onPressed: () {
+                      //       addOutPut();
+                      //     },
+                      //     icon: const Icon(Icons.add))
+                    ],
+                  )
+                : const Text('输出'),
+          ),
+          Padding(
+              padding: const EdgeInsets.all(15),
+              child: Column(
+                key: ValueKey(
+                    '${funtionState}_outputList${widget.configItemIndex}${outputListState.length}'),
+                children: [
+                  ...outputList.map((item) {
+                    return Padding(
+                        padding: const EdgeInsets.fromLTRB(0, 0, 0, 25),
+                        child: funtionState == 'toggleLight'
+                            ? Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Expanded(
+                                    child: panelOutputWeidge(
+                                      configItem: outputListState[item],
+                                      parentFuntion: funtionState,
+                                    ),
+                                  ),
+                                  // IconButton(
+                                  //     onPressed: () {
+                                  //       delectOutPut(item);
+                                  //     },
+                                  //     icon: const Icon(Icons.delete_outlined))
+                                ],
+                              )
+                            : panelOutputWeidge(
+                                configItem: outputListState[item],
+                                parentFuntion: funtionState,
+                              ));
+                  }),
+                ],
+              )),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(15, 15, 15, 15),
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red,
-                  minimumSize: Size(double.infinity, 50),
+                  backgroundColor: Colors.white,
+                  minimumSize: const Size(double.infinity, 50),
+                  textStyle:
+                      const TextStyle(fontSize: 16, color: Color(0xFF12507B)),
+                  foregroundColor: Theme.of(context).colorScheme.secondary,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30))),
-              icon: Icon(Icons.delete_forever),
-              label: Text("删除面板"),
+                      side: BorderSide(
+                          width: 1,
+                          color: Theme.of(context).colorScheme.secondary),
+                      borderRadius: BorderRadius.circular(8))),
+              icon: const Icon(Icons.delete_forever),
+              label: const Text("删除面板"),
               onPressed: () {
                 widget.onDelect();
               },
@@ -255,8 +348,13 @@ class _buildTheSecenConfigItemInputState
 }
 
 class panelInputWeidge extends StatefulWidget {
-  panelInputWeidge({super.key, required this.configItem});
-
+  panelInputWeidge(
+      {super.key,
+      required this.configItem,
+      required this.channel,
+      required this.onChannelChange});
+  String channel;
+  void Function(String) onChannelChange;
   Map<String, dynamic> configItem;
   @override
   State<panelInputWeidge> createState() => _panelInputWeidgeState();
@@ -265,15 +363,26 @@ class panelInputWeidge extends StatefulWidget {
 class _panelInputWeidgeState extends State<panelInputWeidge> {
   late Map<String, dynamic> configItemState;
   String channel = '';
+  String Model = '';
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
+    if(widget.configItem['Model'] == null) {
+      widget.configItem['Model'] = '';
+    }
+    if(widget.configItem['property'] == null) {
+      widget.configItem['property'] = '';
+    }
     configItemState = widget.configItem;
-    channel = configItemState['channel'] ?? '';
+    setState(() {
+      channel = widget.channel ?? configItemState['channel'] ;
+      Model = configItemState['Model'] ;
+    });
   }
 
   void changeChannel(val) {
+    widget.onChannelChange(val);
     setState(() {
       channel = val;
     });
@@ -295,7 +404,8 @@ class _panelInputWeidgeState extends State<panelInputWeidge> {
                 {configItemState['channel'] = value, changeChannel(value)}
             },
           ),
-        if (channel != 'Zigbee' && configItemState['device'] != null)
+        if ((channel != 'Zigbee' || channel == 'Serial485') &&
+            configItemState['device'] != null)
           inputSelect(
             isMultiple: false,
             title: '输入模块',
@@ -305,16 +415,42 @@ class _panelInputWeidgeState extends State<panelInputWeidge> {
               if (value != null) {configItemState['device'] = value}
             },
           ),
-        if (channel != 'Zigbee' && configItemState['address'] != null)
+        if ((channel != 'Zigbee' && channel != 'Serial485') &&
+            configItemState['address'] != null)
           inputSelect(
             isMultiple: false,
             title: '输入端口',
             optionsList: BOList ?? [],
             initValue: [configItemState['address'].toString() ?? ''],
             changeCallBack: (value) => {
-              if (value != null) {configItemState['address'] = value}
+              if (value != null) {configItemState['address'] = int.parse(value.toString())}
             },
           ),
+        if (channel == 'Serial485' && configItemState['address'] != null)
+          TextFormField(
+              autovalidateMode: AutovalidateMode.always,
+              initialValue: configItemState['address'].toString(),
+              keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+              inputFormatters: [
+                MinMaxTextInputIntFormatter(1, 32)
+              ],
+              decoration: const InputDecoration(
+                labelText: '输入端点',
+                hintText: "请输入输入端点",
+              ),
+              validator: (String? value) {
+                if (value == null || value.isEmpty) {
+                  return '请输入';
+                } else {
+                  return null;
+                }
+              },
+              onSaved: (value) {
+                configItemState['address'] =  int.parse(value.toString());
+              },
+              onChanged: (value) {
+                configItemState['address'] =  int.parse(value.toString());
+              }),
         if (channel == 'Zigbee' && configItemState['Mac'] != null)
           inputSelect(
             isMultiple: false,
@@ -327,9 +463,13 @@ class _panelInputWeidgeState extends State<panelInputWeidge> {
           ),
         if (channel == 'Zigbee' && configItemState['endpoint'] != null)
           TextFormField(
+              autovalidateMode: AutovalidateMode.always,
               initialValue: configItemState['endpoint'].toString(),
-              keyboardType: TextInputType.number, //设置键盘为数字
-              decoration: InputDecoration(
+              keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+              inputFormatters: [
+                MinMaxTextInputIntFormatter(1, 32)
+              ],
+              decoration: const InputDecoration(
                 labelText: '端点',
                 hintText: "请输入端点",
               ),
@@ -338,17 +478,44 @@ class _panelInputWeidgeState extends State<panelInputWeidge> {
                 return checkEnd != -1
                     ? checkEnd == 999
                         ? '请输入端点'
-                        : '请输入少于等于' + checkEnd.toString() + '的值'
+                        : '请输入少于等于$checkEnd的值'
                     : null;
               },
               onSaved: (value) {
-                if (isPassTheEndpoint(configItemState, value) == -1)
+                if (isPassTheEndpoint(configItemState, value) == -1) {
                   configItemState['endpoint'] = value.toString();
+                }
               },
               onChanged: (value) {
-                if (isPassTheEndpoint(configItemState, value) == -1)
+                if (isPassTheEndpoint(configItemState, value) == -1) {
                   configItemState['endpoint'] = value.toString();
-              })
+                }
+              }),
+        if (channel == 'Serial485' && configItemState['Model'] != null)
+          inputSelect(
+            isMultiple: false,
+            title: '模型',
+             optionsList: Serial485ByModel.where((element) =>
+                element['type'].isNotEmpty &&
+                ['switch'].contains(element['type'])).toList(),
+            initValue: [configItemState['Model'].toString() ?? ''],
+            changeCallBack: (value) => {
+              if (value != null) {configItemState['Model'] = value,setState(() {
+      Model = value ;
+    })}
+            },
+          ),
+        if (channel == 'Serial485' && configItemState['property'] != null)
+          inputSelect(
+            isMultiple: false,
+            title: '回路',
+            optionsList: getTheSerial485Properties(Model) .where((element) => element['label'].contains('SWITCH'))
+                    .toList(),
+            initValue: [configItemState['property'].toString() ?? ''],
+            changeCallBack: (value) => {
+              if (value != null) {configItemState['property'] = value}
+            },
+          ),
       ],
     );
   }
@@ -373,6 +540,9 @@ class _panelOutputWeidgeState extends State<panelOutputWeidge> {
     // TODO: implement initState
     super.initState();
     type = widget.configItem['type'] ?? '';
+    // if(widget.configItem['name'].runtimeType != String) {
+    //   widget.configItem['name'] = widget.configItem['name'].where((item) => item != '').toList();
+    // }
   }
 
   @override
@@ -381,21 +551,22 @@ class _panelOutputWeidgeState extends State<panelOutputWeidge> {
       children: [
         if (widget.configItem['name'] != null)
           inputSelect(
-            isMultiple: false,
+            isMultiple: widget.parentFuntion == 'toggleLight',
             title: '控制对象',
             optionsList: type == 'scene'
                 ? sceneListOp
                 : getFunctionOutputOp(widget.parentFuntion),
-            initValue: [widget.configItem['name'].toString() ?? ''],
+            initValue: widget.parentFuntion == 'toggleLight' ? widget.configItem['name'].runtimeType == String ? [widget.configItem['name']] : widget.configItem['name'] ?? []: [widget.configItem['name'].toString() ?? ''],
             changeCallBack: (value) => {
-              if (value != null) {widget.configItem['name'] = value}
+              if (value != null) { widget.configItem['name'] = value.runtimeType == String  ? value : value.where((item) => item != '').toList(),print(widget.configItem['name'])}
             },
           ),
         if (widget.configItem['comments'] != null)
           TextFormField(
+              autovalidateMode: AutovalidateMode.always,
               initialValue: widget.configItem['comments'].toString(),
               keyboardType: TextInputType.number, //设置键盘为数字
-              decoration: InputDecoration(
+              decoration: const InputDecoration(
                 labelText: '备注',
                 hintText: "请输入备注",
               ),

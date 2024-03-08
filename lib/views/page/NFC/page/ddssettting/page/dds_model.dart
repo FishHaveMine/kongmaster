@@ -1,20 +1,21 @@
 /*
  * 配置“模块”页
+ * 
+ * 遗留： 地址唯一性校验、图片按类型展示  (按类型展示尚未确认)
  */
 import 'dart:convert';
 
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 import 'package:kong/unit/style.dart';
 import 'package:kong/views/page/FormValidate/unit.dart';
 import 'package:kong/views/page/NFC/page/ddssettting/inddexModel.dart';
 import 'package:kong/views/public/DropdownList.dart';
-import 'package:kong/views/public/inputSelect.dart';
 import 'package:kong/views/public/myIcons.dart';
 
-import '../InheritedTestModel.dart';
+import '../share.dart';
 import 'unit.dart';
 
 /// 模块信息  新增  编辑   删除
@@ -27,6 +28,7 @@ class ddsModel extends StatefulWidget {
 
 class _ddsModelstate extends State<ddsModel> {
   var KeyID = "";
+  final iscomplyController _iscomplycontroller = Get.put(iscomplyController());
   List<dynamic> productAddList = [];
   Map<String, dynamic> supportList = {};
   @override
@@ -38,7 +40,6 @@ class _ddsModelstate extends State<ddsModel> {
   void initState() {
     // TODO: implement initState
     super.initState();
-    print('ddsModel : initState');
 
     /**
      * 初始化模块数据——将全局对象的模块数据绑定到状态内
@@ -67,7 +68,32 @@ class _ddsModelstate extends State<ddsModel> {
     _editItem(productAddList.length);
   }
 
+  _imagesByType(type) {
+    String back = '';
+    switch (type) {
+      case 'MKG616-P1-FW11E':
+        back = 'MKG616-P1-FW11E';
+        break;
+      case 'MKG616-P1-FW11':
+        back = 'MKG616-P1-FW11';
+        break;
+      case 'MKS-TH-NK2W1':
+        back = 'MKS-TH-NK2W1';
+        break;
+      case 'MK0011-P1-FM':
+        back = 'MK0011-P1-FM';
+        break;
+      case 'MK4511-P1':
+        back = 'MK4511-P1';
+        break;
+      default:
+        back = 'MKS-TH-FK2W1-180-B';
+    }
+    return back;
+  }
+
   _editItem(item) async {
+    var addressList = [];
     bool isAdd = item == productAddList.length;
     var editItem = isAdd
         ? {
@@ -81,8 +107,10 @@ class _ddsModelstate extends State<ddsModel> {
         : json.decode(json.encode(productAddList[item]));
     List<String> productAlready = [];
     productAddList.forEach((element) {
+      addressList.add(element['address']);
       productAlready.add(element['modelLabel'].toString());
     });
+    if (!isAdd) addressList.remove(editItem['address']);
     Map<String, dynamic> propertyMap = {};
     List<Map<String, dynamic>> _Product_Model = []; //可选模块对象
     if (Product_Model.isNotEmpty) {
@@ -103,6 +131,14 @@ class _ddsModelstate extends State<ddsModel> {
       });
     }
     final _formKey = GlobalKey<FormState>();
+    var modelOp = item == 0
+        ? _Product_Model.where(
+                (element) => element['unique'] != null && element['unique'])
+            .toList()
+        : _Product_Model.where(
+                (element) => element['unique'] != null && !element['unique'])
+            .toList();
+
     bool? isChaneg = await showModalBottomSheet<bool>(
       backgroundColor: const Color.fromARGB(0, 107, 107, 107),
       isScrollControlled: true,
@@ -142,12 +178,14 @@ class _ddsModelstate extends State<ddsModel> {
                           ),
                           if (isAdd) Container(),
                           if (!isAdd)
-                            editItem['modelname'] != 'mainModelv1'
+                            editItem['modelname'] != mainMode && item != 0
                                 ? IconButton(
                                     onPressed: () async {
                                       bool? isDelect =
                                           await delectConfirm(context);
                                       if (isDelect == true) {
+                                        _iscomplycontroller
+                                            .switchiscomply(false);
                                         setState(() {
                                           productAddList.removeAt(item);
                                         });
@@ -175,10 +213,19 @@ class _ddsModelstate extends State<ddsModel> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
+
+                                 Padding(
+                                    padding:
+                                        const EdgeInsets.fromLTRB(0, 0, 0, 15),
+                                    child: Column(
+                                      crossAxisAlignment:CrossAxisAlignment.start,
+                                      children: [
+                                        Text(tr('ddsModelSetting')),
+                                        const SizedBox(height: 12,),
                               MyDropdownButtonFormField(
-                                isDisable:
-                                    editItem['modelname'] == 'mainModelv1',
-                                optionsList: _Product_Model,
+                                // isDisable:
+                                //     editItem['modelname'] == mainMode,
+                                optionsList: modelOp,
                                 initValue: editItem['modelname'],
                                 changeCallBack: (value) => {
                                   if (value != null)
@@ -191,8 +238,9 @@ class _ddsModelstate extends State<ddsModel> {
                                           propertyMap[value]['tag']
                                     }
                                 },
-                                title: tr('ddsModelSetting'),
-                              ),
+                                title: '',
+                                ),],
+                                    )),
                               // Padding(
                               //     padding:
                               //         const EdgeInsets.fromLTRB(0, 0, 0, 15),
@@ -218,18 +266,27 @@ class _ddsModelstate extends State<ddsModel> {
                               Padding(
                                   padding:
                                       const EdgeInsets.fromLTRB(0, 0, 0, 15),
-                                  child: TextFormField(
-                                      readOnly: editItem['modelname'] ==
-                                          'mainModelv1',
+                                  child: Column(
+                                      crossAxisAlignment:CrossAxisAlignment.start,
+                                      children: [
+                                        Text(tr('address')),
+                                        const SizedBox(height: 12,),
+                                        TextFormField(
+                                      readOnly:
+                                          editItem['modelname'] == mainMode ||
+                                              item == 0,
                                       initialValue:
                                           editItem['address'].toString(),
                                       keyboardType:
                                           TextInputType.number, //设置键盘为数字
                                       validator: (v) {
-                                        return validatePhone(v);
+                                        return validateAddress(v, addressList);
                                       },
                                       decoration: InputDecoration(
-                                        labelText: tr('address'),
+                                        // labelText: tr('address'),
+                                        filled: true,
+                                          fillColor: const Color.fromRGBO(243, 243, 243, 1),
+                                          
                                         hintText: tr("addressTip"),
                                         labelStyle: getTipContent(context),
                                         focusedBorder:
@@ -244,20 +301,32 @@ class _ddsModelstate extends State<ddsModel> {
                                                         0, 0, 0, 0.06))),
                                       ),
                                       onSaved: (value) {
-                                        editItem['address'] = value;
+                                        if (!addressList.contains(value)) {
+                                          editItem['address'] = value;
+                                        }
                                       },
                                       onChanged: (value) {
-                                        editItem['address'] = value;
-                                      })),
+                                        if (!addressList.contains(value)) {
+                                          editItem['address'] = value;
+                                        }})
+                                      ],
+                                    )),
                               Padding(
                                   padding:
                                       const EdgeInsets.fromLTRB(0, 0, 0, 15),
-                                  child: TextFormField(
+                                  child: Column(
+                                      crossAxisAlignment:CrossAxisAlignment.start,
+                                      children: [
+                                        Text(tr('remarks')),
+                                        const SizedBox(height: 12,),
+                                        TextFormField(
                                       initialValue:
                                           editItem['description'].toString(),
                                       keyboardType: TextInputType.text,
                                       decoration: InputDecoration(
-                                        labelText: tr('remarks'),
+                                        // labelText: tr('remarks'),
+                                        filled: true,
+                                          fillColor: const Color.fromRGBO(243, 243, 243, 1),
                                         hintText: tr("remarksTip"),
                                         labelStyle: getTipContent(context),
                                         focusedBorder:
@@ -276,7 +345,9 @@ class _ddsModelstate extends State<ddsModel> {
                                       },
                                       onChanged: (value) {
                                         editItem['description'] = value;
-                                      })),
+                                      })
+                                      ])
+                                      ),
                             ],
                           ),
                         ),
@@ -347,6 +418,8 @@ class _ddsModelstate extends State<ddsModel> {
                                             productAddList.add(editItem);
                                           }
                                         });
+                                        _iscomplycontroller
+                                            .switchiscomply(false);
                                         Navigator.of(context).pop(true);
                                       }
                                     },
@@ -383,7 +456,7 @@ class _ddsModelstate extends State<ddsModel> {
                     primary: Colors.white,
                     onPrimary: Colors.black,
                     elevation: 0,
-                    minimumSize: Size(double.infinity, 50),
+                    minimumSize: const Size(double.infinity, 50),
                   ),
                   onPressed: () {
                     _addproduct();
@@ -409,74 +482,76 @@ class _ddsModelstate extends State<ddsModel> {
                     child: Center(
                       child: Column(
                         children: [
-                           SizedBox(
-                                width: 258.w,
-                                height: 120,
-                                child: Flex(
-                                  direction: Axis.horizontal,
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Expanded(
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Row(
-                                            children: [Text(
-                                              tr(productAddList[index]
-                                                      ['description']
-                                                  .toString()),
-                                              style: deviceCardTitle(context)),
-                                              const SizedBox(
-                                            width: 8,
-                                          ),
-                                               GestureDetector(
-                                              onTap: () {
-                                                _editItem(index);
-                                              },
-                                              child: const Icon(
-                                                  Icons.edit_rounded,
-                                                  color: const Color.fromRGBO(
+                          GestureDetector(
+                            onTap: () {
+                              _editItem(index);
+                            },
+                            child: SizedBox(
+                              width: 258.w,
+                              height: 120,
+                              child: Flex(
+                                direction: Axis.horizontal,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Text(
+                                                tr(productAddList[index]
+                                                        ['description']
+                                                    .toString()),
+                                                style:
+                                                    deviceCardTitle(context)),
+                                            const SizedBox(
+                                              width: 8,
+                                            ),
+                                            const Icon(
+                                              Icons.edit_rounded,
+                                              color: Color.fromRGBO(
                                                   143, 143, 143, 1),
-                                                  size: 14,),
-                                              
-                                            )],
-                                          ),
-                                          const SizedBox(
-                                            height: 8,
-                                          ),
-                                          Text(
-                                              tr(productAddList[index]
-                                                      ['modelLabel']
-                                                  .toString()),
-                                              style: deviceCardMsg(context)),
-                                          const SizedBox(
-                                            height: 8,
-                                          ),
-                                          Text(
-                                              tr(productAddList[index]
-                                                      ['address']
-                                                  .toString()),
-                                              style: deviceCardMsg(context)),
-                                        ],
+                                              size: 14,
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(
+                                          height: 8,
+                                        ),
+                                        Text(
+                                            tr(productAddList[index]
+                                                    ['modelLabel']
+                                                .toString()),
+                                            style: deviceCardMsg(context)),
+                                        const SizedBox(
+                                          height: 8,
+                                        ),
+                                        Text(
+                                            tr(productAddList[index]['address']
+                                                .toString()),
+                                            style: deviceCardMsg(context)),
+                                      ],
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: 54,
+                                    child: Center(
+                                      child: Image.asset(
+                                        'images/product/${_imagesByType(productAddList[index]['modelname'])}.png',
+                                        width: 54,
+                                        height: null,
                                       ),
                                     ),
-                                    SizedBox(
-                                      width: 54,
-                                      child: Center(
-                                        child: Image.asset(
-                                          'images/product/MK0011-P1-FM.png',
-                                          width: 54,
-                                          height: null,
-                                        ),
-                                      ),
-                                    )
-                                  ],
-                                ),
+                                  )
+                                ],
                               ),
+                            ),
+                          ),
                           SizedBox(
                               width: 258.w, child: const Divider(height: 1))
                         ],
@@ -491,7 +566,7 @@ class _ddsModelstate extends State<ddsModel> {
                           primary: Colors.white,
                           onPrimary: Colors.black,
                           elevation: 0,
-                          minimumSize: Size(double.infinity, 50),
+                          minimumSize: const Size(double.infinity, 50),
                         ),
                         onPressed: () {
                           _addproduct();

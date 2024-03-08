@@ -1,926 +1,753 @@
-var mockDate = {
-   "IO": [
-      {
-          "device": 1,
-          "enable": false
-      },
-      {
-          "device": 2,
-          "enable": false
-      },
-      {
-          "device": 3,
-          "enable": false
-      },
-      {
-          "device": 4,
-          "enable": false
-      },
-      {
-          "device": 5,
-          "enable": false
-      },
-      {
-          "device": 6,
-          "enable": false
-      },
-      {
-          "device": 7,
-          "enable": false
-      },
-      {
-          "device": 8,
-          "enable": true
-      }
-  ],
+var wukong_mockDate = {
   "output": [
-      [
-          "light-1",
-          {
-              "name": "未命名灯1",
-              "channel": "IO",
-              "type": "light",
-              "relay": {
-                  "enable": true,
-                  "device": 8,
-                  "type": "BO",
-                  "address": 1
-              },
-              "dimmer": {
-                  "enable": false,
-                  "device": 1,
-                  "type": "AO",
-                  "address": 1
-              },
-              "id": "light-1",
-              "bus": 0,
-              "address": 0,
-              "Mac": "",
-              "endpoint": 0
-          }
-      ],
-      [
-          "light-2",
-          {
-              "name": "未命名灯2",
-              "channel": "IO",
-              "type": "light",
-              "relay": {
-                  "enable": true,
-                  "device": 8,
-                  "type": "BO",
-                  "address": 2
-              },
-              "dimmer": {
-                  "enable": false,
-                  "device": 1,
-                  "type": "AO",
-                  "address": 1
-              },
-              "id": "light-2",
-              "bus": 0,
-              "address": 0,
-              "Mac": "",
-              "endpoint": 0
-          }
-      ],
-      [
-          "light-3",
-          {
-              "name": "未命名灯3",
-              "channel": "IO",
-              "type": "light",
-              "relay": {
-                  "enable": true,
-                  "device": 8,
-                  "type": "BO",
-                  "address": 3
-              },
-              "dimmer": {
-                  "enable": false,
-                  "device": 1,
-                  "type": "AO",
-                  "address": 1
-              },
-              "id": "light-3",
-              "bus": 0,
-              "address": 0,
-              "Mac": "",
-              "endpoint": 0
-          }
-      ],
-      [
-          "light-4",
-          {
-              "name": "无障碍卫生间-廊灯",
-              "channel": "IO",
-              "type": "light",
-              "relay": {
-                  "enable": true,
-                  "device": 3,
-                  "type": "BO",
-                  "address": 1
-              },
-              "dimmer": {
-                  "enable": false,
-                  "device": 1,
-                  "type": "AO",
-                  "address": 1
-              },
-              "id": "light-4",
-              "bus": 0,
-              "address": 0,
-              "Mac": "",
-              "endpoint": 0
-          }
-      ],
-      [
-          "light-5",
-          {
-              "name": "无障碍卫生间-卫灯",
-              "channel": "IO",
-              "type": "light",
-              "relay": {
-                  "enable": true,
-                  "device": 3,
-                  "type": "BO",
-                  "address": 2
-              },
-              "dimmer": {
-                  "enable": false,
-                  "device": 1,
-                  "type": "AO",
-                  "address": 1
-              },
-              "id": "light-5",
-              "bus": 0,
-              "address": 0,
-              "Mac": "",
-              "endpoint": 0
-          }
-      ],
-      [
-          "light-6",
-          {
-              "name": "无障碍卫生间-换气扇",
-              "channel": "IO",
-              "type": "light",
-              "relay": {
-                  "enable": true,
-                  "device": 3,
-                  "type": "BO",
-                  "address": 3
-              },
-              "dimmer": {
-                  "enable": false,
-                  "device": 1,
-                  "type": "AO",
-                  "address": 1
-              },
-              "id": "light-6",
-              "bus": 0,
-              "address": 0,
-              "Mac": "",
-              "endpoint": 0
-          }
-      ],
-      [
-          "light-7",
-          {
-              "name": "客厅-筒灯",
-              "channel": "IO",
-              "type": "light",
-              "relay": {
-                  "enable": true,
-                  "device": 3,
-                  "type": "BO",
-                  "address": 4
-              },
-              "dimmer": {
-                  "enable": true,
-                  "device": 1,
-                  "type": "AO",
-                  "address": 1
-              },
-              "max": "10",
-              "id": "light-7",
-              "bus": 0,
-              "address": 0,
-              "Mac": "",
-              "endpoint": 0
-          }
-      ],
-      [
-          "light-8",
-          {
-              "name": "客厅-吊灯",
-              "channel": "IO",
-              "type": "light",
-              "relay": {
-                  "enable": true,
-                  "device": 3,
-                  "type": "BO",
-                  "address": 5
-              },
-              "dimmer": {
-                  "enable": true,
-                  "device": 1,
-                  "type": "AO",
-                  "address": 2
-              },
-              "max": "10",
-              "id": "light-8",
-              "bus": 0,
-              "address": 0,
-              "Mac": "",
-              "endpoint": 0
-          }
-      ],
-      [
-          "light-9",
-          {
-              "name": "客厅-藏灯",
-              "channel": "IO",
-              "type": "light",
-              "relay": {
-                  "enable": true,
-                  "device": 3,
-                  "type": "BO",
-                  "address": 6
-              },
-              "dimmer": {
-                  "enable": true,
-                  "device": 2,
-                  "type": "AO",
-                  "address": 1
-              },
-              "max": "10",
-              "id": "light-9",
-              "bus": 0,
-              "address": 0,
-              "Mac": "",
-              "endpoint": 0
-          }
-      ],
-      [
-          "light-10",
-          {
-              "name": "病区-筒灯",
-              "channel": "IO",
-              "type": "light",
-              "relay": {
-                  "enable": true,
-                  "device": 4,
-                  "type": "BO",
-                  "address": 1
-              },
-              "dimmer": {
-                  "enable": true,
-                  "device": 4,
-                  "type": "AO",
-                  "address": 1
-              },
-              "max": "10",
-              "id": "light-10",
-              "bus": 0,
-              "address": 0,
-              "Mac": "",
-              "endpoint": 0
-          }
-      ],
-      [
-          "light-11",
-          {
-              "name": "病区-灯盘",
-              "channel": "IO",
-              "type": "light",
-              "relay": {
-                  "enable": true,
-                  "device": 4,
-                  "type": "BO",
-                  "address": 2
-              },
-              "dimmer": {
-                  "enable": true,
-                  "device": 4,
-                  "type": "AO",
-                  "address": 2
-              },
-              "max": "10",
-              "id": "light-11",
-              "bus": 0,
-              "address": 0,
-              "Mac": "",
-              "endpoint": 0
-          }
-      ],
-      [
-          "light-12",
-          {
-              "name": "病区-灯带",
-              "channel": "IO",
-              "type": "light",
-              "relay": {
-                  "enable": true,
-                  "device": 4,
-                  "type": "BO",
-                  "address": 3
-              },
-              "dimmer": {
-                  "enable": true,
-                  "device": 2,
-                  "type": "AO",
-                  "address": 2
-              },
-              "max": "10",
-              "id": "light-12",
-              "bus": 0,
-              "address": 0,
-              "Mac": "",
-              "endpoint": 0
-          }
-      ],
-      [
-          "light-13",
-          {
-              "name": "病区-阅读灯",
-              "channel": "IO",
-              "type": "light",
-              "relay": {
-                  "enable": true,
-                  "device": 4,
-                  "type": "BO",
-                  "address": 4
-              },
-              "dimmer": {
-                  "enable": true,
-                  "device": 3,
-                  "type": "AO",
-                  "address": 1
-              },
-              "max": "10",
-              "id": "light-13",
-              "bus": 0,
-              "address": 0,
-              "Mac": "",
-              "endpoint": 0
-          }
-      ],
-      [
-          "light-14",
-          {
-              "name": "病区-夜灯",
-              "channel": "IO",
-              "type": "light",
-              "relay": {
-                  "enable": true,
-                  "device": 4,
-                  "type": "BO",
-                  "address": 5
-              },
-              "dimmer": {
-                  "enable": true,
-                  "device": 3,
-                  "type": "AO",
-                  "address": 2
-              },
-              "max": "10",
-              "id": "light-14",
-              "bus": 0,
-              "address": 0,
-              "Mac": "",
-              "endpoint": 0
-          }
-      ],
-      [
-          "light-15",
-          {
-              "name": "未命名灯15",
-              "channel": "IO",
-              "type": "light",
-              "relay": {
-                  "enable": true,
-                  "device": 8,
-                  "type": "BO",
-                  "address": 6
-              },
-              "dimmer": {
-                  "enable": false,
-                  "device": 1,
-                  "type": "AO",
-                  "address": 1
-              },
-              "id": "light-15",
-              "bus": 0,
-              "address": 0,
-              "Mac": "",
-              "endpoint": 0
-          }
-      ],
-      [
-          "curtain-0",
-          {
-              "name": "病区-纱帘",
-              "channel": "IO",
-              "type": "curtain",
-              "open": {
-                  "enable": true,
-                  "device": 1,
-                  "type": "BO",
-                  "address": 1
-              },
-              "close": {
-                  "enable": true,
-                  "device": 1,
-                  "type": "BO",
-                  "address": 2
-              },
-              "delay": 15,
-              "bus": 0,
-              "address": 1,
-              "Mac": "BD3245234",
-              "endpoint": 1,
-              "id": "curtain-0"
-          }
-      ],
-      [
-          "curtain-1",
-          {
-              "name": "病区-布帘",
-              "channel": "IO",
-              "type": "curtain",
-              "open": {
-                  "enable": true,
-                  "device": 1,
-                  "type": "BO",
-                  "address": 3
-              },
-              "close": {
-                  "enable": true,
-                  "device": 1,
-                  "type": "BO",
-                  "address": 4
-              },
-              "delay": 15,
-              "bus": 0,
-              "address": 1,
-              "Mac": "BD3245234",
-              "endpoint": 1,
-              "id": "curtain-1"
-          }
-      ],
-      [
-          "curtain-2",
-          {
-              "name": "客厅-纱帘",
-              "channel": "IO",
-              "type": "curtain",
-              "open": {
-                  "enable": true,
-                  "device": 1,
-                  "type": "BO",
-                  "address": 5
-              },
-              "close": {
-                  "enable": true,
-                  "device": 1,
-                  "type": "BO",
-                  "address": 6
-              },
-              "delay": 15,
-              "bus": 0,
-              "address": 1,
-              "Mac": "BD3245234",
-              "endpoint": 1,
-              "id": "curtain-2"
-          }
-      ],
-      [
-          "curtain-3",
-          {
-              "name": "客厅-布帘",
-              "channel": "IO",
-              "type": "curtain",
-              "open": {
-                  "enable": true,
-                  "device": 2,
-                  "type": "BO",
-                  "address": 1
-              },
-              "close": {
-                  "enable": true,
-                  "device": 2,
-                  "type": "BO",
-                  "address": 2
-              },
-              "delay": 15,
-              "bus": 0,
-              "address": 1,
-              "Mac": "BD3245234",
-              "endpoint": 1,
-              "id": "curtain-3"
-          }
-      ],
-      [
-          "curtain-4",
-          {
-              "name": "纱",
-              "type": "curtain",
-              "channel": "IO",
-              "open": {
-                  "enable": true,
-                  "device": 8,
-                  "type": "BO",
-                  "address": 5
-              },
-              "close": {
-                  "enable": true,
-                  "device": 8,
-                  "type": "BO",
-                  "address": 6
-              },
-              "delay": 5
-          }
-      ],
-      [
-          "curtain-5",
-          {
-              "name": "布",
-              "type": "curtain",
-              "channel": "IO",
-              "open": {
-                  "enable": true,
-                  "device": 8,
-                  "type": "BO",
-                  "address": 3
-              },
-              "close": {
-                  "enable": true,
-                  "device": 8,
-                  "type": "BO",
-                  "address": 4
-              },
-              "delay": 5
-          }
-      ],
-      [
-          "ac-1",
-          {
-              "name": "测试空调",
-              "type": "ac",
-              "channel": "Zigbee",
-              "Mac": "DC8E95FFFE138920",
-              "endpoint": 1
-          }
-      ]
+    [
+      "light-2",
+      {
+        "name": "射灯-LF-1",
+        "channel": "Serial485",
+        "type": "light",
+        "relay": {
+          "enable": true,
+          "device": 1,
+          "type": "BO",
+          "address": 2,
+          "property": "RELAY-1"
+        },
+        "Model": "Laffey"
+      }
+    ],
+    [
+      "light-3",
+      {
+        "name": "筒灯-LF-2",
+        "channel": "Serial485",
+        "type": "light",
+        "relay": {
+          "enable": true,
+          "device": 1,
+          "type": "BO",
+          "address": 2,
+          "property": "RELAY-2"
+        },
+        "Model": "Laffey"
+      }
+    ],
+    [
+      "light-4",
+      {
+        "name": "灯带-LF-3",
+        "channel": "Serial485",
+        "type": "light",
+        "relay": {
+          "enable": true,
+          "device": 1,
+          "type": "BO",
+          "address": 2,
+          "property": "RELAY-3"
+        },
+        "Model": "Laffey"
+      }
+    ],
+    [
+      "ac-3",
+      {
+        "name": "空调左-和祐定制",
+        "channel": "Serial485",
+        "type": "ac",
+        "bus": 1,
+        "address": 1,
+        "Mac": "",
+        "endpoint": "",
+        "id": "ac-3",
+        "Model": "HY-GTH-86"
+      }
+    ],
+    [
+      "ac-4",
+      {
+        "name": "空调右-86A",
+        "channel": "Serial485",
+        "type": "ac",
+        "bus": 1,
+        "address": 32,
+        "Mac": "",
+        "endpoint": "",
+        "id": "ac-4",
+        "Model": "KJRP86"
+      }
+    ],
+    [
+      "sensor-1",
+      {
+        "name": "存在传感器",
+        "channel": "Serial485",
+        "type": "sensor",
+        "bus": 0,
+        "address": 2,
+        "Mac": "",
+        "endpoint": "",
+        "id": "sensor1",
+        "Model": "ISE101R-2"
+      }
+    ],
+    [
+      "sensor-2",
+      {
+        "name": "环境传感器",
+        "channel": "Serial485",
+        "type": "sensor",
+        "bus": 0,
+        "address": 3,
+        "Mac": "",
+        "endpoint": "",
+        "id": "sensor2",
+        "Model": "AWM2611"
+      }
+    ],
+    [
+      "customizedDevice-1",
+      {
+        "name": "外窗帘-布",
+        "type": "customizedDevice",
+        "channel": "Serial485-Customized",
+        "bus": 0,
+        "id": "customizedDevice-1",
+        "serialCommand": {
+          "enable": true,
+          "stateTexts": [
+            {
+              "value": 1,
+              "name": "开",
+              "tx": "0D 06 00 04 00 00 C8 C7",
+              "timeout": "200"
+            },
+            {
+              "value": 2,
+              "name": "停",
+              "tx": "0D 06 00 04 00 64 C9 2C",
+              "timeout": "200"
+            },
+            {
+              "value": 3,
+              "name": "关",
+              "tx": "0D 06 00 04 00 63 88 EE",
+              "timeout": "200"
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "customizedDevice-2",
+      {
+        "name": "外窗帘-纱",
+        "type": "customizedDevice",
+        "channel": "Serial485-Customized",
+        "bus": 0,
+        "id": "customizedDevice-2",
+        "serialCommand": {
+          "enable": true,
+          "stateTexts": [
+            {
+              "value": 1,
+              "name": "开",
+              "tx": "0D 06 00 05 00 00 99 07",
+              "timeout": "300"
+            },
+            {
+              "value": 2,
+              "name": "停",
+              "tx": "0D 06 00 05 00 64 98 EC",
+              "timeout": "300"
+            },
+            {
+              "value": 3,
+              "name": "关",
+              "tx": "0D 06 00 05 00 63 D9 2E",
+              "timeout": "300"
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "customizedDevice-3",
+      {
+        "name": "内窗帘",
+        "type": "customizedDevice",
+        "channel": "Serial485-Customized",
+        "bus": 0,
+        "id": "customizedDevice-3",
+        "serialCommand": {
+          "enable": true,
+          "stateTexts": [
+            {
+              "value": 1,
+              "name": "开",
+              "tx": "0D 06 00 06 00 00 69 07",
+              "timeout": "100"
+            },
+            {
+              "value": 2,
+              "name": "停",
+              "tx": "0D 06 00 06 00 64 68 EC",
+              "timeout": "100"
+            },
+            {
+              "value": 3,
+              "name": "关",
+              "tx": "0D 06 00 06 00 63 29 2E",
+              "timeout": "100"
+            }
+          ]
+        }
+      }
+    ]
   ],
   "scene": [
-      [
-          "查房",
-          {
-              "name": "查房",
-              "targets": [
-                  {
-                      "name": "light-10",
-                      "target": 100,
-                      "DimmerAble": true
-                  },
-                  {
-                      "name": "light-11",
-                      "target": 100,
-                      "DimmerAble": true
-                  },
-                  {
-                      "name": "light-12",
-                      "target": 100,
-                      "DimmerAble": true
-                  },
-                  {
-                      "name": "curtain-3",
-                      "target": "open",
-                  },
-                  {
-                      "name": "curtain-1",
-                      "target": "open",
-                  }
-              ]
-          }
-      ],
-      ],
-  "input": [
+    [
+      "scene-1",
       {
-          "funtion": "toggleLight",
-          "input": [
-              {
-                  "channel": "Zigbee",
-                  "device": 0,
-                  "type": "BI",
-                  "address": 0,
-                  "endpoint": 2,
-                  "Mac": "9035EAFFFE842ADD"
-              }
-          ],
-          "output": [
-              {
-                  "type": "output",
-                  "name": "light-15"
-              }
-          ]
+        "name": "开空调",
+        "targets": [
+          {
+            "name": "ac-3",
+            "target": "",
+            "comments": "target 可以是 on 、 off 、数字",
+            "onoff": "on",
+            "mode": "--",
+            "fanspeed": "--",
+            "setTemperature": "--"
+          }
+        ]
       }
+    ],
+    [
+      "scene-2",
+      {
+        "name": "关空调",
+        "targets": [
+          {
+            "name": "ac-3",
+            "target": "",
+            "comments": "target 可以是 on 、 off 、数字",
+            "onoff": "off",
+            "mode": "--",
+            "fanspeed": "--",
+            "setTemperature": "--"
+          }
+        ]
+      }
+    ],
+    [
+      "scene-3",
+      {
+        "name": "控温+送风",
+        "targets": [
+          {
+            "name": "ac-3",
+            "target": "",
+            "comments": "target 可以是 on 、 off 、数字",
+            "onoff": "--",
+            "mode": "fan",
+            "fanspeed": "low",
+            "setTemperature": "--"
+          }
+        ]
+      }
+    ],
+    [
+      "scene-4",
+      {
+        "name": "制冷",
+        "targets": [
+          {
+            "name": "ac-3",
+            "target": "",
+            "comments": "target 可以是 on 、 off 、数字",
+            "onoff": "--",
+            "mode": "cool",
+            "fanspeed": "--",
+            "setTemperature": "--"
+          }
+        ]
+      }
+    ],
+    [
+      "scene-5",
+      {
+        "name": "制热+30",
+        "targets": [
+          {
+            "name": "ac-3",
+            "target": "",
+            "comments": "target 可以是 on 、 off 、数字",
+            "onoff": "--",
+            "mode": "heat",
+            "fanspeed": "--",
+            "setTemperature": 30
+          }
+        ]
+      }
+    ],
+    [
+      "scene-6",
+      {
+        "name": "窗帘群开",
+        "targets": [
+          {
+            "name": "customizedDevice-1",
+            "target": 1,
+            "comments": "target 可以是 on 、 off 、数字"
+          },
+          {
+            "name": "customizedDevice-2",
+            "target": 1,
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "customizedDevice-3",
+            "target": 1,
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          }
+        ]
+      }
+    ],
+    [
+      "scene-7",
+      {
+        "name": "窗帘停",
+        "targets": [
+          {
+            "name": "customizedDevice-1",
+            "target": 2,
+            "comments": "target 可以是 on 、 off 、数字"
+          },
+          {
+            "name": "customizedDevice-2",
+            "target": 2,
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "customizedDevice-3",
+            "target": 2,
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          }
+        ]
+      }
+    ],
+    [
+      "scene-8",
+      {
+        "name": "窗帘群关",
+        "targets": [
+          {
+            "name": "customizedDevice-1",
+            "target": 3,
+            "comments": "target 可以是 on 、 off 、数字"
+          },
+          {
+            "name": "customizedDevice-2",
+            "target": 3,
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "customizedDevice-3",
+            "target": 3,
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          }
+        ]
+      }
+    ]
+  ],
+  "input": [
+    {
+      "funtion": "toggleLight",
+      "input": [
+        {
+          "channel": "Serial485",
+          "device": 1,
+          "type": "DI",
+          "address": 2,
+          
+          "Model": "Laffey",
+          "property": "SWITCH-4"
+        }
+      ],
+      "output": [
+        {
+          "type": "output",
+          "name": ["light-2", "light-3", "light-4"]
+        }
+      ]
+    },
+    {
+      "funtion": "triggerScene",
+      "input": [
+        {
+          "channel": "Serial485",
+          "device": 1,
+          "type": "DI",
+          "address": 2,
+          "Model": "Laffey",
+          "property": "SWITCH-5"
+        }
+      ],
+      "output": [
+        {"type": "scene", "name": "scene-6"}
+      ]
+    },
+    {
+      "funtion": "toggleScene",
+      "input": [
+        {
+          "channel": "Serial485",
+          "device": 1,
+          "type": "DI",
+          "address": 2,
+          "Model": "Laffey",
+          "property": "SWITCH-6"
+        }
+      ],
+      "output": [
+        {"type": "scene", "name": "scene-7"},
+        {"type": "scene", "name": "scene-8"}
+      ]
+    }
   ],
   "conditions": [],
   "ifttt": [],
-  "room": "2202",
-  "bacnet": {
-      "instance": "19903",
-      "name": "WU-WARD-Unit"
+  "room": "SP",
+  "meetingRoomConfig": {
+    "humanLeaveDelayMinutes": 15,
+    "meetingPrepareAheadMinutes": 10,
+    "onlyTriggerWhenIdle": 1,
+    "meetingLogicEnable": 1
   },
-  "Serial485": [
-      {
-          "Name": "BUS-1",
-          "Port": "/dev/ttySU0",
-          "Baud": 9600,
-          "DataBit": 8,
-          "StopBit": 1,
-          "Parity": "None",
-          "Model": "KJRP86",
-          "Enable": [
-              8
-          ],
-          "type": "ac",
-          "name": "BUS-1",
-          "text": "BUS-1",
-          "value": 0
-      },
-      {
-          "Name": "BUS-2",
-          "Port": "/dev/ttySU1",
-          "Baud": 9600,
-          "DataBit": 8,
-          "StopBit": 1,
-          "Parity": "None",
-          "Model": "KSM",
-          "Enable": [
-              1,
-              2,
-              7
-          ],
-          "type": "env-sensor",
-          "name": "BUS-2",
-          "text": "BUS-2",
-          "value": 1
-      },
-      {
-          "Name": "BUS-3",
-          "Port": "/dev/ttySU2",
-          "Baud": 9600,
-          "DataBit": 8,
-          "StopBit": 1,
-          "Parity": "None",
-          "Model": "",
-          "Enable": [],
-          "type": "",
-          "dimmer": false,
-          "name": "BUS-3",
-          "text": "BUS-3",
-          "value": 2
-      }
-  ],
+  "bacnet": {"instance": 1990, "name": "SP", "net": 186},
   "Serial485-Baud": [
-      {
-          "label": 2400,
-          "value": 2400
-      },
-      {
-          "label": 4800,
-          "value": 4800
-      },
-      {
-          "label": 9600,
-          "value": 9600
-      },
-      {
-          "label": 14400,
-          "value": 14400
-      },
-      {
-          "label": 19200,
-          "value": 19200
-      },
-      {
-          "label": 38400,
-          "value": 38400
-      },
-      {
-          "label": 57600,
-          "value": 57600
-      },
-      {
-          "label": 115200,
-          "value": 115200
-      }
+    {"label": 2400, "value": 2400},
+    {"label": 4800, "value": 4800},
+    {"label": 9600, "value": 9600},
+    {"label": 14400, "value": 14400},
+    {"label": 19200, "value": 19200},
+    {"label": 38400, "value": 38400},
+    {"label": 57600, "value": 57600},
+    {"label": 115200, "value": 115200}
   ],
   "Serial485-DataBit": [
-      {
-          "label": 5,
-          "value": 5
-      },
-      {
-          "label": 6,
-          "value": 6
-      },
-      {
-          "label": 7,
-          "value": 7
-      },
-      {
-          "label": 8,
-          "value": 8
-      }
+    {"label": 5, "value": 5},
+    {"label": 6, "value": 6},
+    {"label": 7, "value": 7},
+    {"label": 8, "value": 8}
   ],
   "Serial485-StopBit": [
-      {
-          "label": 1,
-          "value": 1
-      },
-      {
-          "label": 1.5,
-          "value": 1.5
-      },
-      {
-          "label": 2,
-          "value": 2
-      }
+    {"label": 1, "value": 1},
+    {"label": 1.5, "value": 1.5},
+    {"label": 2, "value": 2}
   ],
   "Serial485-Parity": [
-      {
-          "label": "None",
-          "value": "None"
-      },
-      {
-          "label": "Odd",
-          "value": "Odd"
-      },
-      {
-          "label": "Even",
-          "value": "Even"
-      },
-      {
-          "label": "Mark",
-          "value": "Mark"
-      },
-      {
-          "label": "Space",
-          "value": "Space"
-      }
+    {"label": "None", "value": "None"},
+    {"label": "Odd", "value": "Odd"},
+    {"label": "Even", "value": "Even"},
+    {"label": "Mark", "value": "Mark"},
+    {"label": "Space", "value": "Space"}
+  ],
+  "Serial485": [
+    {
+      "Name": "BUS-1",
+      "Port": "/dev/ttySU0",
+      "Baud": 9600,
+      "DataBit": 8,
+      "StopBit": 1,
+      "Parity": "None",
+      "Model": "",
+      "Enable": [1, 2, 3, 4, 5, 6, 7, 8]
+    },
+    {
+      "Name": "BUS-2",
+      "Port": "/dev/ttySU1",
+      "Baud": 9600,
+      "DataBit": 8,
+      "StopBit": 1,
+      "Parity": "None",
+      "Model": "",
+      "Enable": [1, 2, 3, 4, 5, 6, 7, 8]
+    },
+    {
+      "Name": "BUS-3",
+      "Port": "/dev/ttySU2",
+      "Baud": 9600,
+      "DataBit": 8,
+      "StopBit": 1,
+      "Parity": "None",
+      "Model": "",
+      "Enable": [1, 2, 3, 4, 5, 6, 7, 8]
+    },
+    {
+      "Name": "BUS-4",
+      "Port": "/dev/ttySU3",
+      "Baud": 9600,
+      "DataBit": 8,
+      "StopBit": 1,
+      "Parity": "None",
+      "Model": "",
+      "Enable": [1, 2, 3, 4, 5, 6, 7, 8]
+    }
   ],
   "Serial485-Model": [
-      {
-          "label": "风盘温控器-KJRP86",
-          "value": "KJRP86",
-          "type": "ac",
-          "properties": [
-              "roomTemperature",
-              "onoff",
-              "mode",
-              "setTemperature",
-              "fanspeed",
-              "version",
-              "systemType",
-              "valve1Status",
-              "valve2Status"
-          ]
-      },
-      {
-          "label": "多合一传感器-KSM",
-          "value": "KSM",
-          "type": "env-sensor",
-          "properties": [
-              "Temperature",
-              "Humidity",
-              "CO2",
-              "TVOC",
-              "PM25",
-              "CH2O"
-          ]
-      },
-      {
-          "label": "电量表-DDSU666.004",
-          "value": "DDSU666.004",
-          "type": "ele-meter",
-          "properties": [
-              "Voltage",
-              "Current",
-              "EP"
-          ]
-      }
+    {
+      "label": "自定义串口设备",
+      "value": "Serial485-Customized",
+      "type": "Serial485-Customized",
+      "properties": ["serialCommand"]
+    },
+    {
+      "label": "7合1传感器-AWM2611",
+      "value": "AWM2611",
+      "type": "env-sensor",
+      "properties": [
+        "Temperature",
+        "Humidity",
+        "CO2",
+        "TVOC",
+        "PM25",
+        "CH2O",
+        "PM1",
+        "PM10"
+      ]
+    },
+    {
+      "label": "电量表-DDSU666.004",
+      "value": "DDSU666.004",
+      "type": "ele-meter",
+      "properties": ["Voltage", "Current", "EP"]
+    },
+    {
+      "label": "通用温控器-和祐定制",
+      "value": "HY-GTH-86",
+      "type": "ac",
+      "properties": [
+        "roomTemperature",
+        "onoff",
+        "mode",
+        "setTemperature",
+        "fanspeed"
+      ]
+    },
+    {
+      "label": "口袋IO-MK3200",
+      "value": "IO-MK3200",
+      "type": "switch",
+      "properties": ["RELAY-1", "RELAY-2", "SWITCH-1", "SWITCH-2", "SWITCH-3"]
+    },
+    {
+      "label": "口袋IO-MK3300",
+      "value": "IO-MK3300",
+      "type": "switch",
+      "properties": [
+        "RELAY-1",
+        "RELAY-2",
+        "RELAY-3",
+        "SWITCH-1",
+        "SWITCH-2",
+        "SWITCH-3"
+      ]
+    },
+    {
+      "label": "存在传感器-ISE101R-2",
+      "value": "ISE101R-2",
+      "type": "human-sensor",
+      "properties": [
+        "WorkState",
+        "LightLumin",
+        "RadarDistanceMacroMove",
+        "RadarDistanceMicroMove",
+        "RadarSensitivityMacroMove",
+        "RadarSensitivityMicroMove",
+        "RadarHoldingTime"
+      ]
+    },
+    {
+      "label": "风盘温控器-KJRP86",
+      "value": "KJRP86",
+      "type": "ac",
+      "properties": [
+        "roomTemperature",
+        "onoff",
+        "mode",
+        "setTemperature",
+        "fanspeed",
+        "version",
+        "systemType",
+        "valve1Status",
+        "valve2Status",
+        "fanSpeedHigh",
+        "fanSpeedMedium",
+        "fanSpeedLow"
+      ]
+    },
+    {
+      "label": "多合一传感器-KSM",
+      "value": "KSM",
+      "type": "env-sensor",
+      "properties": [
+        "Temperature",
+        "Humidity",
+        "CO2",
+        "TVOC",
+        "PM25",
+        "CH2O",
+        "CO"
+      ]
+    },
+    {
+      "label": "智拉斐开关-Laffey",
+      "value": "Laffey",
+      "type": "switch",
+      "properties": [
+        "LED-1",
+        "LED-2",
+        "LED-3",
+        "LED-4",
+        "LED-5",
+        "LED-6",
+        "RELAY-1",
+        "RELAY-2",
+        "RELAY-3",
+        "RELAY-4",
+        "SWITCH-1",
+        "SWITCH-2",
+        "SWITCH-3",
+        "SWITCH-4",
+        "SWITCH-5",
+        "SWITCH-6"
+      ]
+    },
+    {
+      "label": "MKB2-1P",
+      "value": "MKB2-1P",
+      "type": "switch",
+      "properties": [
+        "Command",
+        "Lifespan",
+        "RELAY",
+        "WorkStatus",
+        "ErrorStatus",
+        "AlarmStatus",
+        "InternalTemp",
+        "Frequency",
+        "Energy",
+        "L1-Current",
+        "L1-Voltage",
+        "L1-Power"
+      ]
+    },
+    {
+      "label": "MKB2-3P",
+      "value": "MKB2-3P",
+      "type": "switch",
+      "properties": [
+        "Command",
+        "Lifespan",
+        "RELAY",
+        "WorkStatus",
+        "ErrorStatus",
+        "AlarmStatus",
+        "InternalTemp",
+        "Frequency",
+        "Energy",
+        "L1-Current",
+        "L1-Voltage",
+        "L1-Power",
+        "L2-Current",
+        "L2-Voltage",
+        "L2-Power",
+        "L3-Current",
+        "L3-Voltage",
+        "L3-Power"
+      ]
+    },
+    {
+      "label": "天朗开关-TNC",
+      "value": "TNC",
+      "type": "switch",
+      "properties": [
+        "RELAY-1",
+        "RELAY-2",
+        "RELAY-3",
+        "RELAY-4",
+        "SWITCH-1",
+        "SWITCH-2",
+        "SWITCH-3",
+        "SWITCH-4",
+        "SWITCH-5",
+        "SWITCH-6"
+      ]
+    }
   ],
   "WU-IO-Model": [
-      {
-          "value": "MK6602",
-          "label": "悟空IO-MK6602",
-          "IOs": {
-              "AO": 2,
-              "DI": 6,
-              "DO": 6
-          }
-      }
+    {
+      "value": "MK3300",
+      "label": "悟空IO-MK3300",
+      "IOs": {"AO": 0, "DI": 3, "DO": 3}
+    },
+    {
+      "value": "MK6602",
+      "label": "悟空IO-MK6602",
+      "IOs": {"AO": 2, "DI": 6, "DO": 6}
+    }
+  ],
+  "IO": [
+    {"device": 1, "enable": false, "Model": "MK6602"},
+    {"device": 2, "enable": false, "Model": "MK3300"},
+    {"device": 3, "enable": false, "Model": "MK6602"},
+    {"device": 4, "enable": false, "Model": "MK6602"},
+    {"device": 5, "enable": false, "Model": "MK6602"},
+    {"device": 6, "enable": false, "Model": "MK6602"},
+    {"device": 7, "enable": false, "Model": "MK6602"},
+    {"device": 8, "enable": false, "Model": "MK6602"},
+    {"device": 9, "enable": false, "Model": "MK6602"},
+    {"device": 10, "enable": false, "Model": "MK6602"},
+    {"device": 11, "enable": false, "Model": "MK6602"},
+    {"device": 12, "enable": false, "Model": "MK6602"},
+    {"device": 13, "enable": false, "Model": "MK6602"},
+    {"device": 14, "enable": false, "Model": "MK6602"},
+    {"device": 15, "enable": false, "Model": "MK6602"}
   ],
   "Zigbee-List": [
-      {
-          "Mac": "7CB94C78C4AC0000",
-          "Name": "midea.switch.010.003",
-          "type": "switch",
-          "dimmer": false,
-          "endpoints": 2,
-          "Instance": 2999004,
-          "modelName": "midea.switch.010.003",
-          "properties": [
-              [
-                  "OnOff"
-              ],
-              [
-                  "OnOff"
-              ]
-          ]
-      },
-      {
-          "Mac": "9035EAFFFE842ADD",
-          "Name": "midea.switch.010.003-2",
-          "type": "switch",
-          "dimmer": false,
-          "endpoints": 2,
-          "Instance": 2999005,
-          "modelName": "midea.switch.010.003",
-          "properties": [
-              [
-                  "OnOff"
-              ],
-              [
-                  "OnOff"
-              ]
-          ]
-      },
-      {
-          "Mac": "DC8E95FFFE138920",
-          "Name": "midea.cacAirHeat.001.003",
-          "type": "ac",
-          "dimmer": false,
-          "endpoints": 3,
-          "Instance": 2999001,
-          "modelName": "midea.cacAirHeat.001.003",
-          "properties": [
-              [
-                  "OnOff",
-                  "SystemMode",
-                  "OcuppiedHeatingSetpoint",
-                  "LocalTemperature",
-                  "AcErrorCode",
-                  "FanMode"
-              ],
-              [
-                  "OnOff",
-                  "OcuppiedHeatingSetpoint"
-              ],
-              [
-                  "OnOff",
-                  "FanMode"
-              ]
-          ]
-      },
-      {
-          "Mac": "04CD15FFFEBA6222",
-          "Name": "midea.curtain.002.003",
-          "type": "curtain",
-          "dimmer": false,
-          "endpoints": 2,
-          "Instance": 2999002,
-          "modelName": "midea.curtain.002.003",
-          "properties": [
-              [
-                  "OnOff"
-              ],
-              [
-                  "OnOff"
-              ]
-          ]
-      }
+    {
+      "Mac": "00158D0004BC6203",
+      "Name": "midea.switch.002.001",
+      "type": "switch",
+      "dimmer": false,
+      "endpoints": 2,
+      "Instance": 3000,
+      "modelName": "midea.switch.002.001",
+      "properties": [
+        ["OnOff"],
+        ["OnOff"]
+      ]
+    }
   ],
   "model": "WUWARD",
   "ethernet": {
-      "address": "192.168.100.185",
-      "netmask": "255.255.255.0",
-      "gateway": "192.168.100.1",
-      "plugin": {
-          "ETH1": false,
-          "ETH2": false
-      }
+    "address": "192.168.100.186",
+    "netmask": "255.255.255.0",
+    "gateway": "192.168.100.254",
+    "plugin": {"ETH1": true, "ETH2": true}
   },
   "zigbeeOpenNet": false,
   "wifi": {
-      "ssid": "MK-001",
-      "address": "",
-      "connected": false,
-      "status": "on"
+    "ssid": "MK-001",
+    "address": "192.168.0.113",
+    "connected": true,
+    "status": "on"
   }
 };

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_nfc_kit/flutter_nfc_kit.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -11,6 +12,7 @@ import 'package:kong/views/page/NFC/nfcConfig/nfcConfigForm.dart';
 import 'package:kong/views/page/NFC/page/connect/connect.dart';
 import 'package:kong/views/page/NFC/page/ddssettting/index.dart';
 import 'package:wifi_iot/wifi_iot.dart';
+
 class nfcIndexView extends StatefulWidget {
   const nfcIndexView({super.key});
 
@@ -33,10 +35,8 @@ class _nfcIndexViewState extends State<nfcIndexView> {
     return ssid!;
   }
 
-
   bool _nfcSupported = false;
   bool _nfcEnabled = false;
-
 
   @override
   void initState() {
@@ -47,10 +47,8 @@ class _nfcIndexViewState extends State<nfcIndexView> {
     });
   }
 
-
-
   clearNFC() async {
-         try {
+    try {
       await FlutterNfcKit.finish();
       // iOS only: show alert/error message on finish
       await FlutterNfcKit.finish(iosAlertMessage: "Success");
@@ -60,11 +58,17 @@ class _nfcIndexViewState extends State<nfcIndexView> {
       print('释放NFC资源失败：${e}');
     }
   }
+  String mockJson =
+      '{"kongbus":{"bd":9600,"py":0,"sb":1,"rD":2,"rT":100},"model":"MK4511-P1","ver":"V1.0_202402211742","slaveAddr":2,"TR":0,"DI1":0,"DI2":0,"DI3":0,"DI4":0,"AI5":0,"AO6":0,"DO7":0,"X8":131,"X9":14,"X10":56,"X11":224,"upflag":0,"err":0,"uptime":"000000000000","forceEn":0,"forceTime":5,"mutiFunc":0,"stepMotorType":3,"stepMotorFreq":100,"stepMotorStep":0,"pid":{"en":0,"p":0,"i":0,"d":0,"UL":0,"LL":0,"DB":0,"intV":0,"dir":0,"setV":0,"aiLiEn":0,"aiLiV":0,"aiMax":0,"aiMin":0,"aoLiEn":0,"aoLiV":0,"aoMax":0,"aoMin":0},"sn":"003400374831501520363253","msgVersion":3}';
+
+  toMockJson() async {
+    var dataBack = await Get.to(nfcConfigEditForm(JsonString: mockJson));
+    print(dataBack);
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-        child: Stack(
+    return Stack(
       children: [
         Positioned(
             left: 0.h,
@@ -123,9 +127,10 @@ class _nfcIndexViewState extends State<nfcIndexView> {
                                         ),
                                         child: ListTile(
                                           onTap: () {
+                                            // toMockJson();
                                             Navigator.push(
                                               context,
-                                              MaterialPageRoute(
+                                              CupertinoPageRoute(
                                                 builder: (context) =>
                                                     NFCConnectPage(
                                                         isAutoComply: false),
@@ -206,18 +211,18 @@ class _nfcIndexViewState extends State<nfcIndexView> {
                                         child: ListTile(
                                           onTap: () async {
                                             var Setting = {};
-                                              try {
-                                                WiFiForIoTPlugin.forceWifiUsage(
-                                                    true);
-                                              } catch (e) {
-                                                print(e);
-                                              }
-                                              Setting['httpAddress'] =
-                                                  '192.168.4.1';
-                                              Setting['mock'] = false;
-                                              Get.offAll(ddssettting(
-                                                Setting: json.encode(Setting),
-                                              ));
+                                            try {
+                                              WiFiForIoTPlugin.forceWifiUsage(
+                                                  true);
+                                            } catch (e) {
+                                              print(e);
+                                            }
+                                            Setting['httpAddress'] =
+                                                '192.168.4.1';
+                                            Setting['mock'] = false;
+                                            Get.offAll(ddssettting(
+                                              Setting: json.encode(Setting),
+                                            ));
                                             //添加判断是否已经连接WiFi
                                             // String? wifiAPState =
                                             //     await getWiFiAPState();
@@ -516,7 +521,7 @@ class _nfcIndexViewState extends State<nfcIndexView> {
               ),
             ))
       ],
-    ));
+    );
   }
 }
 

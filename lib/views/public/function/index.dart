@@ -2,7 +2,7 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-04-23 18:01:55
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2023-10-27 16:20:49
+ * @LastEditTime: 2024-02-26 09:43:39
  * @FilePath: /kong_matser/lib/views/public/function/index.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -12,10 +12,13 @@ import 'dart:io';
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import 'package:kong/globalData.dart';
 import 'package:kong/views/api/Api.dart';
 import 'package:kong/views/api/custom_Interceptors.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 late Directory documentsDirectory;
 String fileBase = 'NFCCONFIGDDSBase';
@@ -32,18 +35,50 @@ _createDir() async {
   }
 }
 
+Future<void> deleteDirectory(String path) async {
+  Directory directory = Directory(path);
+  if (await directory.exists()) {
+    directory.listSync().forEach((entity) {
+      if (entity is File) {
+        entity.deleteSync();
+      } else if (entity is Directory) {
+        deleteDirectory(entity.path);
+        entity.deleteSync();
+      }
+    });
+  }
+}
+
+clearLocalDir() async {
+  documentsDirectory = await getApplicationDocumentsDirectory();
+  String path =
+      '${documentsDirectory.path}${Platform.pathSeparator}${fileBase}';
+  var dir = Directory(path);
+  var exist = dir.existsSync();
+  if (exist) {
+    print('当前文件夹已经存在');
+    try {
+      await deleteDirectory(path);
+      print('当前文件夹已经删除');
+    } catch (e) {
+      print('当前文件夹删除失败 $e');
+    }
+  } else {}
+}
+
 /**根据文件名创建文件 */
-_createFile(fileName) async {
+_createFile(fileName, {addPath = ''}) async {
   try {
     // print('/**根据文件名创建文件 ${fileName}*/');
     documentsDirectory = await getApplicationDocumentsDirectory();
     String localFlieName = fileName;
-    String path = documentsDirectory.path +
-        '${Platform.pathSeparator}${fileBase}${Platform.pathSeparator}${localFlieName}';
+    String path =
+        '${documentsDirectory.path}${Platform.pathSeparator}${addPath != '' ? addPath : fileBase}${Platform.pathSeparator}${localFlieName}';
 
     final parentDir = await getApplicationSupportDirectory();
     var file = File(path);
     bool exist = file.existsSync();
+    print('$fileName ------  exist:$exist ');
     if (exist) {
       DateTime now = DateTime.now();
       //获取当前时间的年
@@ -59,26 +94,24 @@ _createFile(fileName) async {
       //获取当前时间的秒
       int millisecond = now.millisecond;
       String SendingTime = "$year$month$day$hour$minute$millisecond";
-      localFlieName = localFlieName.split('.')[0] +
-          '_' +
-          SendingTime +
-          '.' +
-          localFlieName.split('.')[1];
-      path = documentsDirectory.path +
-          '${Platform.pathSeparator}${fileBase}${Platform.pathSeparator}${localFlieName}';
+      localFlieName =
+          '${localFlieName.split('.')[0]}_$SendingTime.${localFlieName.split('.')[1]}';
+      path =
+          '${documentsDirectory.path}${Platform.pathSeparator}${fileBase}${Platform.pathSeparator}${localFlieName}';
+    } else {
+      file = await File(path).create(recursive: true);
     }
-    file = await File(path).create(recursive: true);
     return localFlieName;
   } catch (e) {}
 }
 
 /**写入文件 */
-_writeFile(FileName, data) async {
+_writeFile(FileName, data, {addPath = ''}) async {
   try {
     print('/**写入文件 ${FileName} ${data.runtimeType}*/');
     documentsDirectory = await getApplicationDocumentsDirectory();
     String path =
-        '${documentsDirectory.path}${Platform.pathSeparator}${fileBase}${Platform.pathSeparator}${FileName}';
+        '${documentsDirectory.path}${Platform.pathSeparator}${addPath != '' ? addPath : fileBase}${Platform.pathSeparator}${FileName}';
     var file = File(path);
     String sendFileData = FileName.indexOf('.xml') != -1
         ? data + ''
@@ -89,11 +122,24 @@ _writeFile(FileName, data) async {
             .replaceAll(' ', '');
     // print('sendFileData:${sendFileData}');
     if (file.existsSync()) {
-      print('/**写入文件 ${FileName} 成功*/');
+      print('/**写入文件 ${path} 成功*/');
       file.writeAsString(sendFileData); //写入字符串
     }
+    return '${path}';
   } catch (e) {
     print('/**写入文件 ${FileName} 失败：${e}*/');
+  }
+}
+
+isExistsSync(FileName) async {
+  try {
+    documentsDirectory = await getApplicationDocumentsDirectory();
+    String path =
+        '${documentsDirectory.path}${Platform.pathSeparator}${fileBase}${Platform.pathSeparator}${FileName}';
+    var file = File(path);
+    return file.existsSync();
+  } catch (e) {
+    return false;
   }
 }
 
@@ -103,7 +149,7 @@ _writeFile(FileName, data) async {
 Future<void> loadTheBaseMsg(context) async {
   try {
     // SmartDialog.showLoading(msg: "检测服务状态");
-    final result = await InternetAddress.lookup('kongtech.midea.com');
+    final result = await InternetAddress.lookup(Api.KONGHOST);
     if (result.isNotEmpty && result[0].rawAddress.isNotEmpty) {
       final prefs = await SharedPreferences.getInstance();
       final String token = prefs.getString('token') ?? '';
@@ -114,6 +160,8 @@ Future<void> loadTheBaseMsg(context) async {
         /**
            * 1.加载用户工程信息
            */
+        // await getAppVersion(context);
+
         final projec_response = await HttpUtildio.get(Api.PROJECTLIST,
             parameters: {'size': 50, 'current': 1});
         /**
@@ -134,22 +182,22 @@ Future<void> loadTheBaseMsg(context) async {
         /**
            * 2.加载官方默认流程
            */
-
-        print('加载官方默认流程');
-        final response = await HttpUtildio.get(Api.FILELIST, parameters: {
-          "userId": 1,
-        });
+        final response = await HttpUtildio.get(Api.FILELIST);
         // print('加载官方默认流程:$response');
         if (response.data['success']) {
+          var dataList = response.data['data'] != null ? response.data['data'].where((f) => f.toString() != 'Null').toList() : [];
+          if(dataList.length == 0) {
+            SmartDialog.showToast("官方配置加载异常，请稍后尝试");
+            return;
+          }
+          await clearLocalDir();
           await _createDir();
           await prefs.setString(
               'adminProjectList',
-              json.encode(response.data['data']
-                  .where((f) => f.toString() != 'Null')
-                  .toList()));
+              json.encode(dataList));
           SmartDialog.showLoading(msg: "加载最新配置信息中");
           for (var flieIndex in response.data['data']) {
-            print('开始请求：'+flieIndex['filename'] + '  --  ' + flieIndex['id'].toString() );
+            print('${'开始请求：' + flieIndex['filename']}  --  ${flieIndex['id']}');
             if (flieIndex['filename'].indexOf('.xml') == -1) {
               final responseBack = await HttpUtildio.get(Api.FILEDOWN,
                   parameters: {'id': flieIndex['id']});
@@ -171,7 +219,7 @@ Future<void> loadTheBaseMsg(context) async {
               String path =
                   '${documentsDirectory.path}${Platform.pathSeparator}${fileBase}${Platform.pathSeparator}${flieIndex['filename']}';
               final response = await HttpUtildio.download(
-                  Api.FILEDOWN + '?id=${flieIndex['id']}', path);
+                  '${Api.FILEDOWN}?id=${flieIndex['id']}', path);
               print(response);
             }
           }
@@ -198,6 +246,52 @@ Future<void> loadTheBaseMsg(context) async {
     }
   } on SocketException catch (_) {
     SmartDialog.dismiss();
-    print('not connected');
+    print('not connected $_');
+  }
+}
+
+Future<void> getAppVersion(context) async {
+  // final prefs = await SharedPreferences.getInstance();
+  // final String token = prefs.getString('token') ?? '';
+  // if (Platform.isAndroid && token != '') {
+  //     HttpUtil HttpUtildio = HttpUtil(addHeader: {"auth": '167'});
+  //     final appStatus = await HttpUtildio.get(Api.APPSTATUS);
+  //     if (appStatus.data['success']) {
+  //       if (appStatus.data['data']['remark'] != version) {
+  //         SmartDialog.dismiss();
+  //         await AwesomeDialog(
+  //           context: context,
+  //           animType: AnimType.SCALE,
+  //           dialogType: DialogType.INFO,
+  //           dismissOnTouchOutside: false,
+  //           body: const Padding(
+  //             padding: EdgeInsets.all(15),
+  //             child: Center(
+  //               child: Text('APP有新版本发布，是否更新？'),
+  //             ),
+  //           ),
+  //           title: '',
+  //           desc: '',
+  //           btnCancelText: '取消',
+  //           btnCancelOnPress: () => {},
+  //           btnOkText: '确认',
+  //           btnOkOnPress: () => {doloadApp()},
+  //         ).show();
+  //       }
+  //     }
+  // }
+}
+
+doloadApp() async {
+  try {
+    String filePath =
+      'https://${Api.KONGHOST}/files/kongcube2/Guide/262/Kong_Master.apk';
+    if (await canLaunch(filePath)) {
+      await launch(filePath);
+    } else {
+      print('无法打开文件：$filePath');
+    }
+  } catch (e) {
+    
   }
 }

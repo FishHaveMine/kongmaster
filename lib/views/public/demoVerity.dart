@@ -51,7 +51,7 @@ class _DemoVerityState extends State<DemoVerity> with TickerProviderStateMixin {
     super.initState();
  
     animationController =
-        AnimationController(vsync: this, duration: Duration(milliseconds: 200));
+        AnimationController(vsync: this, duration: const Duration(milliseconds: 200));
     animationController.addStatusListener((status) {
       if (status == AnimationStatus.completed) {
         animationController.reset();
@@ -109,7 +109,15 @@ class _DemoVerityState extends State<DemoVerity> with TickerProviderStateMixin {
  
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    return Container(
+        decoration:  BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(10.0),
+          image: const DecorationImage(
+            image: AssetImage('images/viertyBG.png'),
+            fit: BoxFit.contain,
+          ),
+        ),
       width: double.infinity,
       child: Stack(
         clipBehavior: Clip.none,
@@ -190,10 +198,10 @@ class _DemoVerityState extends State<DemoVerity> with TickerProviderStateMixin {
                 width: radius * 2,
                 height: radius * 2,
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: const Color(0xff016df3),
+                decoration: const BoxDecoration(
+                  color: Color(0xff016df3),
                   shape: BoxShape.circle,
-                  boxShadow: const <BoxShadow>[
+                  boxShadow: <BoxShadow>[
                     BoxShadow(
                       color: Color(0xFF616161),
                       offset: Offset(4.0, 4.0),
@@ -201,7 +209,7 @@ class _DemoVerityState extends State<DemoVerity> with TickerProviderStateMixin {
                     ),
                   ],
                 ),
-                child: Icon(Icons.safety_check,color: Colors.white,),
+                child: const Icon(Icons.safety_check,color: Colors.white,),
               ),
             ),
           ),

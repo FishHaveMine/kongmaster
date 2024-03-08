@@ -1,0 +1,5 @@
+ extern const unsigned char share_extendVersionString[];
+ extern const double share_extendVersionNumber;
+
+ const unsigned char share_extendVersionString[] __attribute__ ((used)) = "@(#)PROGRAM:share_extend  PROJECT:Pods-1" "\n";
+ const double share_extendVersionNumber __attribute__ ((used)) = (double)1.;

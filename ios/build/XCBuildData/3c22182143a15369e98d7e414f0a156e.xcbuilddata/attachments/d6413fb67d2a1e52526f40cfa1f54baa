@@ -1,0 +1,23 @@
+{
+  'version': 0,
+  'use-external-names': 'false',
+  'case-sensitive': 'false',
+  'roots': [{
+    'type': 'directory',
+    'name': "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Release-iphoneos/flutter_js/flutter_js.framework/Modules"
+    'contents': [{
+      'type': 'file',
+      'name': "module.modulemap",
+      'external-contents': "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/flutter_js.build/unextended-module.modulemap",
+    }]
+    },
+    {
+    'type': 'directory',
+    'name': "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Release-iphoneos/flutter_js/flutter_js.framework/Headers"
+    'contents': [{
+      'type': 'file',
+      'name': "flutter_js-Swift.h",
+      'external-contents': "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/flutter_js.build/unextended-interface-header.h",
+    }]
+    }]
+}

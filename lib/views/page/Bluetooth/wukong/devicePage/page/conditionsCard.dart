@@ -68,15 +68,16 @@ class _conditionsCardState extends State<conditionsCard> {
 
   @override
   Widget build(BuildContext context) {
+    checkTheDevice();
     return SingleChildScrollView(
         child: Container(
-            padding: EdgeInsets.fromLTRB(0, 15, 0, 15),
+            padding: const EdgeInsets.fromLTRB(0, 15, 0, 15),
             child: Column(
               children: [
                 Card(
                   child: ExpansionPanelList(
                     // key: ValueKey(activeItem),
-                    animationDuration: Duration(seconds: 1),
+                    animationDuration: const Duration(seconds: 1),
                     expansionCallback: (ExpandedKey, isExpanded) {
                       if (activeItem == ExpandedKey) {
                         change(999);
@@ -111,14 +112,14 @@ class _conditionsCardState extends State<conditionsCard> {
                   ),
                 ),
                 Padding(
-                  padding: EdgeInsets.fromLTRB(0, 15, 0, 0),
+                  padding: const EdgeInsets.fromLTRB(0, 15, 0, 0),
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                        minimumSize: Size(double.infinity, 50),
+                        minimumSize: const Size(double.infinity, 50),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(30))),
-                    icon: Icon(Icons.add),
-                    label: Text("添加条件"),
+                            borderRadius: BorderRadius.circular(8))),
+                    icon: const Icon(Icons.add),
+                    label: const Text("添加条件"),
                     onPressed: () {
                       addSence();
                     },
@@ -159,7 +160,7 @@ class _buildTheSecenConfigItemInputState
   Widget build(BuildContext context) {
     return Padding(
       key: ValueKey("conditions_" + widget.configItemIndex.toString()),
-      padding: EdgeInsets.all(15),
+      padding: const EdgeInsets.all(15),
       child: Column(
         children: [
           GestureDetector(
@@ -170,14 +171,21 @@ class _buildTheSecenConfigItemInputState
                 }
               },
               child: Padding(
-                  padding: EdgeInsets.fromLTRB(0, 0, 0, 15),
+                  padding: const EdgeInsets.fromLTRB(0, 0, 0, 15),
                   child: TextFormField(
+                      autovalidateMode: AutovalidateMode.always,
                       initialValue: widget.configItem['name'],
-                      decoration: InputDecoration(
+                      decoration: const InputDecoration(
                         labelText: '条件名称',
                         hintText: "请输入条件名称",
                         // prefixIcon: Icon(Icons.person)
-                      ),
+                      ),validator: (String? value) {
+                      if (value == null || value.isEmpty) {
+                        return '请输入';
+                      } else {
+                        return null;
+                      }
+                    },
                       onSaved: (value) {
                         widget.configItem['name'] = value;
                       },
@@ -197,15 +205,21 @@ class _buildTheSecenConfigItemInputState
             configItem: widget.configItem,
           ),
           Padding(
-            padding: EdgeInsets.fromLTRB(15, 15, 15, 15),
+            padding: const EdgeInsets.fromLTRB(15, 15, 15, 15),
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red,
-                  minimumSize: Size(double.infinity, 50),
+                  backgroundColor: Colors.white,
+                  minimumSize: const Size(double.infinity, 50),
+                  textStyle:
+                      const TextStyle(fontSize: 16, color: Color(0xFF12507B)),
+                  foregroundColor: Theme.of(context).colorScheme.secondary,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30))),
-              icon: Icon(Icons.delete_forever),
-              label: Text("删除条件"),
+                      side: BorderSide(
+                          width: 1,
+                          color: Theme.of(context).colorScheme.secondary),
+                      borderRadius: BorderRadius.circular(8))),
+              icon: const Icon(Icons.delete_forever),
+              label: const Text("删除条件"),
               onPressed: () {
                 widget.onDelect();
               },
@@ -268,10 +282,10 @@ class _conditionsSelectListWeidgetState
       key: ValueKey(fixedList.length),
       children: [
         Padding(
-            padding: EdgeInsets.fromLTRB(0, 15, 0, 0),
+            padding: const EdgeInsets.fromLTRB(0, 15, 0, 0),
             child: ExpansionPanelList(
               key: ValueKey(fixedList.length),
-              animationDuration: Duration(seconds: 1),
+              animationDuration: const Duration(seconds: 1),
               expansionCallback: (ExpandedKey, isExpanded) {
                 if (activeItem == ExpandedKey) {
                   change(999);
@@ -303,14 +317,14 @@ class _conditionsSelectListWeidgetState
               }).toList(),
             )),
         Padding(
-          padding: EdgeInsets.fromLTRB(15, 15, 15, 0),
+          padding: const EdgeInsets.fromLTRB(15, 15, 15, 0),
           child: ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
-                minimumSize: Size(double.infinity, 50),
+                minimumSize: const Size(double.infinity, 50),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30))),
-            icon: Icon(Icons.add),
-            label: Text("添加条件列"),
+                    borderRadius: BorderRadius.circular(8))),
+            icon: const Icon(Icons.add),
+            label: const Text("添加条件列"),
             onPressed: () {
               addDevice();
             },
@@ -347,12 +361,13 @@ class _conditionsRowState extends State<conditionsRow> {
 
   @override
   Widget build(BuildContext context) {
+    checkTheDevice();
     return Padding(
-        padding: EdgeInsets.fromLTRB(0, 0, 0, 15),
+        padding: const EdgeInsets.fromLTRB(0, 0, 0, 15),
         child: Column(
           children: [
             Padding(
-              padding: EdgeInsets.fromLTRB(15, 0, 15, 0),
+              padding: const EdgeInsets.fromLTRB(15, 0, 15, 0),
               child: inputSelect(
                 isMultiple: false,
                 title: '对应设备',
@@ -366,7 +381,7 @@ class _conditionsRowState extends State<conditionsRow> {
             ),
             if (device_id != '')
               Padding(
-                padding: EdgeInsets.fromLTRB(15, 0, 15, 0),
+                padding: const EdgeInsets.fromLTRB(15, 0, 15, 0),
                 child: inputSelect(
                   isMultiple: false,
                   title: '对应属性',
@@ -379,7 +394,7 @@ class _conditionsRowState extends State<conditionsRow> {
               ),
             if (device_id != '')
               Padding(
-                padding: EdgeInsets.fromLTRB(15, 0, 15, 0),
+                padding: const EdgeInsets.fromLTRB(15, 0, 15, 0),
                 child: inputSelect(
                   isMultiple: false,
                   title: '判断条件',
@@ -392,15 +407,20 @@ class _conditionsRowState extends State<conditionsRow> {
               ),
             if (device_id != '')
               Padding(
-                padding: EdgeInsets.fromLTRB(15, 0, 15, 0),
+                padding: const EdgeInsets.fromLTRB(15, 0, 15, 0),
                 child: TextFormField(
+                    autovalidateMode: AutovalidateMode.always,
                     initialValue: widget.configItem['value'].toString(),
-                    decoration: InputDecoration(
+                    decoration: const InputDecoration(
                       labelText: '判断值',
                       hintText: "请输入判断值",
                     ),
                     validator: (String? value) {
-                      return null;
+                      if (value == null || value.isEmpty) {
+                        return '请输入';
+                      } else {
+                        return null;
+                      }
                     },
                     onSaved: (value) {
                       widget.configItem['value'] = value;
@@ -410,15 +430,21 @@ class _conditionsRowState extends State<conditionsRow> {
                     }),
               ),
             Padding(
-              padding: EdgeInsets.fromLTRB(15, 15, 15, 15),
+              padding: const EdgeInsets.fromLTRB(15, 15, 15, 15),
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
-                    minimumSize: Size(double.infinity, 50),
+                    backgroundColor: Colors.white,
+                    minimumSize: const Size(double.infinity, 50),
+                    textStyle:
+                        const TextStyle(fontSize: 16, color: Color(0xFF12507B)),
+                    foregroundColor: Theme.of(context).colorScheme.secondary,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30))),
-                icon: Icon(Icons.delete_forever),
-                label: Text("删除条件列"),
+                        side: BorderSide(
+                            width: 1,
+                            color: Theme.of(context).colorScheme.secondary),
+                        borderRadius: BorderRadius.circular(8))),
+                icon: const Icon(Icons.delete_forever),
+                label: const Text("删除条件列"),
                 onPressed: () {
                   widget.onDelect();
                 },

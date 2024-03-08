@@ -41,24 +41,37 @@ class bottomSheet extends StatefulWidget {
 class _bottomSheetState extends State<bottomSheet> {
   List<String> baseValue = [];
   List<int> indexValue = [];
-
+  var selfoptions = [];
   int initialItem = 0;
 
   @override
   void initState() {
     super.initState();
+    // selfoptions = widget.options;
     for (var i = 0; i < widget.options.length; i++) {
+      // selfoptions[i]['value'] = selfoptions[i]['value'].toString();
+      bool isActive =
+          widget.options[i].isNotEmpty && widget.options[i]['disabled'] != null;
+      // selfoptions[i]['disabled'] = isActive ? 1 : 0;
+      selfoptions.add({
+        'label': widget.options[i]['label'],
+        'value': widget.options[i]['value'].toString(),
+        'disabled': isActive ? 1 : 0
+      });
       if (widget.baseValue.indexOf(widget.options[i]['value'].toString()) !=
           -1) {
         indexValue.add(i);
         initialItem = i;
       }
     }
+    setState(() {
+      selfoptions;
+    });
     baseValue = widget.baseValue;
-    if (indexValue.isEmpty && !widget.isMultiple && widget.options.isNotEmpty) {
-      indexValue = [0];
+    if (indexValue.isEmpty && !widget.isMultiple && selfoptions.isNotEmpty) {
+      indexValue = [];
       initialItem = 0;
-      baseValue = [widget.options[0]['value'].toString()];
+      baseValue = [];
       setState(() {
         indexValue;
         baseValue;
@@ -83,9 +96,9 @@ class _bottomSheetState extends State<bottomSheet> {
       }
 
       if (value == 'all' && baseValue.indexOf(value) != -1) {
-        for (var i = 0; i < widget.options.length; i++) {
-          if (baseValue.indexOf(widget.options[i]['value'].toString()) == -1) {
-            baseValue.add(widget.options[i]['value'].toString());
+        for (var i = 0; i < selfoptions.length; i++) {
+          if (baseValue.indexOf(selfoptions[i]['value'].toString()) == -1) {
+            baseValue.add(selfoptions[i]['value'].toString());
             indexValue.add(i);
           }
         }
@@ -129,7 +142,7 @@ class _bottomSheetState extends State<bottomSheet> {
                 TextButton(
                     onPressed: () {
                       FocusScope.of(context).unfocus();
-                      Navigator.of(context).pop();
+                      Navigator.of(context).pop(new sheetBack([], []));
                     },
                     child: Align(
                         alignment: Alignment.centerRight,
@@ -171,99 +184,43 @@ class _bottomSheetState extends State<bottomSheet> {
         // 单选
         if (!widget.isMultiple)
           Expanded(
-            child: CupertinoPicker(
-              scrollController:
-                  FixedExtentScrollController(initialItem: initialItem),
-              backgroundColor: Colors.white,
-              selectionOverlay: Container(
-                decoration: BoxDecoration(),
-              ),
-              itemExtent: 50,
-              onSelectedItemChanged: (int index) {
-                setbaseValue(widget.options[index]['value'].toString(), index);
-              },
-              children:
-                  List<Widget>.generate(widget.options.length, (int index) {
-                return Container(
-                  decoration: BoxDecoration(
-                    border: Border(
-                      top: baseValue.contains(
-                                  widget.options[index]['value'].toString()) ||
-                              initialItem == index
-                          ? BorderSide(
-                              color: Theme.of(context).dividerColor,
-                              width: 0.5,
-                            )
-                          : BorderSide.none,
-                      bottom: baseValue.contains(
-                                  widget.options[index]['value'].toString()) ||
-                              initialItem == index
-                          ? BorderSide(
-                              color: Theme.of(context).dividerColor,
-                              width: 0.5,
-                            )
-                          : BorderSide.none,
-                    ),
-                  ),
-                  child: SizedBox(
-                    height: 48,
-                    width: 375.w,
-                    child: Center(
-                      child: Text(widget.options[index]['label'],
-                          style: baseValue.contains(widget.options[index]
-                                          ['value']
-                                      .toString()) ||
-                                  initialItem == index
-                              ? const TextStyle(
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 16.0,
-                                  color: Color.fromRGBO(15, 17, 28, 1))
-                              : const TextStyle(
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 14.0,
-                                  color: Color.fromRGBO(15, 17, 28, 0.50))),
-                    ),
-                  ),
-                );
-              }),
-            ),
-          ),
-        if (widget.isMultiple)
-          Expanded(
             child: ListView.builder(
               itemBuilder: (BuildContext context, int index) {
                 return ListTile(
-                    enabled: widget.options[index]['disabled'] == null &&
-                        !baseValue.contains(
-                            widget.options[index]['value'].toString()),
-                    onTap: () {
-                      setbaseValue(
-                          widget.options[index]['value'].toString(), index);
-                    },
-                    horizontalTitleGap:0,
-                    title: Text(widget.options[index]['label'].toString(),
-                            style: const TextStyle(
-                                color: Color.fromRGBO(13, 13, 13, 1),
-                                decoration: TextDecoration.none,
-                                // 文字大小
-                                fontSize: 14.0,
-                                // normal 正常，italic 斜体
-                                fontStyle: FontStyle.normal,
-                                // 字体的粗细
-                                fontWeight: FontWeight.w400,
-                                // 文字间的宽度
-                                letterSpacing: 1.0))
-                        .tr(),
+                    enabled: selfoptions[index]['disabled'] != null &&
+                        selfoptions[index]['disabled'] != 0,
+                    horizontalTitleGap: 0,
+                    title: GestureDetector(
+                        onTap: selfoptions[index]['disabled'] != null &&
+                              selfoptions[index]['disabled'] != 0
+                          ? null
+                          : () {
+                          setbaseValue(selfoptions[index]['value'].toString(), index);
+                        },
+                        child: Container(
+                          child: Text(selfoptions[index]['label'].toString()+'',
+                                  style: const TextStyle(
+                                      color: Color.fromRGBO(13, 13, 13, 1),
+                                      decoration: TextDecoration.none,
+                                      // 文字大小
+                                      fontSize: 14.0,
+                                      // normal 正常，italic 斜体
+                                      fontStyle: FontStyle.normal,
+                                      // 字体的粗细
+                                      fontWeight: FontWeight.w400,
+                                      // 文字间的宽度
+                                      letterSpacing: 1.0))
+                              .tr(),
+                        )),
                     leading: RoundCheckBox(
                       isChecked: baseValue
-                          .contains(widget.options[index]['value'].toString()),
-                      onTap: widget.options[index]['disabled'] != null &&
-                              !baseValue.contains(
-                                  widget.options[index]['value'].toString())
+                          .contains(selfoptions[index]['value'].toString()),
+                      onTap: selfoptions[index]['disabled'] != null &&
+                              selfoptions[index]['disabled'] != 0
                           ? null
                           : (selected) {
                               setbaseValue(
-                                  widget.options[index]['value'].toString(),
+                                  selfoptions[index]['value'].toString(),
                                   index);
                             },
                       size: 20,
@@ -278,7 +235,62 @@ class _bottomSheetState extends State<bottomSheet> {
                           color: Theme.of(context).colorScheme.secondary),
                     ));
               },
-              itemCount: widget.options.length,
+              itemCount: selfoptions.length,
+            ),
+          ),
+        if (widget.isMultiple)
+          Expanded(
+            child: ListView.builder(
+              itemBuilder: (BuildContext context, int index) {
+                return ListTile(
+                    enabled: selfoptions[index]['disabled'] != null &&
+                        selfoptions[index]['disabled'] == 0 &&
+                        !baseValue
+                            .contains(selfoptions[index]['value'].toString()),
+                    onTap: () {
+                      setbaseValue(
+                          selfoptions[index]['value'].toString(), index);
+                    },
+                    horizontalTitleGap: 0,
+                    title: Text(selfoptions[index]['label'].toString(),
+                            style: const TextStyle(
+                                color: Color.fromRGBO(13, 13, 13, 1),
+                                decoration: TextDecoration.none,
+                                // 文字大小
+                                fontSize: 14.0,
+                                // normal 正常，italic 斜体
+                                fontStyle: FontStyle.normal,
+                                // 字体的粗细
+                                fontWeight: FontWeight.w400,
+                                // 文字间的宽度
+                                letterSpacing: 1.0))
+                        .tr(),
+                    leading: RoundCheckBox(
+                      isChecked: baseValue
+                          .contains(selfoptions[index]['value'].toString()),
+                      onTap: selfoptions[index]['disabled'] != null &&
+                              selfoptions[index]['disabled'] == 0 &&
+                              !baseValue.contains(
+                                  selfoptions[index]['value'].toString())
+                          ? null
+                          : (selected) {
+                              setbaseValue(
+                                  selfoptions[index]['value'].toString(),
+                                  index);
+                            },
+                      size: 20,
+                      checkedWidget: const Icon(
+                        Icons.check,
+                        color: Colors.white,
+                        size: 16,
+                      ),
+                      checkedColor: Theme.of(context).colorScheme.secondary,
+                      border: Border.all(
+                          // width: 1,
+                          color: Theme.of(context).colorScheme.secondary),
+                    ));
+              },
+              itemCount: selfoptions.length,
             ),
           ),
       ]),

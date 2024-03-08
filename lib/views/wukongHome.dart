@@ -1,269 +1,366 @@
-// Copyright 2019 The Flutter team. All rights reserved.
-// Use of this source code is governed by a BSD-style license that can be
-// found in the LICENSE file.
+// Copyright 2023, Charles Weinberger & Paul DeMarco.
+// All rights reserved. Use of this source code is governed by a
+// BSD-style license that can be found in the LICENSE file.
+
+import 'dart:async';
 import 'dart:io';
-import 'package:easy_localization/easy_localization.dart' hide TextDirection;
-import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:kong/views/page/Bluetooth/deviceScreen.dart';
-import '../widgets.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
-import 'welcomeHome.dart';
-// ignore: camel_case_types
-class homeController extends GetxController {
-  var activeItem = "";
-  void changeTab(index) {
-    activeItem = index;
-    update();
-  }
-}
-// -------------------  页面构建  -------------------
-class HomePage extends StatelessWidget {
-  // ignore: prefer_typing_uninitialized_variables
-  final arguments;
-  const HomePage({super.key, this.arguments});
+import 'package:kong/views/page/Bluetooth/deviceScreen.dart';
+import '../main.dart';
+import '../widgets.dart';
+
+final snackBarKeyA = GlobalKey<ScaffoldMessengerState>();
+final snackBarKeyB = GlobalKey<ScaffoldMessengerState>();
+final snackBarKeyC = GlobalKey<ScaffoldMessengerState>();
+final Map<DeviceIdentifier, ValueNotifier<bool>> isConnectingOrDisconnecting =
+    {}; // Copyright 2023, Charles Weinberger & Paul DeMarco.
+
+class BluetoothAdapterStateObserver extends NavigatorObserver {
+  StreamSubscription<BluetoothAdapterState>? _btStateSubscription;
+
   @override
-  Widget build(BuildContext context) {
-    return WillPopScope(
-        onWillPop: () async {
-          Get.offAll(const welcomePgae());
-          return true;
-        },
-        child: Scaffold(
-            appBar: AppBar( flexibleSpace: Container(
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Color.fromRGBO(29, 94, 141, 1),
-                            Color.fromRGBO(31, 100, 144, 1),
-                          ],
-                        ),
-                      ),
-                    ),
-                title: const Text('appTitle').tr(),
-                centerTitle: true,
-                actions: const []),
-            body: GetBuilder<homeController>(
-                init: homeController(),
-                builder: (controller) {
-                  return Flex(
-                    direction: Axis.vertical,
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    verticalDirection: VerticalDirection.down,
-                    textDirection: TextDirection.rtl,
-                    children: [
-                      const FlutterBlueApp(),
-                      Expanded(
-                          child: Card(
-                        elevation: 10,
-                        margin: const EdgeInsets.fromLTRB(15, 10, 15, 15),
-                        child: RefreshIndicator(
-                          onRefresh: () => scanLoading(),
-                          child: SingleChildScrollView(
-                            child: Column(
-                              children: <Widget>[
-                                StreamBuilder<List<BluetoothDevice>>(
-                                  stream: Stream.periodic(
-                                          const Duration(seconds: 2))
-                                      .asyncMap((_) => FlutterBluePlus
-                                          .instance.connectedDevices),
-                                  initialData: const [],
-                                  builder: (c, snapshot) => Column(
-                                    children: [
-                                      ListTile(
-                                          title: Text('已连接设备',
-                                              style: TextStyle(
-                                                  color: Theme.of(context)
-                                                      .colorScheme
-                                                      .secondary,
-                                                  fontWeight:
-                                                      FontWeight.w800))),
-                                      ...snapshot.data!
-                                          .map((d) => ListTile(
-                                                title: Text(d.name),
-                                                subtitle: Text(d.id.toString()),
-                                                trailing: StreamBuilder<
-                                                    BluetoothDeviceState>(
-                                                  stream: d.state,
-                                                  initialData:
-                                                      BluetoothDeviceState
-                                                          .disconnected,
-                                                  builder: (c, snapshot) {
-                                                    if (snapshot.data ==
-                                                        BluetoothDeviceState
-                                                            .connected) {
-                                                      return ElevatedButton(
-                                                        child:
-                                                            const Text('OPEN'),
-                                                        onPressed: () =>
-                                                            // loadTheDeviceServe(
-                                                            //     d, context)
-                                                            Navigator.of(
-                                                                    context)
-                                                                .push(MaterialPageRoute(
-                                                                    builder: (context) =>
-                                                                        DeviceScreen(
-                                                                            device:
-                                                                                d))),
-                                                      );
-                                                    }
-                                                    return Text(snapshot.data
-                                                        .toString());
-                                                  },
-                                                ),
-                                              ))
-                                          .toList()
-                                    ],
-                                  ),
-                                ),
-                                ListTile(
-                                    title: Text('扫描设备',
-                                        style: TextStyle(
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .secondary,
-                                            fontWeight: FontWeight.w800))),
-                                StreamBuilder<List<ScanResult>>(
-                                  stream: FlutterBluePlus.instance.scanResults,
-                                  initialData: const [],
-                                  builder: (c, snapshot) => Column(
-                                    children:
-                                        createDevice(snapshot.data, context)
-                                            .toList(),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      )),
-                    ],
-                  );
-                })));
-  }
-}
-// ignore: non_constant_identifier_names
-List<Widget> createDevice(ListData, context) {
-  List<Widget> back = [];
-  for (var element in ListData) {
-    if (element.device.name.isNotEmpty &&
-        element.device.name.toLowerCase().contains('wu')) {
-      var r = element;
-      back.add(ScanResultTile(
-        result: r,
-        onTap: () => toConnectDevice(r),
-      ));
+  void didPush(Route route, Route? previousRoute) {
+    super.didPush(route, previousRoute);
+    if (route.settings.name == '/deviceScreen') {
+      // Start listening to Bluetooth state changes when a new route is pushed
+      _btStateSubscription ??= FlutterBluePlus.adapterState.listen((state) {
+        if (state != BluetoothAdapterState.on) {
+          // Pop the current route if Bluetooth is off
+          navigator?.pop();
+        }
+      });
     }
   }
-  return back;
-}
-toConnectDevice(item) {
-  print('--------- toConnectDevice --------');
-  try {
-    var reusult = item.device.connect();
-  } catch (e) {
-    print('--------- toConnectDevice error --------');
-    print(e);
-    SmartDialog.showToast("连接失败");
-  }
-}
-// ignore: camel_case_types
-class deviceList extends StatelessWidget {
-  const deviceList({super.key});
+
   @override
-  Widget build(BuildContext context) {
-    return Container();
+  void didPop(Route route, Route? previousRoute) {
+    super.didPop(route, previousRoute);
+    // Cancel the subscription when the route is popped
+    _btStateSubscription?.cancel();
+    _btStateSubscription = null;
   }
 }
-// -------------------  蓝牙配置模块  -------------------
+
 class FlutterBlueApp extends StatelessWidget {
   const FlutterBlueApp({Key? key}) : super(key: key);
+
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 50,
-      child: StreamBuilder<BluetoothState>(
-          stream: FlutterBluePlus.instance.state,
-          initialData: BluetoothState.unknown,
-          builder: (c, snapshot) {
-            final state = snapshot.data;
-            if (state == BluetoothState.on) {
-              return const BluetoothOnScreen();
-            }
-            return BluetoothOffScreen(state: state);
-          }),
-    );
+    return StreamBuilder<BluetoothAdapterState>(
+        stream: FlutterBluePlus.adapterState,
+        initialData: BluetoothAdapterState.unknown,
+        builder: (c, snapshot) {
+          final adapterState = snapshot.data;
+          if (adapterState == BluetoothAdapterState.on) {
+            return const FindDevicesScreen();
+          } else {
+            FlutterBluePlus.stopScan();
+            return BluetoothOffScreen(adapterState: adapterState);
+          }
+        });
   }
 }
-class BluetoothOnScreen extends StatelessWidget {
-  const BluetoothOnScreen({Key? key, this.state}) : super(key: key);
-  final BluetoothState? state;
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: <Widget>[
-            Padding(
-                padding: const EdgeInsets.fromLTRB(0, 0, 15, 0),
-                child: StreamBuilder<bool>(
-                    stream: FlutterBluePlus.instance.isScanning,
-                    initialData: false,
-                    builder: (c, snapshot) {
-                      if (snapshot.data!) {
-                        return ElevatedButton(
-                          child: const Text('停止扫描'),
-                          onPressed: () => FlutterBluePlus.instance.stopScan(),
-                        );
-                      } else {
-                        return ElevatedButton(
-                            child: const Text('开启扫描'),
-                            onPressed: () => scanLoading());
-                      }
-                    })),
-            Padding(
-                padding: const EdgeInsets.fromLTRB(0, 0, 15, 0),
-                child: ElevatedButton(
-                  onPressed: Platform.isAndroid
-                      ? () => FlutterBluePlus.instance.turnOff()
-                      : null,
-                  child: const Text('关闭蓝牙'),
-                ))
-          ],
-        ),
-      ),
-    );
-  }
-}
-Future<void> scanLoading() async {
-  FlutterBluePlus.instance.startScan(timeout: const Duration(seconds: 3));
-  SmartDialog.showLoading(msg: "扫描中..");
-  await Future.delayed(const Duration(seconds: 3));
-  SmartDialog.dismiss();
-}
+
 class BluetoothOffScreen extends StatelessWidget {
-  const BluetoothOffScreen({Key? key, this.state}) : super(key: key);
-  final BluetoothState? state;
+  const BluetoothOffScreen({Key? key, this.adapterState}) : super(key: key);
+
+  final BluetoothAdapterState? adapterState;
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Align(
-        alignment: Alignment.centerRight,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(15, 0, 15, 0),
-          child: ElevatedButton(
-            onPressed: Platform.isAndroid
-                ? () => FlutterBluePlus.instance.turnOn()
-                : null,
-            child: const Text('开启蓝牙'),
+    return ScaffoldMessenger(
+      key: snackBarKeyA,
+      child: Scaffold(
+        // backgroundColor: Colors.lightBlue,
+        body: Container(
+          color: Colors.black,
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                const Icon(
+                  Icons.bluetooth_disabled,
+                  size: 200.0,
+                  color: Colors.white54,
+                ),
+                Text(
+                  '蓝牙服务尚未启动',
+                  style: Theme.of(context)
+                      .primaryTextTheme
+                      .titleSmall
+                      ?.copyWith(color: Colors.white),
+                ),
+                if (Platform.isAndroid)
+                  ElevatedButton(
+                    child: const Text('打开'),
+                    onPressed: () async {
+                      try {
+                        if (Platform.isAndroid) {
+                          await FlutterBluePlus.turnOn();
+                        }
+                      } catch (e) {
+                        final snackBar = snackBarFail(
+                            prettyException("Error Turning On:", e));
+                        snackBarKeyA.currentState?.removeCurrentSnackBar();
+                        snackBarKeyA.currentState?.showSnackBar(snackBar);
+                      }
+                    },
+                  ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+class FindDevicesScreen extends StatefulWidget {
+  const FindDevicesScreen({Key? key}) : super(key: key);
+
+  @override
+  State<FindDevicesScreen> createState() => _FindDevicesScreenState();
+}
+
+bool cheackName(name) {
+  bool isPass = false;
+  List<String> deviceKey = ['m0', 'ward', 'sc@', 'mbt'];
+  deviceKey.forEach((element) {
+    if (name.toLowerCase().contains(element)) {
+      isPass = true;
+    }
+  });
+  return isPass;
+}
+
+class _FindDevicesScreenState extends State<FindDevicesScreen> {
+  @override
+  Widget build(BuildContext context) {
+    return ScaffoldMessenger(
+      key: snackBarKeyB,
+      child: Scaffold(
+        appBar: AppBar(
+          flexibleSpace: Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color.fromRGBO(29, 94, 141, 1),
+                  Color.fromRGBO(31, 100, 144, 1),
+                ],
+              ),
+            ),
+          ),
+          title: const Text('发现设备'),
+        ),
+        body: RefreshIndicator(
+          onRefresh: () {
+            setState(() {}); // force refresh of connectedSystemDevices
+            if (FlutterBluePlus.isScanningNow == false) {
+              FlutterBluePlus.startScan(
+                  timeout: const Duration(seconds: 300),
+                  androidUsesFineLocation: false);
+            }
+            return Future.delayed(
+                Duration(milliseconds: 500)); // show refresh icon breifly
+          },
+          child: SingleChildScrollView(
+            child: Column(
+              children: <Widget>[
+                StreamBuilder<List<BluetoothDevice>>(
+                  stream:
+                      Stream.fromFuture(FlutterBluePlus.connectedSystemDevices),
+                  initialData: const [],
+                  builder: (c, snapshot) => Column(
+                    children: (snapshot.data ?? [])
+                        .where((element) => element.localName.isNotEmpty
+                            // &&
+                            // element.localName.toLowerCase().contains('mbt')
+                            )
+                        .map((d) => ListTile(
+                              title: Text(d.localName),
+                              subtitle: Text(d.remoteId.toString()),
+                              trailing: StreamBuilder<BluetoothConnectionState>(
+                                stream: d.connectionState,
+                                initialData:
+                                    BluetoothConnectionState.disconnected,
+                                builder: (c, snapshot) {
+                                  if (snapshot.data ==
+                                      BluetoothConnectionState.connected) {
+                                    return ElevatedButton(
+                                      child: const Text('打开'),
+                                      onPressed: () => {
+                                        print(
+                                            'd.isConnected : ${d.isConnected}'),
+                                        Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                                builder: (context) =>
+                                                    DeviceScreen(device: d),
+                                                settings: const RouteSettings(
+                                                    name: '/deviceScreen')))
+                                      },
+                                    );
+                                  }
+                                  if (snapshot.data ==
+                                      BluetoothConnectionState.disconnected) {
+                                    return ElevatedButton(
+                                        child: const Text('连接'),
+                                        onPressed: () async {
+                                          Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                  builder: (context) {
+                                                    isConnectingOrDisconnecting[
+                                                            d.remoteId] ??=
+                                                        ValueNotifier(true);
+                                                    isConnectingOrDisconnecting[
+                                                            d.remoteId]!
+                                                        .value = true;
+                                                    d
+                                                        .connect(
+                                                            timeout:
+                                                                const Duration(
+                                                                    seconds: 5))
+                                                        .catchError((e) {
+                                                      final snackBar =
+                                                          snackBarFail(
+                                                              prettyException(
+                                                                  "Connect Error:",
+                                                                  e));
+                                                      snackBarKeyC.currentState
+                                                          ?.removeCurrentSnackBar();
+                                                      snackBarKeyC.currentState
+                                                          ?.showSnackBar(
+                                                              snackBar);
+                                                    }).then((v) {
+                                                      isConnectingOrDisconnecting[
+                                                              d.remoteId] ??=
+                                                          ValueNotifier(false);
+                                                      isConnectingOrDisconnecting[
+                                                              d.remoteId]!
+                                                          .value = false;
+                                                    });
+                                                    return DeviceScreen(
+                                                        device: d);
+                                                  },
+                                                  settings: const RouteSettings(
+                                                      name: '/deviceScreen')));
+                                        });
+                                  }
+                                  return Text(snapshot.data
+                                      .toString()
+                                      .toUpperCase()
+                                      .split('.')[1]);
+                                },
+                              ),
+                            ))
+                        .toList(),
+                  ),
+                ),
+                StreamBuilder<List<ScanResult>>(
+                  stream: FlutterBluePlus.scanResults,
+                  initialData: const [],
+                  builder: (c, snapshot) => Column(
+                    children: (snapshot.data ?? [])
+                        .where((element) =>
+                            element.device.localName.isNotEmpty &&
+                            cheackName(element.device.localName))
+                        .map(
+                          (r) => ScanResultTile(
+                            result: r,
+                            onTap: () async => {
+                              // await r.device.connect(timeout: const Duration(seconds: 35))
+
+                              Navigator.of(context).push(MaterialPageRoute(
+                                  builder: (context) {
+                                    isConnectingOrDisconnecting[r.device
+                                        .remoteId] ??= ValueNotifier(true);
+                                    isConnectingOrDisconnecting[
+                                            r.device.remoteId]!
+                                        .value = true;
+                                    r.device
+                                        .connect(timeout: Duration(seconds: 35))
+                                        .catchError((e) {
+                                      final snackBar = snackBarFail(
+                                          prettyException("Connect Error:", e));
+                                      snackBarKeyC.currentState
+                                          ?.removeCurrentSnackBar();
+                                      snackBarKeyC.currentState
+                                          ?.showSnackBar(snackBar);
+                                    }).then((v) {
+                                      isConnectingOrDisconnecting[r.device
+                                          .remoteId] ??= ValueNotifier(false);
+                                      isConnectingOrDisconnecting[
+                                              r.device.remoteId]!
+                                          .value = false;
+                                    });
+                                    return DeviceScreen(device: r.device);
+                                  },
+                                  settings: const RouteSettings(
+                                      name: '/deviceScreen')))
+                            },
+                          ),
+                        )
+                        .toList(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        floatingActionButton: StreamBuilder<bool>(
+          stream: FlutterBluePlus.isScanning,
+          initialData: false,
+          builder: (c, snapshot) {
+            if (snapshot.data ?? false) {
+              return FloatingActionButton(
+                onPressed: () async {
+                  try {
+                    FlutterBluePlus.stopScan();
+                  } catch (e) {
+                    final snackBar =
+                        snackBarFail(prettyException("Stop Scan Error:", e));
+                    snackBarKeyB.currentState?.removeCurrentSnackBar();
+                    snackBarKeyB.currentState?.showSnackBar(snackBar);
+                  }
+                },
+                backgroundColor: Colors.red,
+                child: const Icon(Icons.stop),
+              );
+            } else {
+              return FloatingActionButton(
+                  child: const Text("扫描"),
+                  onPressed: () async {
+                    try {
+                      if (FlutterBluePlus.isScanningNow == false) {
+                        FlutterBluePlus.startScan(
+                            timeout: const Duration(seconds: 300),
+                            androidUsesFineLocation: false);
+                      }
+                    } catch (e) {
+                      final snackBar =
+                          snackBarFail(prettyException("Start Scan Error:", e));
+                      snackBarKeyB.currentState?.removeCurrentSnackBar();
+                      snackBarKeyB.currentState?.showSnackBar(snackBar);
+                    }
+                    setState(() {}); // force refresh of connectedSystemDevices
+                  });
+            }
+          },
+        ),
+      ),
+    );
+  }
+}
+
+String prettyException(String prefix, dynamic e) {
+  if (e is FlutterBluePlusException) {
+    return "$prefix ${e.description}";
+  } else if (e is PlatformException) {
+    return "$prefix ${e.message}";
+  }
+  return prefix + e.toString();
 }

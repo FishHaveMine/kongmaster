@@ -7,48 +7,10 @@
 
 
 <body>
-  <button onclick="getValue">测试</button>
-  <svg width="800" height="600" xmlns="http://www.w3.org/2000/svg">
-    <g>
-      <title>Layer 1</title>
-      <line stroke-linecap="undefined" stroke-linejoin="undefined" id="svg_1" y2="232" x2="688" y1="234" x1="54"
-        stroke="#000" fill="none" />
-      <line stroke-linecap="undefined" stroke-linejoin="undefined" id="svg_3" y2="329" x2="690" y1="331" x1="56"
-        stroke="#000" fill="none" />
-      <rect id="svg_5" height="208" width="103" y="174" x="690" stroke="#000" fill="none" />
-      <path id="svg_7"
-        d="m604,268c-19.8895,0 -36,-15.66298 -36,-35c0,-19.33702 16.1105,-35 36,-35c19.8895,0 36,15.66298 36,35c0,19.33702 -16.1105,35 -36,35z"
-        opacity="undefined" stroke="#000" fill="#ffffff" />
-      <text xml:space="preserve" text-anchor="start" font-family="Noto Sans JP" font-size="24" stroke-width="0"
-        id="svg_10" y="188" x="552" stroke="#000" fill="#000000">空调开关</text>
-      <rect id="svg_11" height="86" width="67" y="190" x="327" stroke-width="0" stroke="#000" fill="#0000bf" />
-      <rect id="svg_14" height="188" width="57" y="187" x="191" stroke-width="0" stroke="#000" fill="#ffff00" />
-      <text xml:space="preserve" text-anchor="start" font-family="Noto Sans JP" font-size="24" id="svg_15" y="181"
-        x="336" stroke-width="0" stroke="#000" fill="#000000">风机</text>
-    </g>
-  </svg>
-
+  
 
   <script type="text/javascript">
-    function getValue () {
-      console.log('------------------ getValue ------------------ ')
-      try {
-        const Http = new XMLHttpRequest();
-        const url = 'http://192.168.100.150:8090/api/Dataone';
-        Http.open("GET", url);
-        Http.send();
-        Http.onreadystatechange = (e) => {
-          console.log(Http.responseText)
-        }
-      } catch (error) {
-        console.log('getValue error ' + error)
-      }
-    }
-
-    setInterval(() => {
-      getValue()
-    }, 1000);
-
+  
     //获取UTF8字符串的字节数组
     function getUTF8StringBytes (str) {
       var bytes = [];
@@ -187,6 +149,18 @@
       return ret
     }
 
+    function downloadArrayAsTextFile (arr, fileName) {
+      // 创建一个 Blob 对象，并设置 MIME 类型为 text/plain
+      var blob = new Blob([...arr], { type: 'text/plain' });
+
+      // 创建一个 <a> 标签，并设置其 href 属性为 Blob 对象的 URL
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+
+      // 设置 <a> 标签的 download 属性为文件名，然后模拟点击 <a> 标签进行下载
+      a.download = fileName;
+      a.click();
+    }
 
     function getbin_ex (devices) {
       var dev_exits = 0;
@@ -197,47 +171,63 @@
         msg: '',
         bin_ex: []
       }
-      console.log("getbin_ex:" + devices.length)
-      devices.forEach(function (dev) {
-        if ((dev_exits & (1 << dev.dev_idx)) !== 0) {
-          // throw new Error("设备IDx重复: " + dev.dev_idx)
-          back.msg = "设备IDx重复: " + dev.dev_idx
-          return back
-        }
-        dev_exits |= (1 << dev.dev_idx);
+      try {
+        var all_appbin = []
+        devices.forEach(function (dev) {
+          if ((dev_exits & (1 << dev.dev_idx)) !== 0) {
+            // throw new Error("设备IDx重复: " + dev.dev_idx)
+            back.msg = "设备IDx重复: " + dev.dev_idx
+            return back
+          }
+          dev_exits |= (1 << dev.dev_idx);
 
-        var dev_appbin = config_device_flow(dev)
-        if (!dev_appbin || dev_appbin.length < 1) {
-          // throw new Error("设备应用数据创建失败: "+ dev.dev_idx)
-          back.msg = "设备应用数据创建失败: " + dev.dev_idx
-          return back
-        }
+          var dev_appbin = config_device_flow(dev)
+          // downloadArrayAsTextFile(dev_appbin, '设备' + dev.dev_idx + '.text')
+          if (!dev_appbin || dev_appbin.length < 1) {
+            // throw new Error("设备应用数据创建失败: "+ dev.dev_idx)
+            back.msg = "设备应用数据创建失败: " + dev.dev_idx
+            return back
+          }
+          all_appbin = [...all_appbin, ...dev_appbin]
+        })
 
         //每一设备应用的bin头长度为8个字节
         bin_ex.push(0x4D) //M 固定
         bin_ex.push(0x44) //D 固定
+        console.log('设备数量:' + devices.length & 0x000000ff);
         bin_ex.push(devices.length & 0x000000ff) //设备数量
         bin_ex.push(0) //固定
-        bin_ex.push(dev_appbin.length & 0x000000ff)
-        bin_ex.push((dev_appbin.length >> 8) & 0x000000ff)
-        bin_ex.push((dev_appbin.length >> 16) & 0x000000ff)
-        bin_ex.push((dev_appbin.length >> 24) & 0x000000ff)
-        for (var i = 0; i < dev_appbin.length; i++) {
-          bin_ex.push(dev_appbin[i])
-        }
-      })
 
-      //保证数组字节数量对齐16
-      while ((bin_ex.length % 16) !== 0) {
-        bin_ex.push(0xff)
+        bin_ex.push(all_appbin.length & 0x000000ff)
+        bin_ex.push((all_appbin.length >> 8) & 0x000000ff)
+        bin_ex.push((all_appbin.length >> 16) & 0x000000ff)
+        bin_ex.push((all_appbin.length >> 24) & 0x000000ff)
+
+        bin_ex = [...bin_ex, ...all_appbin]
+
+        //保证数组字节数量对齐16
+        while ((bin_ex.length % 16) !== 0) {
+          bin_ex.push(0xff)
+        }
+
+        //转成 ArrayBuffer 类型的字节数组再发送, 不同的编程语言操作不一
+        var bin_u8_arr = new Uint8Array(bin_ex)
+        back.scuccess = true
+        back.bin_ex = JSON.stringify(bin_u8_arr);
+
+        // downloadArrayAsTextFile(bin_u8_arr, '全部设备.text')
+        Report.postMessage(back);
+        return back
+      } catch (error) {
+        var back = {
+          scuccess: false,
+          msg: error.message,
+          bin_ex: []
+        }
+        Report.postMessage(back);
+        return back
       }
 
-      //转成 ArrayBuffer 类型的字节数组再发送, 不同的编程语言操作不一
-      var bin_u8_arr = new Uint8Array(bin_ex)
-      back.scuccess = true
-      back.bin_ex = JSON.stringify(bin_u8_arr);
-      Report.postMessage(back);
-      return back
     }
 
 
@@ -251,6 +241,7 @@
         bin_ex: []
       }
       console.log("getbin_ex:" + devices.length)
+      var all_appbin = []
       devices.forEach(function (dev) {
         if ((dev_exits & (1 << dev.dev_idx)) !== 0) {
           // throw new Error("设备IDx重复: " + dev.dev_idx)
@@ -260,25 +251,28 @@
         dev_exits |= (1 << dev.dev_idx);
 
         var dev_appbin = config_device_flow(dev)
+        // downloadArrayAsTextFile(dev_appbin, '设备' + dev.dev_idx + '.text')
         if (!dev_appbin || dev_appbin.length < 1) {
           // throw new Error("设备应用数据创建失败: "+ dev.dev_idx)
           back.msg = "设备应用数据创建失败: " + dev.dev_idx
           return back
         }
-
-        //每一设备应用的bin头长度为8个字节
-        bin_ex.push(0x4D) //M 固定
-        bin_ex.push(0x44) //D 固定
-        bin_ex.push(devices.length & 0x000000ff) //设备数量
-        bin_ex.push(0) //固定
-        bin_ex.push(dev_appbin.length & 0x000000ff)
-        bin_ex.push((dev_appbin.length >> 8) & 0x000000ff)
-        bin_ex.push((dev_appbin.length >> 16) & 0x000000ff)
-        bin_ex.push((dev_appbin.length >> 24) & 0x000000ff)
-        for (var i = 0; i < dev_appbin.length; i++) {
-          bin_ex.push(dev_appbin[i])
-        }
+        all_appbin = [...all_appbin, ...dev_appbin]
       })
+
+      //每一设备应用的bin头长度为8个字节
+      bin_ex.push(0x4D) //M 固定
+      bin_ex.push(0x44) //D 固定
+      console.log('设备数量:' + devices.length & 0x000000ff);
+      bin_ex.push(devices.length & 0x000000ff) //设备数量
+      bin_ex.push(0) //固定
+
+      bin_ex.push(all_appbin.length & 0x000000ff)
+      bin_ex.push((all_appbin.length >> 8) & 0x000000ff)
+      bin_ex.push((all_appbin.length >> 16) & 0x000000ff)
+      bin_ex.push((all_appbin.length >> 24) & 0x000000ff)
+
+      bin_ex = [...bin_ex, ...all_appbin]
 
       //保证数组字节数量对齐16
       while ((bin_ex.length % 16) !== 0) {
@@ -289,7 +283,9 @@
       var bin_u8_arr = new Uint8Array(bin_ex)
       back.scuccess = true
       back.bin_ex = JSON.stringify(bin_u8_arr);
+
       Report.postMessage(JSON.stringify(bin_u8_arr));
+
       return JSON.stringify(bin_u8_arr)
     }
 

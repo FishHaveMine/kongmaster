@@ -4,6 +4,16 @@ import 'package:flutter/services.dart';
 
 import 'connectModel.dart';
 
+const toReadTheSensorType = [
+  'MKS-TH-NK2W1',
+  'MKS-TH-FK2W1-180-B',
+  'MK0011-P1-FM',
+  'MK4511-P1',
+  'MKS-T-FP1W1-100-B',
+  'MKS-T-FP1W1-XXX-B',
+  "MKS-TH-FK2W1-XXX-B"
+];
+
 /// 转换工具
 class HexUtils {
   static int hexToInt(String hex) {
@@ -52,11 +62,13 @@ class HexUtils {
     return String.fromCharCodes(result); //Unicode转回为对应字符,生成字符串返回
   }
 }
+
 int generateRandomByte() {
   Random random = Random.secure();
   int byte = random.nextInt(256);
   return byte;
 }
+
 /// NFC  token 校验方法：
 List<int> ciphertext_to_binary = List.generate(48, (i) => 0, growable: false);
 

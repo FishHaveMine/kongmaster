@@ -2,7 +2,7 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-05-05 14:11:23
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2023-11-08 14:19:09
+ * @LastEditTime: 2023-11-14 10:38:22
  * @FilePath: /kong_matser/lib/views/page/NFC/page/ddssettting/page/deviceConfig/index.dart
  * @Description: 设备配置页面
  * ---- 20230915>原设置为 tab切换页面 分为 硬件、参数、调试，布局流程优化后仅保留硬件页面，参数、调试页整合成一页，新整合的页面通过流程部署之后切换到”调试“页面点击对应的设备进入
@@ -167,13 +167,17 @@ class _ddsDeviceConfigSettingState extends State<ddsDeviceConfigSetting>
     return WillPopScope(
       onWillPop: () async {
         bool? isbackpass = globalKey.currentState?.isPassSetting();
-        if (isbackpass != null && isbackpass) {
+        editingDevice['isCompleted'] = isbackpass;
+        if (isbackpass != null && !isbackpass) {
           bool isback = await divConfirmDialog(context,
-              confirmDescription: tr('leaveTip'));
-
+              confirmDescription: tr('deviceConfigleaveTip'));
+              if (isback) {
+                Get.back(result: jsonEncode(editingDevice));
+              }
           return isback;
         } else {
-          return false;
+          Get.back(result: jsonEncode(editingDevice));
+          return true;
         }
       },
       child: Scaffold(
@@ -182,20 +186,23 @@ class _ddsDeviceConfigSettingState extends State<ddsDeviceConfigSetting>
               centerTitle: true,
               actions: [
                 TextButton(
-                    onPressed: () {},
-                    child: Text(
-                      "确认",
+                    onPressed: () {
+                      bool? isbackpass = globalKey.currentState?.isPassSetting();
+                      editingDevice['isCompleted'] = editingDevice['isCompleted'];
+                    },
+                    child: const Text(
+                      "校验",
                       style: TextStyle(color: Colors.white),
                     ).tr())
               ]),
           floatingActionButton: !showToTopBtn
               ? null
               : FloatingActionButton(
-                  child: Icon(Icons.arrow_upward),
+                  child: const Icon(Icons.arrow_upward),
                   onPressed: () {
                     //返回到顶部时执行动画
                     scrollmController.animateTo(.0,
-                        duration: Duration(milliseconds: 1000),
+                        duration: const Duration(milliseconds: 1000),
                         curve: Curves.ease);
                   }),
           body: Container(
@@ -209,14 +216,14 @@ class _ddsDeviceConfigSettingState extends State<ddsDeviceConfigSetting>
                       child: Column(
                         children: [
                           Container(
-                            padding: EdgeInsets.all(15),
+                            padding: const EdgeInsets.all(15),
                             color: Colors.white,
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.start,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Padding(
-                                  padding: EdgeInsets.fromLTRB(0, 23, 0, 10),
+                                  padding: const EdgeInsets.fromLTRB(0, 23, 0, 10),
                                   child: Text(
                                     "deviceName",
                                     style: getTipTitle(context),
@@ -238,7 +245,7 @@ class _ddsDeviceConfigSettingState extends State<ddsDeviceConfigSetting>
                                         labelStyle: getTipTitle(context),
                                         hintText: tr("deviceNameTip"),
                                         border: InputBorder.none,
-                                        contentPadding: EdgeInsets.all(12),
+                                        contentPadding: const EdgeInsets.all(12),
                                       ),
                                       validator: (v) {
                                         return validateLength(v, 10);
@@ -251,7 +258,7 @@ class _ddsDeviceConfigSettingState extends State<ddsDeviceConfigSetting>
                                       }),
                                 ),
                                 Padding(
-                                    padding: EdgeInsets.fromLTRB(0, 23, 0, 10),
+                                    padding: const EdgeInsets.fromLTRB(0, 23, 0, 10),
                                     child: Text(
                                       "应用模式",
                                       style: getTipTitle(context),
@@ -262,8 +269,8 @@ class _ddsDeviceConfigSettingState extends State<ddsDeviceConfigSetting>
                                         color:
                                             Theme.of(context).backgroundColor,
                                         borderRadius: BorderRadius.circular(8)),
-                                    padding: EdgeInsets.fromLTRB(12, 0, 0, 0),
-                                    margin: EdgeInsets.fromLTRB(0, 0, 0, 16),
+                                    padding: const EdgeInsets.fromLTRB(12, 0, 0, 0),
+                                    margin: const EdgeInsets.fromLTRB(0, 0, 0, 16),
                                     child: inputSelect(
                                       isMultiple: false,
                                       showBorder: false,

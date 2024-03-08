@@ -2,7 +2,7 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-05-05 14:11:23
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2023-10-26 16:37:20
+ * @LastEditTime: 2024-02-26 17:59:58
  * @FilePath: /kong_matser/lib/views/page/NFC/page/ddssettting/page/deviceConfig/index.dart
  * @Description: 设备配置页面  首先打开硬件信息配置，硬件配置完成后才能继续下一步操作
  */
@@ -19,6 +19,7 @@ import 'package:kong/views/page/NFC/page/ddssettting/share.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../inddexModel.dart';
+import '../svgPrint/svgDemo.dart';
 import 'debug.dart';
 import 'parameterinfo.dart';
 import 'unit.dart';
@@ -178,9 +179,13 @@ class _dds_debugDetailState extends State<dds_debugDetail>
               centerTitle: true,
               actions: [
                 TextButton(
-                    onPressed: () {},
+                    onPressed: () async {
+                                var back = await Get.to(() => svgPrint(
+                                      editingDevice: editingDevice,
+                                    ));
+                    },
                     child: const Text(
-                      "import",
+                      "原理图",
                       style: TextStyle(color: Colors.white),
                     ).tr())
               ]),
@@ -314,6 +319,7 @@ class _dds_debugDetailState extends State<dds_debugDetail>
                                 )),
                             AnimatedSwitcher(
                               duration: const Duration(milliseconds: 0),
+                              key: ValueKey(_showIndex),
                               child: _showIndex == 1
                                   ? parameterinfo(
                                       streamController: streamController,

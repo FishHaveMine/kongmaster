@@ -2,24 +2,29 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-05-08 09:15:59
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2023-10-25 14:21:59
+ * @LastEditTime: 2024-02-27 14:26:02
  * @FilePath: /kong_matser/lib/views/page/NFC/page/ddssettting/page/deviceConfig/debugpage.dart
  * @Description: 配置设备“参数信息”  主要修改节点的 swInputDefault 属性
  */
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:kong/unit/confirm.dart';
 import 'package:kong/views/page/NFC/page/ddssettting/page/deviceConfig/unit.dart';
+import 'package:kong/views/public/inputSelect.dart';
+import 'package:kong/views/public/toggleSwitch.dart';
 
 import '../../inddexModel.dart';
 import '../dds_deviceCharts.dart';
-import '../svgPrint/svgDemo.dart';
+import '../unit.dart';
+import 'parameterinfo.dart';
 
 class debugpage extends StatefulWidget {
   debugpage({super.key, required this.editItemIndex, required this.configBase});
@@ -35,11 +40,20 @@ class _debugpageState extends State<debugpage> {
   List<dynamic> configuration = []; //参数信息配置项
   List<bool> _isExpandedList = [];
   late Timer _timer;
+  Map<String, properties> propertiesMap = {};
 
   @override
   void initState() {
     super.initState();
     print('---------------- hardwareinfo initState ----------------');
+    if (Product_ModelBase != null &&
+        Product_ModelBase['objectDetail'] != null) {
+      //初始化节点的限制
+      Product_ModelBase['objectDetail'].forEach((item) => {
+            propertiesMap[item['label']] =
+                properties.fromJson(item['properties'])
+          });
+    }
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
     ]);
@@ -53,10 +67,17 @@ class _debugpageState extends State<debugpage> {
     super.dispose();
   }
 
+  @override
+  void deactivate() {
+    super.deactivate();
+    _endDebug();
+  }
+
   // 初始化参数信息配置项
   Map<String, String> _nodeID = {};
   Map<String, bool> _nodeFields = {};
   Map<String, String> _nodeValue = {};
+  Map<String, String> _nodeValueBase = {};
   _initTable() {
     editingDevice = widget.configBase['devices'][widget.editItemIndex];
     if (editingDevice['json_str'] != null) {
@@ -94,6 +115,11 @@ class _debugpageState extends State<debugpage> {
             _nodeValue[element['id']] = "";
             _nodeValue[element['id'] + 'Key'] = element['id'];
             _nodeValue[element['id'] + 'Setting'] = "";
+            _nodeValue[element['id'] + 'Status'] = "";
+
+            _nodeValueBase[element['id']] = "";
+            _nodeValueBase[element['id'] + 'Key'] = element['id'];
+            _nodeValueBase[element['id'] + 'Setting'] = "";
           }
         }
       } catch (e) {}
@@ -108,8 +134,34 @@ class _debugpageState extends State<debugpage> {
     });
   }
 
+  _setNodeValue(nodeID, nodeName, newValue) async {
+    bool isback = await divConfirmDialog(context,
+        confirmTitle: "是否下发修改",
+        confirmDescription: "${nodeName} 修改至：${newValue}");
+    if (isback) {
+      var postData = {
+        'devid': widget.editItemIndex,
+        'nodeid': nodeID,
+        'outofs': 1,
+        'value': newValue,
+      };
+      await toSetDebug(postData, context);
+    } else {
+      String changeKey = '${nodeID}Setting';
+      setState(()=> {
+        _nodeValue[nodeID + 'Key'] = nodeID + DateTime.now().toString(),
+        _nodeValue[changeKey] = _nodeValueBase[changeKey]!
+      });
+    }
+  }
+
   //定时轮询数据
   _initTableInfo() async {
+    // print('------ debugpage ------');
+    if (kDebugMode) {
+      // print("定时轮询数据");
+       print('debugpage');
+    }
     try {
       var back = await todebug();
       if (back.data != null) {
@@ -117,31 +169,53 @@ class _debugpageState extends State<debugpage> {
         nodeList['data'].forEach((data) => {_updataNode(data)});
       }
     } catch (e) {
-      print('_initTableInfo ${e}');
+      _endDebug();
     }
   }
 
   _updataNode(value) {
-    var nodeValue = value.split('|');
+    try {
+      var nodeValue = value.split('|');
+    var getValue = ''; var getValueStatus = '';
+    double? flexvalue = double.tryParse(nodeValue[5]);
+    int? node_state= int.tryParse(nodeValue[3]);
+      try {
+        getValue = flexvalue == null ? nodeValue[5] : flexvalue.toString();
+        getValueStatus = node_state == null ? nodeValue[3] : node_state.toString();
+    } catch (e) {
+      getValue = '';
+    }
+    if(getValue == '')
+    {
+      return;
+    }
     if (nodeValue.length == 6 &&
         _nodeValue[nodeValue[2]] != null &&
-        _nodeValue[nodeValue[2]] != nodeValue[5]) {
+        _nodeValue[nodeValue[2]] != getValue) {
       setState(() {
-        _nodeValue[nodeValue[2]] = nodeValue[5];
+        _nodeValueBase[nodeValue[2]] = getValue;
+        _nodeValue[nodeValue[2]+'Status'] = getValueStatus;
+        _nodeValue[nodeValue[2]] = getValue;
         _nodeValue[nodeValue[2] + 'Key'] =
             nodeValue[2] + DateTime.now().toString();
       });
     }
-  }
-
-  _endDebug() {
-    if (_timer != null && _timer!.isActive) {
-      _timer.cancel();
+    } catch (e) {
+      
     }
   }
 
+  _endDebug() {
+    try {
+      if (_timer != null && _timer.isActive) {
+        _timer.cancel();
+      }
+    } catch (e) {}
+  }
+
   _startDebug() {
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+    _endDebug();
+     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       _initTableInfo();
     });
   }
@@ -178,21 +252,21 @@ class _debugpageState extends State<debugpage> {
                           title: Row(
                         children: [
                           Text(configuration[index]['label']).tr(),
-                          SizedBox(
+                          const SizedBox(
                             width: 15,
                           ),
-                          GestureDetector(
-                              onTap: () async {
-                                _endDebug();
-                                var back = await Get.to(() => svgPrint(
-                                      editingDevice: editingDevice,
-                                    ));
-                                _startDebug();
-                              },
-                              child: Image.asset(
-                                'images/icon/showData.png',
-                                width: 18,
-                              ))
+                          // GestureDetector(
+                          //     onTap: () async {
+                          //       _endDebug();
+                          //       var back = await Get.to(() => svgPrint(
+                          //             editingDevice: editingDevice,
+                          //           ));
+                          //       _startDebug();
+                          //     },
+                          //     child: Image.asset(
+                          //       'images/icon/showData.png',
+                          //       width: 18,
+                          //     ))
                         ],
                       ));
                     },
@@ -217,7 +291,16 @@ class _debugpageState extends State<debugpage> {
     List<Widget> _page = [];
     if (element['page'] != null) {
       element['page'].forEach((key, value) {
+        String? optionType = "6";
+        dynamic options = {};
+        if (propertiesMap[value.toString()] != null) {
+          optionType = propertiesMap[value.toString()]?.optionType;
+          options = propertiesMap[value.toString()]?.options;
+        }
+        // print('key: $value   optionType: $optionType    options: $options');
+
         String nodeIDbyName = _nodeID[value.toString()] ?? "";
+
         String changeKey = '${nodeIDbyName}Setting';
         bool nodeCanEdit = false;
         try {
@@ -226,10 +309,240 @@ class _debugpageState extends State<debugpage> {
         } catch (e) {
           print('${value}不存在');
         }
+        if (_nodeValue[changeKey] == '') {
+          _nodeValue[changeKey] = '0';
+          _nodeValueBase[changeKey] = '0';
+        }
+        if (_nodeValue[nodeIDbyName] == '') {
+          _nodeValue[nodeIDbyName] = '0';
+          _nodeValueBase[nodeIDbyName] = '0';
+        }
+        // print('_nodeValue[$changeKey] : ${_nodeValue[changeKey]}');
+        Widget con;
+        if (!nodeCanEdit) {
+          String nodeValueInt = _nodeValue[nodeIDbyName].toString().split('.')[0];
+          /** 不开编辑组件 */
+          con = Center(
+              child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text( options[nodeValueInt] != null ? options[nodeValueInt]['label'] : _nodeValue[nodeIDbyName].toString(),
+                  textAlign: TextAlign.right,
+                  style: const TextStyle(fontSize: 16)),
+              const SizedBox(
+                width: 28,
+              )
+            ],
+          ));
+        } else {
+          switch (optionType) {
+            case "1":
+              List<String> labelsArry = [];
+              try {
+                if (!options.isEmpty) {
+                  labelsArry = [options['0']['label'], options['1']['label']];
+                }
+              } catch (e) {}
+              con = ToggleSwitch(
+                  initialLabelIndex:
+                      double.parse(_nodeValue[nodeIDbyName]!).toInt(),
+                  onToggle: (val) {
+                    _nodeValue[changeKey] = val.toString();
+                    _setNodeValue(nodeIDbyName, value, val.toString());
+                  },
+                  activeBgColor: Theme.of(context).colorScheme.secondary,
+                  activeTextColor: Colors.white,
+                  icons: [],
+                  inactiveBgColor: Theme.of(context).unselectedWidgetColor,
+                  inactiveTextColor: Colors.white,
+                  labels: labelsArry);
+              break;
+            case "2":
+              List<Map<String, dynamic>> selectList = [];
+              try {
+                if (!options.isEmpty) {
+                  options.forEach((key, value) => {
+                        selectList.add({
+                          'name': value['label'],
+                          'text': value['label'],
+                          'label': value['label'],
+                          'value': key
+                        })
+                      });
+                }
+              } catch (e) {}
+              con = Row(
+                children: [
+                  SizedBox(
+                    width: 100,
+                    child: inputSelect(
+                      isMultiple: false,
+                      isNormalStyle: false,
+                      showBorder: false,
+                      title: '',
+                      optionsList: selectList,
+                      initValue: [_nodeValue[nodeIDbyName].toString()],
+                      changeCallBack: (val) => {
+                        if (val != null)
+                          {
+                            _nodeValue[changeKey] = val,
+                            _setNodeValue(nodeIDbyName, value, val)
+                          }
+                      },
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right)
+                ],
+              );
+              break;
+            case "3":
+              double minValue = 0;
+              double maxValue = 100;
+              int _step = 1;
+              int _rolution = 1;
+              try {
+                if (!options.isEmpty) {
+                  minValue = options['minValue'] != null
+                      ? double.parse(options['minValue'])
+                      : 0;
+                  maxValue = options['maxValue'] != null
+                      ? double.parse(options['maxValue']) > 0
+                          ? double.parse(options['maxValue'])
+                          : double.parse(options['maxValue']) + 1
+                      : 0;
+                  _step = propertiesMap[key]?.stepLength != null &&
+                          propertiesMap[key]?.stepLength != ""
+                      ? int.parse(propertiesMap[key]?.stepLength as String)
+                      : 1;
+
+                  _rolution = propertiesMap[key]?.resolution != null &&
+                          propertiesMap[key]?.resolution != ""
+                      ? int.parse(propertiesMap[key]?.resolution as String)
+                      : 1;
+
+                  if (minValue >= maxValue) {
+                    maxValue = minValue + _step;
+                  }
+                }
+              } catch (e) {
+                print(e);
+              }
+              con = SizedBox(
+                  width: 126,
+                  height: 48,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      SizedBox(
+                        width: 76,
+                        height: 48,
+                        child: Focus(
+                            onFocusChange: (hasFocus) async {
+                              if (!hasFocus) {
+                                double Setting = double.parse(
+                                    _nodeValue[changeKey].toString());
+                                if (maxValue >= Setting &&
+                                    Setting >= minValue) {
+                                  _setNodeValue(nodeIDbyName, value, Setting);
+                                } else {
+                                  SmartDialog.showToast(
+                                      tr('请输入$minValue至$maxValue范围内值'));
+                                }
+                              }
+                            },
+                            child: TextFormField(
+                                textAlign: TextAlign.end,
+                                // readOnly: editItem['modelname'] == 'mainModelv1',
+                                initialValue:
+                                    _nodeValue[nodeIDbyName].toString(),
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                        decimal: true), //设置键盘为数字
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.allow(
+                                      RegExp(r'^\d+\.?\d{0,2}')),
+                                  MinMaxTextInputFormatter(minValue, maxValue),
+                                ],
+                                decoration: const InputDecoration(
+                                    border: InputBorder.none,
+                                    hintStyle: TextStyle(
+                                        color: Colors.black, fontSize: 12.0)),
+                                validator: (v) {
+                                  if (v == null || v.isEmpty) {
+                                    return '输入不能为空';
+                                  }
+                                  return null;
+                                },
+                                onSaved: (val) {
+                                  double Setting = double.parse(val.toString());
+                                  if (maxValue >= Setting &&
+                                      Setting >= minValue) {
+                                    _nodeValue[changeKey] = val.toString();
+                                    setState(() => {
+                                          _nodeValue[changeKey] = val.toString()
+                                        });
+                                  }
+                                },
+                                onChanged: (val) {
+                                  double Setting = double.parse(val.toString());
+                                  if (maxValue >= Setting &&
+                                      Setting >= minValue) {
+                                    _nodeValue[changeKey] = val.toString();
+                                    setState(() => {
+                                          _nodeValue[changeKey] = val.toString()
+                                        });
+                                  }
+                                })),
+                        // const Icon(Icons.chevron_right)
+                      ),
+                      // const Icon(Icons.chevron_right)
+                    ],
+                  ));
+              break;
+            default:
+              String nodeValueInt = _nodeValue[nodeIDbyName].toString().split('.')[0];
+              nodeCanEdit = false;
+              con = Center(
+                  child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                      options[nodeValueInt] != null ? options[nodeValueInt]['label'] : _nodeValue[nodeIDbyName].toString(),
+                      textAlign: TextAlign.right,
+                      style: const TextStyle(fontSize: 16)),
+                  const SizedBox(
+                    width: 28,
+                  )
+                ],
+              ));
+          }
+        }
         if (nodeIDbyName != "") {
           _page.add(ListTile(
             title: Row(
               children: [
+                 Icon(
+                  _nodeValue['${nodeIDbyName}Status'].toString() == '' || _nodeValue['${nodeIDbyName}Status'].toString() == '3' ? Icons.circle : Icons.circle,
+                  size: 16,
+                  color: _nodeValue['${nodeIDbyName}Status'].toString() == '' || _nodeValue['${nodeIDbyName}Status'].toString() == '3' ? Colors.red : _nodeValue['${nodeIDbyName}Status'].toString() == '2' ? Colors.grey : Colors.green,
+                ), 
+                const SizedBox(
+                  width: 10,
+                ),
+                 GestureDetector(
+                      onTap: () async {
+                        if (_nodeFields[value] != null){
+                        _endDebug();
+                        var back = await Get.to(dds_deviceCharts(
+                          watchNodeId: [nodeIDbyName],
+                          watchNodeName: [value],
+                        ));
+                        _startDebug();
+                        }
+                      },
+                      child: 
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 100),
                   child: Text(
@@ -241,7 +554,7 @@ class _debugpageState extends State<debugpage> {
                         fontSize: 14,
                         fontWeight: FontWeight.w400),
                   ).tr(),
-                ),
+                )),
                 const SizedBox(
                   width: 10,
                 ),
@@ -263,66 +576,18 @@ class _debugpageState extends State<debugpage> {
               ],
             ),
             trailing: SizedBox(
-                width: 100,
+                width: 124,
                 height: 48,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     Container(
-                        width: 76,
+                        width: 100,
                         height: 48,
                         key: ValueKey(value + _nodeValue[nodeIDbyName + 'Key']),
                         child: Focus(
-                          onFocusChange: (hasFocus) async {
-                            if (!hasFocus &&
-                                _nodeValue[changeKey] !=
-                                    _nodeValue[nodeIDbyName]) {
-                              bool isback = await divConfirmDialog(context,
-                                  confirmTitle: "是否下发修改",
-                                  confirmDescription:
-                                      "${value.toString()}: ${_nodeValue[nodeIDbyName]!.toString()} 修改至：${_nodeValue[changeKey]}");
-                              if (isback) {
-                                var postData = {
-                                  'devid': widget.editItemIndex,
-                                  'nodeid': nodeIDbyName,
-                                  'outofs': 1,
-                                  'value': _nodeValue[changeKey],
-                                };
-                                await toSetDebug(postData);
-                                setState(() {
-                                  _nodeValue[nodeIDbyName] =
-                                      _nodeValue[changeKey]!;
-                                });
-                              } else {
-                                setState(() {
-                                  _nodeValue[nodeIDbyName] =
-                                      _nodeValue[nodeIDbyName]!;
-                                  _nodeValue['${nodeIDbyName}Key'] =
-                                      nodeIDbyName + DateTime.now().toString();
-                                  _nodeValue[changeKey] =
-                                      _nodeValue[nodeIDbyName]!;
-                                });
-                              }
-                            }
-                          },
-                          child: TextFormField(
-                              textAlign: TextAlign.end,
-                              enabled: nodeCanEdit,
-                              initialValue:
-                                  _nodeValue[nodeIDbyName]!.toString(),
-                              keyboardType: TextInputType.number, //设置键盘为数字
-                              decoration: const InputDecoration(
-                                  border: InputBorder.none,
-                                  hintStyle: TextStyle(
-                                      color: Colors.black, fontSize: 12.0)),
-                              validator: (String? value) {
-                                return null;
-                              },
-                              onChanged: (value) {
-                                if (nodeIDbyName != "") {
-                                  _nodeValue[changeKey] = value;
-                                }
-                              }),
+                          onFocusChange: (hasFocus) async {},
+                          child: con,
                         )),
                     if (nodeCanEdit) const Icon(Icons.chevron_right)
                   ],

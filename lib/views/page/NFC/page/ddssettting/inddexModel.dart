@@ -2,19 +2,25 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-04-26 11:09:27
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2023-10-27 11:17:02
+ * @LastEditTime: 2024-03-05 16:23:07
  * @FilePath: /kong_matser/lib/views/page/NFC/page/ddssettting/inddexModel.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ * 
+ * 后续功能点：
+ * 1.按设备类型生产主模块，然后其他过滤主模块 不能新增
+ * 2.导入判断是否同类型的设备
  */
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:app_settings/app_settings.dart';
+import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:kong/unit/confirm.dart';
@@ -34,6 +40,7 @@ var mainModelv;
 bool isMockConfig = false;
 List<Map<String, dynamic>> Product_Model = []; //可选模块对象
 String deviceToken = "";
+String mainMode = 'MKG616-P1-FW11E';
 
 /// @description
 /// _dio: https请求对接
@@ -80,10 +87,9 @@ _readFile(FileName) async {
 initAllFlowList(context) async {
   allFlowList = [];
   final prefs = await SharedPreferences.getInstance();
-   String? projectListString = prefs.getString('adminProjectList');
-   print(projectListString);
-  if(projectListString == null) {
- await loadTheBaseMsg(context);
+  String? projectListString = prefs.getString('adminProjectList');
+  if (projectListString == null) {
+    await loadTheBaseMsg(context);
   }
   projectListString = prefs.getString('adminProjectList');
   if (projectListString != null) {
@@ -105,14 +111,12 @@ initAllFlowList(context) async {
       }
     }
     print('allFlowList:${allFlowList}');
-  } else {
-   
-  }
+  } else {}
 }
 
 Future<String> _evalJS(javascriptRuntime) async {
   String jsResult = await rootBundle.loadString("assets/js/unit.js");
-  javascriptRuntime.evaluate(jsResult + "");
+  javascriptRuntime.evaluate("$jsResult");
   return jsResult;
 }
 
@@ -128,11 +132,46 @@ Future<bool> toConnectWifi(wifiConfig, context) async {
   }
 }
 
+Timer? _debounceTimer;
+int _debounceDelay = 3000; // 3 seconds
+bool _isRequesting = false;
+int loginTime = 0;
+String hostUrl = '';
+loginDevice() async {
+  _dio.options.baseUrl = hostUrl;
+  deviceToken = '';
+  try {
+    Response back = await _dio.post('/auth/token',
+        data: {"username": "admin", "password": "123AB@ab"});
+
+    var _data = json.decode(back.data);
+    if (_data['access_token'] != null) {
+      deviceToken = _data['access_token'];
+    }
+    return deviceToken;
+  } catch (e) {
+    return deviceToken;
+  }
+}
+
+void fetchData() {
+  if (_isRequesting) {
+    return;
+  }
+  _isRequesting = true;
+  // TODO: Add your code here to make the request
+  _debounceTimer = Timer(Duration(milliseconds: _debounceDelay), () {
+    loginTime++;
+    loginDevice();
+    _isRequesting = false;
+  });
+}
+
 // 初始化配置HTTPS
-void initHttps(context, baseUrl) {
-  print('1.初始化配置HTTPS:${baseUrl}');
-  _dio.options.sendTimeout = Duration(seconds: 30);
-  _dio.options.receiveTimeout = Duration(seconds: 30);
+void initHttps(baseUrl) {
+  hostUrl = baseUrl;
+  _dio.options.sendTimeout = const Duration(seconds: 10);
+  _dio.options.receiveTimeout = const Duration(seconds: 10);
   _dio.options.baseUrl = baseUrl;
   _dio.options.headers = {
     'Accept': 'application/json, text/plain, */*',
@@ -151,24 +190,26 @@ void initHttps(context, baseUrl) {
       .add(InterceptorsWrapper(onRequest: (options, handler) async {
     /**添加token */
     if (deviceToken != '') {
-      options.headers['Authorization'] = "Bearer " + deviceToken;
+      options.headers['Authorization'] = "Bearer $deviceToken";
     }
     return handler.next(options);
   }, onResponse: (response, handler) {
     SmartDialog.dismiss();
+    loginTime = 0;
     if (response.toString().indexOf('Not Authenticated') != -1) {
     } else {
       handler.next(response);
     }
   }, onError: (DioError e, handler) {
     SmartDialog.dismiss();
-    print(e);
+    if (loginTime < 10) {
+      fetchData();
+    }
     return handler.next(e);
   }));
 }
 
 // 登录设备
-int loginTime = 0;
 Future<bool> toLoginDDS(context) async {
   print('2.登录设备');
   bool islogin = false;
@@ -199,6 +240,18 @@ Future<bool> toLoginDDS(context) async {
   return islogin;
 }
 
+/**
+ * 获取设备类型生成对应的主模块
+ */
+getAbout() async {
+  try {
+    Response back = await _dio.get('/about');
+    mainMode = jsonDecode(back.data)['Model'];
+  } catch (e) {
+    print('getAbout mainModelv error: $e');
+  }
+}
+
 // 获取设备内文件
 toGetDeviceConfig() async {
   print('3.获取设备内文件');
@@ -206,12 +259,20 @@ toGetDeviceConfig() async {
     SmartDialog.showLoading(msg: tr("loadingDDSConfig"));
     var back;
     if (!isMockConfig) {
-      back = await _dio.get('/user/file');
-      if (back == null) {
+      try {
+        var backDio = await _dio.get('/user/file');
+        back = backDio.data;
+        back ??= json.encode({
+          "productAddList":
+              mainModelv != null ? [json.decode(json.encode(mainModelv))] : [],
+          "devices": [], "ispostBin": false, //是否部署过
+          "iscomply": false
+        });
+      } catch (e) {
         back = json.encode({
           "productAddList":
               mainModelv != null ? [json.decode(json.encode(mainModelv))] : [],
-          "devices": [],
+          "devices": [], "ispostBin": false, //是否部署过
           "iscomply": false
         });
       }
@@ -219,7 +280,7 @@ toGetDeviceConfig() async {
       back = json.encode({
         "productAddList":
             mainModelv != null ? [json.decode(json.encode(mainModelv))] : [],
-        "devices": [],
+        "devices": [], "ispostBin": false, //是否部署过
         "iscomply": false
       });
     }
@@ -233,14 +294,14 @@ toGetDeviceConfig() async {
     return json.encode({
       "productAddList":
           mainModelv != null ? [json.decode(json.encode(mainModelv))] : [],
-      "devices": [],
+      "devices": [], "ispostBin": false, //是否部署过
       "iscomply": false
     });
   }
 }
 
 //缓存设备配置到DDS中
-toPostDDSConfig(List<int> bin_u8_arr) async {
+toPostDDSConfig(List<int> bin_u8_arr, context) async {
   try {
     SmartDialog.showLoading(msg: tr("saveingDDSConfig"));
     if (!isMockConfig) {
@@ -250,10 +311,28 @@ toPostDDSConfig(List<int> bin_u8_arr) async {
             Headers.contentLengthHeader: bin_u8_arr.length,
             "Accept": "application/json",
             "Content-Type": "application/octet-stream",
-            'Authorization': "Bearer " + deviceToken
+            'Authorization': "Bearer $deviceToken"
           }));
       SmartDialog.dismiss();
-      return back;
+      bool isPass = json.decode(back.data)['status'] == 'OK';
+      if (isPass) {
+        // await AwesomeDialog(
+        //   context: context,
+        //   animType: AnimType.SCALE,
+        //   dialogType: DialogType.SUCCES,
+        //   dismissOnTouchOutside: false,
+        //   body: const Padding(
+        //     padding: EdgeInsets.all(15),
+        //     child: Center(
+        //       child: Text('缓存配置成功'),
+        //     ),
+        //   ),
+        //   title: '',
+        //   desc: '',
+        //   btnOkOnPress: () => {},
+        // ).show();
+      }
+      return json.decode(back.data)['status'] == 'ok';
     } else {
       await Future.delayed(const Duration(seconds: 2));
       SmartDialog.dismiss();
@@ -262,7 +341,22 @@ toPostDDSConfig(List<int> bin_u8_arr) async {
   } catch (e) {
     SmartDialog.dismiss();
     print("toPostDDSConfig error ${e}");
-    return null;
+    await AwesomeDialog(
+      context: context,
+      animType: AnimType.SCALE,
+      dialogType: DialogType.ERROR,
+      dismissOnTouchOutside: false,
+      body: Padding(
+        padding: const EdgeInsets.all(15),
+        child: Center(
+          child: Text('缓存配置失败:$e'),
+        ),
+      ),
+      title: '',
+      desc: '',
+      btnOkOnPress: () => {},
+    ).show();
+    return false;
   }
 }
 
@@ -278,7 +372,7 @@ toPostBin(List<int> bin_u8_arr) async {
             Headers.contentLengthHeader: bin_u8_arr.length,
             "Accept": "application/json",
             "Content-Type": "application/octet-stream",
-            'Authorization': "Bearer " + deviceToken
+            'Authorization': "Bearer $deviceToken"
           }));
     } else {
       await Future.delayed(const Duration(seconds: 2));
@@ -305,19 +399,59 @@ todebug() async {
   return back;
 }
 
-toSetDebug(queryParameters) async {
+toSetDebug(queryParameters, context) async {
   var back;
   if (!isMockConfig) {
     try {
+      queryParameters['devid'] = int.parse(queryParameters['devid'].toString());
+      queryParameters['outofs'] =
+          int.parse(queryParameters['outofs'].toString());
+      queryParameters['value'] =
+          double.parse(queryParameters['value'].toString());
       SmartDialog.showLoading(msg: tr("debugDDSConfig"));
       back = await _dio.post('/debug',
-          queryParameters: queryParameters,
+          data: queryParameters,
           options: Options(headers: {
             "Accept": "application/json",
-            "Content-Type": "application/octet-stream"
+            // "Content-Type": "application/octet-stream",
+            'Authorization': "Bearer $deviceToken"
           }));
+      var status = json.decode(back.data);
+      if (status['status'] == 'OK') {
+        AwesomeDialog(
+          context: context,
+          animType: AnimType.SCALE,
+          dialogType: DialogType.SUCCES,
+          dismissOnTouchOutside: false,
+          body: const Padding(
+            padding: EdgeInsets.all(15),
+            child: Center(
+              child: Text('下发指令成功'),
+            ),
+          ),
+          title: '',
+          desc: '',
+          btnOkOnPress: () => {},
+        ).show();
+      }
       SmartDialog.dismiss();
-    } catch (e) {}
+    } catch (e) {
+      AwesomeDialog(
+        context: context,
+        animType: AnimType.SCALE,
+        dialogType: DialogType.ERROR,
+        dismissOnTouchOutside: false,
+        body: const Padding(
+          padding: EdgeInsets.all(15),
+          child: Center(
+            child: Text('下发指令失败'),
+          ),
+        ),
+        title: '',
+        desc: '',
+        btnOkOnPress: () => {},
+      ).show();
+    }
   }
   return back;
 }
@@ -331,8 +465,18 @@ createFile(fileName, data) async {
   }
   try {
     Directory documentsDirectory = await getApplicationDocumentsDirectory();
-    String path = documentsDirectory.path +
-        '${Platform.pathSeparator}NFCCONFIG${Platform.pathSeparator}${fileName}.json';
+
+    String filepath = '${documentsDirectory.path}${Platform.pathSeparator}NFCCONFIG';
+    Stream fileList = Directory(filepath).list();
+    var list = [];
+    await for (FileSystemEntity fileSystemEntity in fileList) {
+      String fileName = fileSystemEntity.path.split('/').last.replaceAll('.json', '');
+      if(fileName == fileName) {
+        fileName = fileName + DateTime.now().millisecondsSinceEpoch.toString();
+      }
+    }
+
+    String path = '${documentsDirectory.path}${Platform.pathSeparator}NFCCONFIG${Platform.pathSeparator}${fileName}.json';
     var file = await File(path).create(recursive: true);
     writeFile(fileName, data);
   } catch (e) {
@@ -343,7 +487,7 @@ createFile(fileName, data) async {
 /**遍历文件夹，获取文件列表 */
 void dirList() async {
   Directory documentsDirectory = await getApplicationDocumentsDirectory();
-  String path = documentsDirectory.path + '${Platform.pathSeparator}NFCCONFIG';
+  String path = '${documentsDirectory.path}${Platform.pathSeparator}NFCCONFIG';
   Stream fileList = Directory(path).list();
   var list = [];
   await for (FileSystemEntity fileSystemEntity in fileList) {
@@ -362,8 +506,8 @@ void dirList() async {
   Dio filedio = new Dio();
   filedio.options
     ..baseUrl = 'http://192.168.100.150:3000/'
-    ..sendTimeout = Duration(seconds: 60)
-    ..receiveTimeout = Duration(seconds: 60)
+    ..sendTimeout = const Duration(seconds: 60)
+    ..receiveTimeout = const Duration(seconds: 60)
     ..validateStatus = (int? status) {
       return status != null && status > 0;
     }
@@ -381,8 +525,7 @@ void dirList() async {
     Response response = await filedio.post(
       "/file/upload",
       data: formData,
-      onSendProgress: (int progress, int total) {
-      },
+      onSendProgress: (int progress, int total) {},
     );
 
     ///服务器响应结果
@@ -392,7 +535,7 @@ void dirList() async {
 
 _createDir() async {
   Directory documentsDirectory = await getApplicationDocumentsDirectory();
-  String path = documentsDirectory.path + '${Platform.pathSeparator}NFCCONFIG';
+  String path = '${documentsDirectory.path}${Platform.pathSeparator}NFCCONFIG';
   var dir = Directory(path);
   var exist = dir.existsSync();
   if (exist) {
@@ -407,8 +550,7 @@ _createDir() async {
 writeFile(FileName, nfcMock) async {
   try {
     Directory documentsDirectory = await getApplicationDocumentsDirectory();
-    String path = documentsDirectory.path +
-        '${Platform.pathSeparator}NFCCONFIG${Platform.pathSeparator}${FileName}.json';
+    String path = '${documentsDirectory.path}${Platform.pathSeparator}NFCCONFIG${Platform.pathSeparator}${FileName}.json';
     var file = File(path);
     String sendFileData =
         nfcMock.runtimeType == String ? nfcMock : json.encode((nfcMock));
@@ -441,24 +583,55 @@ postConfigBin(context, configBase, WebViewController controller, doNext) async {
     String objectString = json.encode(sendDevice);
     final expression = "getbin_ex(${objectString})";
     var message;
-    if(Platform.isAndroid) {
-       message = await controller
-        .runJavaScriptReturningResult('getbin_ex(${objectString})') as String;
+    if (Platform.isAndroid) {
+      message = await controller
+          .runJavaScriptReturningResult('getbin_ex(${objectString})') as String;
+      var backCheck = json.decode(message);
+      if (!backCheck['scuccess']) {
+        SmartDialog.dismiss();
+        AwesomeDialog(
+          context: context,
+          animType: AnimType.SCALE,
+          dialogType: DialogType.ERROR,
+          dismissOnTouchOutside: false,
+          body:  Padding(
+            padding: const EdgeInsets.all(15),
+            child: Center(
+              child: Text('生成数据包失败:${backCheck['msg']}'),
+            ),
+          ),
+          title: '',
+          desc: '',
+          btnOkOnPress: () => {},
+        ).show();
+        return false;
+      }
     } else {
       String iosBack;
-      iosBack = await controller
-        .runJavaScriptReturningResult('getbin_exIOS(${objectString})') as String;
+      iosBack = await controller.runJavaScriptReturningResult(
+          'getbin_exIOS(${objectString})') as String;
       try {
         var backCheck = json.decode(iosBack);
-        message = json.encode({
-          'scuccess':true,
-          'bin_ex' : iosBack
-        });
+        message = json.encode({'scuccess': true, 'bin_ex': iosBack});
       } catch (e) {
-        message = json.encode({
-          'scuccess':false,
-          'bin_ex' : ''
-        });
+        message = json.encode({'scuccess': false, 'bin_ex': ''});
+        SmartDialog.dismiss();
+        AwesomeDialog(
+          context: context,
+          animType: AnimType.SCALE,
+          dialogType: DialogType.ERROR,
+          dismissOnTouchOutside: false,
+          body:  const Padding(
+            padding: EdgeInsets.all(15),
+            child: Center(
+              child: Text('生成数据包失败'),
+            ),
+          ),
+          title: '',
+          desc: '',
+          btnOkOnPress: () => {},
+        ).show();
+        return false;
       }
     }
     if (message.runtimeType == String) {
@@ -472,18 +645,63 @@ postConfigBin(context, configBase, WebViewController controller, doNext) async {
         Uint8List bytes = Uint8List.fromList(ddsConfig.codeUnits);
         //下发bin数组
         var backPost = await toPostBin(bin_ex);
-        print('下发bin数组 backPost: ${backPost}');
+        // bool isPass = json.decode(backPost.data)['status'] == 'OK';
+        // if (isPass) {
+        //   AwesomeDialog(
+        //     context: context,
+        //     animType: AnimType.SCALE,
+        //     dialogType: DialogType.SUCCES,
+        //     dismissOnTouchOutside: false,
+        //     body:  const Padding(
+        //       padding: EdgeInsets.all(15),
+        //       child: Center(
+        //         child: Text('下发Bin配置成功'),
+        //       ),
+        //     ),
+        //     title: '',
+        //     desc: '',
+        //     btnOkOnPress: () => {},
+        //   ).show();
+        // }
         if (backPost != null) {
-          //下发bin
-          postErrorTime = 0;
-          doNext();
+          await AwesomeDialog(
+            context: context,
+            animType: AnimType.SCALE,
+            dialogType: DialogType.SUCCES,
+            dismissOnTouchOutside: false,
+            body: const Padding(
+              padding: EdgeInsets.all(15),
+              child: Center(
+                child: Text('下发Bin数据成功'),
+              ),
+            ),
+            title: '',
+            desc: '',
+            btnOkOnPress: () => {postErrorTime = 0, doNext()},
+          ).show();
         } else {
+          print('下发bin数组 失败: ${postErrorTime}');
+          await Future.delayed(const Duration(seconds: 1));
           postErrorTime = postErrorTime + 1;
-          if (postErrorTime < 2) {
-            bool isLogin = await toLoginDDS(context);
-            if (isLogin) {
-              postConfigBin(context, configBase, controller, doNext);
-            }
+          if (postErrorTime < 5) {
+            postConfigBin(context, configBase, controller, doNext);
+          } else {
+            postErrorTime = 0;
+            await AwesomeDialog(
+              context: context,
+              animType: AnimType.SCALE,
+              dialogType: DialogType.ERROR,
+              dismissOnTouchOutside: false,
+              body: const Padding(
+                padding: EdgeInsets.all(15),
+                child: Center(
+                  child: Text('下发Bin数据失败，接口异常'),
+                ),
+              ),
+              title: '',
+              desc: '',
+              btnOkOnPress: () => {},
+            ).show();
           }
         }
       } else {
@@ -492,17 +710,30 @@ postConfigBin(context, configBase, WebViewController controller, doNext) async {
       SmartDialog.dismiss();
     }
   } catch (e) {
-    print(e);
     SmartDialog.dismiss();
-    SmartDialog.showToast('连接设备失败，请重新尝试。');
+    AwesomeDialog(
+      context: context,
+      animType: AnimType.SCALE,
+      dialogType: DialogType.ERROR,
+      dismissOnTouchOutside: false,
+      body: Padding(
+        padding: const EdgeInsets.all(15),
+        child: Center(
+          child: Text('下发Bin数据失败，请重新尝试。($e)'),
+        ),
+      ),
+      title: '',
+      desc: '',
+      btnOkOnPress: () => {},
+    ).show();
   }
 }
 
 postConfigToTheDevice(context, configBase) async {
   String ddsConfig = json.encode(configBase);
   List<int> bytes = utf8.encode(ddsConfig);
-  var backSave = await toPostDDSConfig(bytes);
-  if (backSave != null) {
+  var backSave = await toPostDDSConfig(bytes, context);
+  if (backSave) {
     bool isback = await divConfirmDialog(context,
         confirmTitle: "", confirmDescription: tr("createLocalConfigTip"));
     if (isback) {
@@ -511,28 +742,46 @@ postConfigToTheDevice(context, configBase) async {
       createFile(fileName, ddsConfig);
     }
   } else {
-    bool isLogin = await toLoginDDS(context);
-    if (isLogin) {
-      var backSave = await toPostDDSConfig(bytes);
-      if (backSave != null) {
-        SmartDialog.showToast(tr("saveDDSSuccess"));
-      }
-    }
+    // bool isLogin = await toLoginDDS(context);
+    // if (isLogin) {
+    //   var backSave = await toPostDDSConfig(bytes);
+    //   if (backSave != null) {
+    //     SmartDialog.showToast(tr("saveDDSSuccess"));
+    //   }
+    // }
   }
 }
 
 //结束配置  -》先下发bin数组 -》等待10秒下发配置文件
 int _timerColock = 0;
-_toFinish(context, configBase,iscomply,doNext) {
+_toFinish(context, configBase, iscomply, doNext) async {
   showTheLoadingTip(tip: tr("reStarDDS"));
+  await Future.delayed(const Duration(seconds: 1));
+  AwesomeDialog predia = AwesomeDialog(
+    context: context,
+    animType: AnimType.SCALE,
+    dialogType: DialogType.INFO,
+    dismissOnTouchOutside: false,
+    body: Padding(
+      padding: const EdgeInsets.all(15),
+      child: Center(
+        child: loadingPresent(),
+      ),
+    ),
+    title: '设备服务重启中，请稍后',
+    desc: '',
+  );
+  loadingPresent.changePresent(0);
+  predia.show();
   _timerColock = 0;
-  Timer timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+  Timer timer = Timer.periodic(const Duration(microseconds: 1), (timer) {
     _timerColock++;
     loadingPresent.changePresent(((_timerColock / 10) * 100).round());
     if (_timerColock > 9) {
       if (timer != null && timer!.isActive) {
         timer.cancel();
       }
+      predia.dismiss();
       SmartDialog.dismiss();
       configBase['iscomply'] = iscomply;
       doNext();
@@ -541,9 +790,27 @@ _toFinish(context, configBase,iscomply,doNext) {
   });
 }
 
-finishConfig(context, configBase, WebViewController controller, doNext,iscomply) async {
+finishConfig(
+    context, configBase, WebViewController controller, doNext, iscomply) async {
   await postConfigToTheDevice(context, configBase);
   postConfigBin(context, configBase, controller, () {
-    _toFinish(context, configBase,iscomply,doNext);
+    _toFinish(context, configBase, iscomply, doNext);
   });
+}
+
+setDeviceTime() async {
+  DateTime now = DateTime.now();
+  String formattedDate = "${now.year.toString().padLeft(4, '0')}-"
+      "${now.month.toString().padLeft(2, '0')}-"
+      "${now.day.toString().padLeft(2, '0')}";
+  String formattedDateTime = "${now.hour.toString().padLeft(2, '0')}:"
+      "${now.minute.toString().padLeft(2, '0')}:"
+      "${now.second.toString().padLeft(2, '0')}";
+  try {
+    Response back = await _dio.post('/datetime',
+        data: {"date": formattedDate, "time": formattedDateTime});
+    SmartDialog.showToast(tr("setDDSTimeSuccess"));
+  } catch (e) {
+    SmartDialog.showToast(tr("setDDSTimeError"));
+  }
 }

@@ -71,16 +71,16 @@ class _configIndexState extends State<configIndex>
                   borderRadius: BorderRadius.all(Radius.circular(3)),
                 ),
                 child: TabBar(
-                  indicatorPadding: EdgeInsets.all(0),
+                  indicatorPadding: const EdgeInsets.all(0),
                   controller: _tabController,
                   indicator: BoxDecoration(
                     border: Border.all(
-                        width: 2, color: Color.fromRGBO(230, 230, 230, 1)),
-                    borderRadius: BorderRadius.all(Radius.circular(3)),
+                        width: 2, color: const Color.fromRGBO(230, 230, 230, 1)),
+                    borderRadius: const BorderRadius.all(Radius.circular(3)),
                     color: Colors.white,
                   ),
-                  labelColor: Color.fromRGBO(18, 80, 123, 1),
-                  unselectedLabelColor: Color.fromRGBO(13, 13, 13, 0.75),
+                  labelColor: const Color.fromRGBO(18, 80, 123, 1),
+                  unselectedLabelColor: const Color.fromRGBO(13, 13, 13, 0.75),
                   isScrollable: false,
                   tabs: const [
                     Tab(
@@ -98,14 +98,8 @@ class _configIndexState extends State<configIndex>
             child: Container(
           width: double.infinity,
           height: 0,
-          color: Color.fromRGBO(243, 243, 243, 1),
-          child: widget.configBase != null &&
-          widget.configBase['productAddList'] != null ?
-          activeIndex == 0 ? Container(
-            child: ddsModel(configBase: widget.configBase),
-          ): Container(
-            child: ddsDevice(configBase: widget.configBase),
-          ) : null
+          color: const Color.fromRGBO(243, 243, 243, 1),
+          child: widget.configBase != null && widget.configBase['productAddList'] != null ? activeIndex == 0 ? ddsModel(configBase: widget.configBase): ddsDevice(configBase: widget.configBase) : null
         )),
     ]);
     ;

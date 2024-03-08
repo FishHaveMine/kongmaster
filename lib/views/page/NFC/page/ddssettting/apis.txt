@@ -84,7 +84,7 @@ response.data示例数据：
 
 
 POST接口: /debug
-用途：获取节点(点位)实时运行数据
+用途：强制节点(点位)实时运行数据，用于调试
 注意：
 1.每次只能设置一个点
 用法:
@@ -114,3 +114,26 @@ axios.post('https://your_device_IP/debug',
         console.log(error); //返回任何错误都表示设置失败
     });
 
+POST接口：/clrofs
+用途: 一次全部清除所有节点的强制模式
+注意：
+无参数
+
+GET接口: /datetime
+用途：获取设备当前日期和时间
+返回: {"date":"1970-01-01", "time":"00:00:46"}
+
+POST接口：/datetime
+用途：设置设备当前日期和时间
+参数：{"date":"1970-01-01", "time":"00:00:46"}
+参数格式要求：{"date":"%04d-%02d-%02d", "time":"%02d:%02d:%02d"} //JSON字符串数据不要格式化，不要带多余的空格，date在前，time在后
+返回：成功：{"status":"OK"} , 错误: 500
+
+GET接口：/about
+获取型号、版本和SN
+返回：{"Model":"MKG616-P1-FW11E", "SerialNumber":"650712844C54C6F610479A86","Version":"V1.0.1 Nov 15 2023 16:54:38", "StartupTime":"1","_exweb_vaild":"1"}
+
+调试接口：
+GET接口: /modbus.log
+GET接口: /kongbus.log
+GET接口: /logout.html ---> /api_logout

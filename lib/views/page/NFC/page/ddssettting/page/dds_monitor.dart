@@ -2,13 +2,17 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-05-08 09:15:59
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2023-09-15 15:13:05
+ * @LastEditTime: 2024-02-27 10:36:01
  * @FilePath: /kong_matser/lib/views/page/NFC/page/ddssettting/page/deviceConfig/dds_monitor.dart
  * @Description: 配置设备“参数信息”  主要修改节点的 swInputDefault 属性
+ * 
+ * 
+ * 遗留： 原理图放到apptitle右上角
  */
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -58,16 +62,22 @@ class _dds_monitorState extends State<dds_monitor> {
     } catch (e) {}
   }
 
+  @override
+  void deactivate() {
+    super.deactivate();
+    _endDebug();
+  }
+
   _startDebug() {
     _endDebug();
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       _initTableInfo();
     });
   }
 
   _endDebug() {
     try {
-      if (_timer != null && _timer.isActive) {
+       if (_timer != null && _timer.isActive) {
         _timer.cancel();
       }
     } catch (e) {}
@@ -84,7 +94,7 @@ class _dds_monitorState extends State<dds_monitor> {
         for (var editingDevice in widget.configBase['devices']) {
           print('------------------  初始化参数信息配置项  --------------');
           String configKey =
-              editingDevice['dev_idx'].toString() + '.' + editingDevice['name'];
+              '${editingDevice['dev_idx']}.' + editingDevice['name'];
           devices[editingDevice['dev_idx'].toString()] = editingDevice;
           configuration[configKey] = [];
           if (editingDevice['json_str'] != null) {
@@ -118,7 +128,8 @@ class _dds_monitorState extends State<dds_monitor> {
   //定时轮询数据
   _initTableInfo() async {
     if (kDebugMode) {
-      print("定时轮询数据");
+      print('------ dds_monitor ------');
+      // print("定时轮询数据");
     }
     try {
       var back = await todebug();
@@ -127,6 +138,22 @@ class _dds_monitorState extends State<dds_monitor> {
         nodeList['data'].forEach((data) => {_updataNode(data)});
       }
     } catch (e) {
+      _endDebug();
+      // AwesomeDialog(
+      //   context: context,
+      //   animType: AnimType.SCALE,
+      //   dialogType: DialogType.ERROR,
+      //   dismissOnTouchOutside: false,
+      //   body: const Padding(
+      //     padding: EdgeInsets.all(15),
+      //     child: Center(
+      //       child: Text('获取实时数据接口异常'),
+      //     ),
+      //   ),
+      //   title: '',
+      //   desc: '',
+      //   btnOkOnPress: () => {},
+      // ).show();
       if (kDebugMode) {
         print('_initTableInfo ${e}');
       }
@@ -138,11 +165,17 @@ class _dds_monitorState extends State<dds_monitor> {
     if (nodeValue.length == 6 &&
         _nodeValue[nodeValue[2]] != null &&
         _nodeValue[nodeValue[2]] != nodeValue[5]) {
-      setState(() {
-        _nodeValue[nodeValue[2]] = nodeValue[5];
-        _nodeValue[nodeValue[2] + 'Key'] =
-            nodeValue[2] + DateTime.now().toString();
-      });
+      try {
+        double? value = double.tryParse(nodeValue[5]);
+        String getValue = value == null ? nodeValue[5] : value.toString();
+        setState(() {
+          _nodeValue[nodeValue[2]] = getValue;
+          _nodeValue[nodeValue[2] + 'Key'] =
+              nodeValue[2] + DateTime.now().toString();
+        });
+      } catch (e) {
+        
+      }
     }
   }
 
@@ -178,12 +211,11 @@ class _dds_monitorState extends State<dds_monitor> {
                   nodeCanEdit = _node['type'] == 'hwInput';
                 } catch (e) {}
                 _page.add(Padding(
-                  padding: EdgeInsets.fromLTRB(0, 8, 0, 0),
+                  padding: const EdgeInsets.fromLTRB(0, 8, 0, 0),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(value.toString() + '', style: listInput(context))
-                          .tr(),
+                      Text('$value', style: listInput(context)).tr(),
                       SizedBox(
                         width: 120,
                         child: !nodeCanEdit
@@ -200,7 +232,7 @@ class _dds_monitorState extends State<dds_monitor> {
                                 width: 120,
                                 height: 20,
                                 key: ValueKey(
-                                    value + _nodeValue[nodeIDbyName + 'Key']),
+                                    value + _nodeValue['${nodeIDbyName}Key']),
                                 child: Focus(
                                   onFocusChange: (hasFocus) async {
                                     if (!hasFocus &&
@@ -211,14 +243,16 @@ class _dds_monitorState extends State<dds_monitor> {
                                           confirmTitle: tr("debugTip"),
                                           confirmDescription:
                                               "${value.toString()}: ${_nodeValue[nodeIDbyName]!.toString()} ${tr('debugTipTo')}${_nodeValue[changeKey]}");
+                                              print(isback);
                                       if (isback) {
                                         var postData = {
                                           'devid': element['index'],
                                           'nodeid': nodeIDbyName,
                                           'outofs': 1,
-                                          'value': _nodeValue[changeKey],
+                                          'value': double.parse(
+                                              _nodeValue[changeKey]!),
                                         };
-                                        await toSetDebug(postData);
+                                        await toSetDebug(postData, context);
                                         setState(() {
                                           _nodeValue[nodeIDbyName] =
                                               _nodeValue[changeKey]!;
@@ -242,11 +276,12 @@ class _dds_monitorState extends State<dds_monitor> {
                                       initialValue:
                                           _nodeValue[nodeIDbyName]!.toString(),
                                       keyboardType:
-                                          TextInputType.number, //设置键盘为数字
+                                          const TextInputType.numberWithOptions(
+                                              decimal: true),
                                       decoration: InputDecoration(
                                           border: InputBorder.none,
                                           hintText:
-                                              '请输入' + tr(value.toString()),
+                                              '请输入${tr(value.toString())}',
                                           hintStyle: listInput(context)),
                                       validator: (String? value) {
                                         return null;
@@ -390,7 +425,8 @@ class _dds_monitorState extends State<dds_monitor> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Padding(
-                                  padding: EdgeInsets.fromLTRB(0, 0, 15, 0),
+                                  padding:
+                                      const EdgeInsets.fromLTRB(0, 0, 15, 0),
                                   child: Center(
                                     child: Text(indexName),
                                   ),
@@ -422,7 +458,7 @@ class _dds_monitorState extends State<dds_monitor> {
                                         ),
                                       ..._page
                                     ])),
-                                SizedBox(
+                                const SizedBox(
                                   width: 15,
                                 ),
                                 GestureDetector(
@@ -444,7 +480,7 @@ class _dds_monitorState extends State<dds_monitor> {
                               ]),
                         ),
                       ),
-                      SizedBox(
+                      const SizedBox(
                         height: 20,
                       ),
                       SizedBox(width: 258.w, child: const Divider(height: 1))
@@ -463,7 +499,7 @@ class _dds_monitorState extends State<dds_monitor> {
 TextStyle listTitle(context) {
   TextStyle titleStyle = TextStyle(
       // 文字颜色
-      color: Color.fromRGBO(51, 51, 51, 1),
+      color: const Color.fromRGBO(51, 51, 51, 1),
       // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
       decoration: TextDecoration.none,
       // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
@@ -491,7 +527,7 @@ TextStyle listTitle(context) {
 TextStyle listInput(context) {
   TextStyle titleStyle = TextStyle(
       // 文字颜色
-      color: Color.fromRGBO(153, 153, 153, 1),
+      color: const Color.fromRGBO(153, 153, 153, 1),
       // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
       decoration: TextDecoration.none,
       // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线

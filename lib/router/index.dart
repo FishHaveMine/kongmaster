@@ -16,7 +16,7 @@ import '../views/wukongHome.dart';
 import '../views/page/UserCenter/userCenter.dart';
 
 final routesBase = {
-  '/home': (context, {arguments}) => HomePage(arguments: arguments),
+  '/home': (context, {arguments}) => FlutterBlueApp(),
   '/login': (context, {arguments}) => loginWeb(),
   '/ddsHome': (context, {arguments}) => ddsHome(),
   '/nfcConfigList': (context, {arguments}) => nfcConfigList(),

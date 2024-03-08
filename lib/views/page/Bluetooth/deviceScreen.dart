@@ -14,6 +14,7 @@ import 'package:kong/globalData.dart';
 import 'package:kong/views/page/Bluetooth/wukong/deviceConfig.dart';
 import 'package:kong/views/public/bottomSheetWidget.dart';
 import 'package:provider/provider.dart';
+import 'package:share_extend/share_extend.dart';
 
 /**
  * 注意说明：
@@ -45,13 +46,14 @@ class _DeviceScreenState extends State<DeviceScreen> {
    */
   late final BluetoothDevice _device;
   final _deviceConfig = Get.put(deviceConfigController());
-  late RxBool isLoginDevice = false.obs;
+  late RxBool isLoginDevice = true.obs;
+  late RxBool isLoadDeviceServe = false.obs;
   late bool isCanRead = false;
   late bool isCanWrite = false;
 
   final _formKey = GlobalKey<FormState>();
-  RxString loginName = "".obs;
-  RxString loginPassWord = "".obs;
+  RxString loginName = "admin".obs;
+  RxString loginPassWord = "123AB@ab".obs;
 
   late StreamSubscription<bool> subscription;
   //创建StreamController
@@ -61,70 +63,80 @@ class _DeviceScreenState extends State<DeviceScreen> {
   // 获取Stream用于监听
   Stream<bool> get streamData => streamController.stream;
 
+  var _deviceStateSubscription;
+
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
     _device = widget.device;
-    isLoginDevice.value = false;
+    // isLoginDevice.value = false;
     // streamSink.add(false);
     isCanRead = false;
     isCanWrite = false;
 
-    loadTheDeviceServe(_device, context);
-    print('DeviceScreen initState');
+    _deviceStateSubscription =
+        widget.device.connectionState.listen((event) async {
+      if (event == BluetoothConnectionState.connected) {
+        loadTheDeviceServe(widget.device, context);
+      } else {
+        // widget.device.connect();
+      }
+    });
   }
 
   @override
   void didChangeDependencies() {
     // TODO: implement didChangeDependencies
     super.didChangeDependencies();
-    print('DeviceScreen didChangeDependencies');
   }
 
   @override
   void reassemble() {
     // TODO: implement reassemble
     super.reassemble();
-    print('DeviceScreen reassemble');
   }
 
   @override
   void dispose() {
     super.dispose();
-    print('DeviceScreen dispose');
+    try {
+      _deviceStateSubscription?.cancel();
+      _deviceStateSubscription = null;
+    } catch (e) {}
   }
 
   @override
   Widget build(BuildContext context) {
     return Obx(() => Scaffold(
-          appBar: AppBar( flexibleSpace: Container(
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Color.fromRGBO(29, 94, 141, 1),
-                            Color.fromRGBO(31, 100, 144, 1),
-                          ],
-                        ),
-                      ),
-                    ),
+          key: ValueKey('isLoginDevice' + isLoginDevice.value.toString()),
+          appBar: AppBar(
+            flexibleSpace: Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color.fromRGBO(29, 94, 141, 1),
+                    Color.fromRGBO(31, 100, 144, 1),
+                  ],
+                ),
+              ),
+            ),
             title: Text(_device.name).tr(),
             actions: <Widget>[
-              StreamBuilder<BluetoothDeviceState>(
+              StreamBuilder<BluetoothConnectionState>(
                 stream: _device.state,
-                initialData: BluetoothDeviceState.connecting,
                 builder: (c, snapshot) {
                   VoidCallback? onPressed;
                   String text = '';
                   if (isLoginDevice.value) {
                     switch (snapshot.data) {
-                      case BluetoothDeviceState.connected:
+                      case BluetoothConnectionState.connected:
                         onPressed = () => _device.disconnect();
                         text = 'DISCONNECT';
                         break;
-                      case BluetoothDeviceState.disconnected:
+                      case BluetoothConnectionState.disconnected:
                         onPressed = () => _device.connect();
                         text = 'CONNECT';
                         break;
@@ -153,7 +165,6 @@ class _DeviceScreenState extends State<DeviceScreen> {
           body: GestureDetector(
             behavior: HitTestBehavior.translucent,
             onTap: () {
-              print('触摸收起键盘');
               // 触摸收起键盘
               FocusScopeNode currentFocus = FocusScope.of(context);
               FocusManager.instance.primaryFocus?.unfocus();
@@ -206,26 +217,31 @@ class _DeviceScreenState extends State<DeviceScreen> {
               if (configJson == null) {
                 getAllConfig();
               } else {
-                Get.put(deviceConfigController()).saveTheConfig(configJson);
-                var dataBack = await Get.to(RegisterFormGetx());
-                // 上个页面返回后，立即拿到数据,456
+                var dataBack = await Get.to(const RegisterFormGetx());
                 if (dataBack != null) {
+                  Get.put(deviceConfigController()).clearTheConfig();
+                  var refrsehObject = new GZipCodec(level: 9);
+                  List<int> refrsehObjectlist =
+                      refrsehObject.encode(utf8.encode(dataBack));
+                  var refrsehinflated = zlib.decode(refrsehObjectlist);
+                  var refrsehdata = utf8.decode(refrsehinflated);
+                  configJson = json.decode(refrsehdata);
+                  Get.put(deviceConfigController()).saveTheConfig(configJson);
                   startSendCode('startConfigSending', dataBack);
                 }
               }
             }),
-        StreamBuilder<BluetoothDeviceState>(
+        StreamBuilder<BluetoothConnectionState>(
           stream: _device.state,
-          initialData: BluetoothDeviceState.connecting,
           builder: (c, snapshot) {
             VoidCallback onPressed = () {};
             String text = '';
             switch (snapshot.data) {
-              case BluetoothDeviceState.connected:
+              case BluetoothConnectionState.connected:
                 onPressed = () => _device.disconnect();
                 text = '断开连接';
                 break;
-              case BluetoothDeviceState.disconnected:
+              case BluetoothConnectionState.disconnected:
                 onPressed = () => _device.connect().then(
                     (value) => loadTheDeviceServe(_device, handelContext));
                 text = '连接设备';
@@ -252,7 +268,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
         return Container(
           height: 270,
           // padding: EdgeInsets.all(16),
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             color: Colors.white,
             // border: Border(
             //     top: BorderSide(
@@ -272,7 +288,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
     final FromBase = <Widget>[
       TextFormField(
           initialValue: loginName.value,
-          decoration: InputDecoration(
+          decoration: const InputDecoration(
               labelText: '账号',
               hintText: "请输入账号",
               prefixIcon: Icon(Icons.verified_user)),
@@ -283,7 +299,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
               ._validate),
       TextFormField(
           initialValue: loginPassWord.value,
-          decoration: InputDecoration(
+          decoration: const InputDecoration(
               labelText: '密码',
               hintText: "请输入密码",
               prefixIcon: Icon(Icons.password)),
@@ -309,17 +325,19 @@ class _DeviceScreenState extends State<DeviceScreen> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () {
-                  FocusScopeNode currentFocus = FocusScope.of(context);
-                  FocusManager.instance.primaryFocus?.unfocus();
-                  if (_formKey.currentState!.validate()) {
-                    // print("验证通过！");
-                    _formKey.currentState?.save();
-                    startSendCode(
-                        'startLoginDDC',
-                        jsonEncode({
-                          "username": loginName.value,
-                          "password": loginPassWord.value
-                        }));
+                  if (isLoadDeviceServe.value) {
+                    FocusScopeNode currentFocus = FocusScope.of(context);
+                    FocusManager.instance.primaryFocus?.unfocus();
+                    if (_formKey.currentState!.validate()) {
+                      // print("验证通过！");
+                      _formKey.currentState?.save();
+                      startSendCode(
+                          'startLoginDDC',
+                          jsonEncode({
+                            "username": loginName.value,
+                            "password": loginPassWord.value
+                          }));
+                    }
                   }
                 },
                 child: const Text('登录'),
@@ -336,17 +354,16 @@ class _DeviceScreenState extends State<DeviceScreen> {
       direction: Axis.vertical,
       children: <Widget>[
         Expanded(
-            child: StreamBuilder<BluetoothDeviceState>(
+            child: StreamBuilder<BluetoothConnectionState>(
           stream: _device.state,
-          initialData: BluetoothDeviceState.connecting,
           builder: (c, snapshot) => ListTile(
             leading: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                snapshot.data == BluetoothDeviceState.connected
+                snapshot.data == BluetoothConnectionState.connected
                     ? const Icon(Icons.bluetooth_connected)
                     : const Icon(Icons.bluetooth_disabled),
-                snapshot.data == BluetoothDeviceState.connected
+                snapshot.data == BluetoothConnectionState.connected
                     ? StreamBuilder<int>(
                         stream: rssiStream(),
                         builder: (context, snapshot) {
@@ -441,18 +458,19 @@ class _DeviceScreenState extends State<DeviceScreen> {
   Future<void> loadTheDeviceServe(item, content) async {
     handelObject = item;
     handelContext = content;
+    // List<BluetoothService> result = await item.discoverServices();
     List<BluetoothService> result = await item.discoverServices();
     SmartDialog.showLoading(msg: "加载设备服务...");
-    if (!result.isEmpty) {
+    if (result.isNotEmpty) {
       var now = DateTime.now();
       print(
           '---------------------- loadTheDeviceServe ---------------------- $now');
       result.forEach((service) async {
         var characteristics = service.characteristics;
         for (BluetoothCharacteristic c in characteristics) {
-          if (c.uuid.toString().toUpperCase().substring(4, 8).toUpperCase() ==
-              '4D46') {
+          if (c.uuid.toString().toUpperCase().contains('4D46')) {
             //read
+
             request_Characteristic = null;
             request_Characteristic = c;
             /**
@@ -468,15 +486,14 @@ class _DeviceScreenState extends State<DeviceScreen> {
               _notifySubscriptionR = null;
             }
             _notifySubscriptionR =
-                request_Characteristic.value.listen((value) async {
+                request_Characteristic.onValueReceived.listen((value) async {
               if (value.isNotEmpty) {
                 currentIndex = value[0];
                 if (currentIndex > 250) {
                   SmartDialog.dismiss();
                   SmartDialog.showToast("蓝牙传输错误");
                   return false;
-                }
-                if (targetKey == "getAllConfig") {
+                } else if (targetKey == "getAllConfig") {
                   getConfigList(value);
                 } else if (targetKey == "getConfigList") {
                   handleConfig(value);
@@ -485,11 +502,11 @@ class _DeviceScreenState extends State<DeviceScreen> {
             });
             isCanRead = true;
           }
-          if (c.uuid.toString().toUpperCase().substring(4, 8).toUpperCase() ==
-              '4D47') {
+          if (c.uuid.toString().toUpperCase().contains('4D47')) {
             //write
             send_Characteristic = null;
             send_Characteristic = c;
+
             /**
            * [_notifySubscriptionW] : 为空 初始化话进入； 不为空，cancel旧有监听，重新创建
            * 1.notify监听返回值 >= 250 表示接口请求错误；
@@ -503,11 +520,10 @@ class _DeviceScreenState extends State<DeviceScreen> {
               _notifySubscriptionW = null;
             }
             _notifySubscriptionW =
-                send_Characteristic.value.listen((value) async {
+                send_Characteristic.onValueReceived.listen((value) async {
               if (value.isNotEmpty) {
                 currentIndex = value[0];
-                print('send_Characteristic =============> back');
-                print(value);
+
                 if (currentIndex > 250) {
                   SmartDialog.dismiss();
                   SmartDialog.showToast("蓝牙传输错误");
@@ -519,8 +535,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
             });
             isCanWrite = true;
           }
-          if (c.uuid.toString().toUpperCase().substring(4, 8).toUpperCase() ==
-              '4D48') {}
+          if (c.uuid.toString().toUpperCase().contains('4D48')) {}
         }
       });
       if (isCanRead) {
@@ -533,10 +548,10 @@ class _DeviceScreenState extends State<DeviceScreen> {
       }
 
       // getAllConfig();
-      Future.delayed(Duration(seconds: 2), () => {SmartDialog.dismiss()});
-      print('----------- loadTheDeviceServe end -----------');
+      Future.delayed(const Duration(seconds: 2), () => {SmartDialog.dismiss()});
+      isLoadDeviceServe.value = true;
     } else {
-      Navigator.of(context).pop({'success': false, 'msg': '设备服务为空'});
+      // Navigator.of(context).pop({'success': false, 'msg': '设备服务为空'});
     }
   }
 
@@ -587,9 +602,13 @@ class _DeviceScreenState extends State<DeviceScreen> {
               } else {
                 Get.put(deviceConfigController()).saveTheConfig(configJson);
                 // Get.to(RegisterFormGetx(device: item));
-                var dataBack = await Get.to(RegisterFormGetx());
+                var dataBack = await Get.to(const RegisterFormGetx());
                 // 上个页面返回后，立即拿到数据,456
                 if (dataBack != null) {
+                  configJson = json.decode(dataBack);
+                  setState(() {
+                    configJson;
+                  });
                   startSendCode('startConfigSending', dataBack);
                 }
               }
@@ -599,7 +618,6 @@ class _DeviceScreenState extends State<DeviceScreen> {
   }
 
   Future<void> getAllConfig({String Key = 'getAllConfig'}) async {
-    print('getAllConfig ====================> ' + Key + ' // ' + targetKey);
     if (targetKey == 'codeSending' || targetKey == 'getConfigList') {
       _showPresent();
     } else {
@@ -637,7 +655,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
     } catch (e) {
       print('----------- getConfigList error -----------');
       print(e);
-      sleep(Duration(milliseconds: 200));
+      sleep(const Duration(milliseconds: 200));
       SmartDialog.dismiss();
     }
     print('----------- getConfigList end -----------');
@@ -659,7 +677,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(tip, style: TextStyle(color: Colors.white)),
+                Text(tip, style: const TextStyle(color: Colors.white)),
                 loadingPresent(),
               ],
             ),
@@ -668,11 +686,10 @@ class _DeviceScreenState extends State<DeviceScreen> {
   }
 
   handleConfig(item) async {
-    // print('----------- handleConfig start -----------');
     try {
       if (item.isNotEmpty) {
         currentIndex = item[0];
-        Uint8List back = item.sublist(1);
+        List<int> back = item.sublist(1);
         configBase = [...configBase, ...back];
         int present = ((currentIndex / configMax) * 100).round();
         loadingPresent.changePresent(present);
@@ -688,12 +705,22 @@ class _DeviceScreenState extends State<DeviceScreen> {
            */
           Get.put(deviceConfigController()).saveTheConfigBase(configJson);
           Get.put(deviceConfigController()).saveTheConfig(configJson);
-          var dataBack = await Get.to(RegisterFormGetx());
+          var dataBack = await Get.to(const RegisterFormGetx());
           /**处理返回 */
+          // // 上个页面返回后，立即拿到数据,456
           if (dataBack != null) {
+            Get.put(deviceConfigController()).clearTheConfig();
+            var refrsehObject = new GZipCodec(level: 9);
+            List<int> refrsehObjectlist =
+                refrsehObject.encode(utf8.encode(dataBack));
+            var refrsehinflated = zlib.decode(refrsehObjectlist);
+            var refrsehdata = utf8.decode(refrsehinflated);
+            configJson = json.decode(refrsehdata);
+            Get.put(deviceConfigController()).saveTheConfig(configJson);
             startSendCode('startConfigSending', dataBack);
           }
         } else {
+          await Future.delayed(const Duration(microseconds: 200));
           int nextIndex = currentIndex + 1;
           sendTheCode(nextIndex);
         }
@@ -706,9 +733,8 @@ class _DeviceScreenState extends State<DeviceScreen> {
   }
 
   sendTheCode(int msg) async {
-    print('sendTheCode:' + msg.toString());
     try {
-      sleep(Duration(milliseconds: 200));
+      sleep(const Duration(milliseconds: 200));
       var wirteResult = await request_Characteristic.write([msg]);
     } catch (e) {
       print('----------- sendTheCode error -----------');
@@ -743,7 +769,6 @@ class _DeviceScreenState extends State<DeviceScreen> {
   handerl47Back(backData) {
     try {
       if (backData.isNotEmpty) {
-        print('handerl47Back ' + targetKey + "返回 :" + backData[0].toString());
         if (backData[0] > 249) {
           SmartDialog.dismiss();
           SmartDialog.showToast('下发失败');
@@ -842,7 +867,6 @@ class _DeviceScreenState extends State<DeviceScreen> {
   startSendCode(String _Key, String code) async {
     initCodeInfo();
     try {
-      print('-------- startSendCode ' + _Key + ' --------');
       targetKey = _Key;
       codeSending = code;
       await send_Characteristic.setNotifyValue(true);
@@ -855,15 +879,12 @@ class _DeviceScreenState extends State<DeviceScreen> {
   }
 
   sendCode(String code, String _Key) async {
-    print('===================> sendCode  ' + _Key);
     try {
       targetKey = _Key;
-      print('------------- 下发指令 ------------- ');
       var gzipObject = new GZipCodec(level: 9);
       List<int> list = gzipObject.encode(utf8.encode(code));
       int dataNum = (list.length / 19).ceil();
       codeSize = dataNum;
-      print('------------- 下发指令,分包 ------------- ' + codeSize.toString());
       for (int i = 0; i < dataNum; i++) {
         int start = i * 19;
         int end = (i + 1) * 19;
@@ -878,9 +899,8 @@ class _DeviceScreenState extends State<DeviceScreen> {
             arrInt.add(0);
           }
         }
-        print('分包 index :' + i.toString());
         Uint8List bytes = Uint8List.fromList(arrInt);
-        sleep(Duration(milliseconds: 200));
+        sleep(const Duration(milliseconds: 200));
         var wirteResult = await send_Characteristic.write(arrInt);
       }
     } catch (e) {
@@ -903,7 +923,7 @@ class loadingPresent extends StatelessWidget {
     return Obx(() => Container(
           child: Text(
             '' + _present.toString() + '%',
-            style: TextStyle(color: Colors.white),
+            style: const TextStyle(color: Colors.white),
           ),
         ));
   }
@@ -968,7 +988,7 @@ class TextIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextButton(
         style: ButtonStyle(
-            side: MaterialStateProperty.all(BorderSide(
+            side: MaterialStateProperty.all(const BorderSide(
                 color: Color.fromARGB(255, 238, 238, 238), width: 1)),
             backgroundColor: backgroundColor ??
                 MaterialStateProperty.all<Color>(Colors.white)),
@@ -979,7 +999,7 @@ class TextIconButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.max,
           children: [
             Padding(
-              padding: EdgeInsets.fromLTRB(0, 0, 0, 10),
+              padding: const EdgeInsets.fromLTRB(0, 0, 0, 10),
               child: Icon(
                 icon,
                 color: iconColor,

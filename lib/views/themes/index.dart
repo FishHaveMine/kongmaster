@@ -43,7 +43,7 @@ class Themes {
       indicatorColor: const Color.fromRGBO(15, 17, 28, 0.75),
       toggleableActiveColor: const Color.fromRGBO(18,80,123,1),
       focusColor: const Color.fromRGBO(25, 80, 123, 1),
-      shadowColor: const Color.fromRGBO(18, 80, 123, 0.3),
+      shadowColor: Color.fromARGB(38, 18, 79, 123),
       dividerColor: const Color.fromRGBO(0, 0, 0, 0.06),
       hintColor: const Color.fromRGBO(169, 169, 169, 1),
       primaryColor: Colors.black,

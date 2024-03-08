@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
+import 'package:get/get_rx/src/rx_typedefs/rx_typedefs.dart';
 import 'package:kong/views/page/Class/deviceTypeList.dart';
 import 'package:kong/views/public/inputSelect.dart';
 import 'package:wifi_scan/wifi_scan.dart';
@@ -55,7 +56,7 @@ Widget createPluginSwitch(_index, configJson) {
   return Obx(() => Container(
         child: ListTile(
             title: Padding(
-              padding: EdgeInsets.fromLTRB(0, 0, 0, 0),
+              padding: const EdgeInsets.fromLTRB(0, 0, 0, 0),
               child: Text('ETH' + (_index + 1).toString()),
             ),
             trailing: Switch(
@@ -70,7 +71,7 @@ Widget createPluginSwitch(_index, configJson) {
 
 Widget createPluginItemSwitch(configJson) {
   return Padding(
-      padding: EdgeInsets.all(15),
+      padding: const EdgeInsets.all(15),
       child: ListView.separated(
           //排列方向 垂直和水平
           scrollDirection: Axis.vertical,
@@ -90,7 +91,7 @@ List<ExpansionPanel> createPluginItem(configJson, activeItem, context) {
       canTapOnHeader: true,
       isExpanded: activeItem.value == 0,
       headerBuilder: (context, isExpanded) {
-        return ListTile(
+        return const ListTile(
           title: Text("以太网接入"),
         );
       },
@@ -111,50 +112,50 @@ Widget system_page(configJson, context) {
     child: Obx(() => Column(
           children: [
             Container(
-                child: ListTile(
-                    title: Padding(
-                  padding: EdgeInsets.fromLTRB(0, 15, 0, 15),
-                  child: Text(
-                    "IP配置",
-                    style: TextStyle(
-                        // 文字颜色
-                        color: Theme.of(context).colorScheme.secondary,
-                        // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
-                        decoration: TextDecoration.none,
-                        // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
-                        decorationStyle: TextDecorationStyle.solid,
-                        // 装饰线的颜色
-                        decorationColor:
-                            Theme.of(context).colorScheme.secondary,
-                        // 文字大小
-                        fontSize: 18.0,
-                        // normal 正常，italic 斜体
-                        fontStyle: FontStyle.normal,
-                        // 字体的粗细
-                        fontWeight: FontWeight.bold,
-                        // 文字间的宽度
-                        letterSpacing: 1.0,
-                        // 文本行与行的高度，作为字体大小的倍数（取值1~2，如1.2）
-                        height: 1,
-                        //对齐文本的水平线:
-                        //TextBaseline.alphabetic：文本基线是标准的字母基线
-                        //TextBaseline.ideographic：文字基线是表意字基线；
-                        //如果字符本身超出了alphabetic 基线，那么ideograhpic基线位置在字符本身的底部。
-                        textBaseline: TextBaseline.alphabetic),
-                  ),
-                )),
-                decoration: BoxDecoration(
-                    border: Border(
-                        bottom: BorderSide(
-                            // 设置单侧边框的样式
-                            color: Theme.of(context).colorScheme.secondary,
-                            width: 1,
-                            style: BorderStyle.solid)))),
+              child: ListTile(
+                  title: Padding(
+                padding: const EdgeInsets.fromLTRB(0, 15, 0, 15),
+                child: Text(
+                  "IP配置",
+                  style: TextStyle(
+                      // 文字颜色
+                      color: Theme.of(context).colorScheme.secondary,
+                      // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
+                      decoration: TextDecoration.none,
+                      // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
+                      decorationStyle: TextDecorationStyle.solid,
+                      // 装饰线的颜色
+                      decorationColor: Theme.of(context).colorScheme.secondary,
+                      // 文字大小
+                      fontSize: 18.0,
+                      // normal 正常，italic 斜体
+                      fontStyle: FontStyle.normal,
+                      // 字体的粗细
+                      fontWeight: FontWeight.bold,
+                      // 文字间的宽度
+                      letterSpacing: 1.0,
+                      // 文本行与行的高度，作为字体大小的倍数（取值1~2，如1.2）
+                      height: 1,
+                      //对齐文本的水平线:
+                      //TextBaseline.alphabetic：文本基线是标准的字母基线
+                      //TextBaseline.ideographic：文字基线是表意字基线；
+                      //如果字符本身超出了alphabetic 基线，那么ideograhpic基线位置在字符本身的底部。
+                      textBaseline: TextBaseline.alphabetic),
+                ),
+              )),
+              // decoration: BoxDecoration(
+              //     border: Border(
+              //         bottom: BorderSide(
+              //             // 设置单侧边框的样式
+              //             color: Theme.of(context).colorScheme.secondary,
+              //             width: 1,
+              //             style: BorderStyle.solid)))
+            ),
             Padding(
-                padding: EdgeInsets.all(15),
+                padding: const EdgeInsets.all(15),
                 child: TextFormField(
                     initialValue: configJson['ethernet']['address'],
-                    decoration: InputDecoration(
+                    decoration: const InputDecoration(
                         labelText: 'ethernet', hintText: "请输入IP"),
                     onSaved: (value) {
                       configJson['ethernet']['address'] = value;
@@ -163,23 +164,23 @@ Widget system_page(configJson, context) {
                             required: true, cannotContainSpace: true)
                         ._validate)),
             Padding(
-                padding: EdgeInsets.all(15),
+                padding: const EdgeInsets.all(15),
                 child: TextFormField(
-                    initialValue: configJson['ethernet']['mask'],
-                    decoration:
-                        InputDecoration(labelText: '子网掩码', hintText: "请输入子网掩码"),
+                    initialValue: configJson['ethernet']['netmask'],
+                    decoration: const InputDecoration(
+                        labelText: '子网掩码', hintText: "请输入子网掩码"),
                     onSaved: (value) {
-                      configJson['ethernet']['mask'] = value;
+                      configJson['ethernet']['netmask'] = value;
                     },
                     validator: const Validation(
                             required: true, cannotContainSpace: true)
                         ._validate)),
             Padding(
-                padding: EdgeInsets.all(15),
+                padding: const EdgeInsets.all(15),
                 child: TextFormField(
                     initialValue: configJson['ethernet']['gateway'],
-                    decoration:
-                        InputDecoration(labelText: '默认网关', hintText: "请输入默认网关"),
+                    decoration: const InputDecoration(
+                        labelText: '默认网关', hintText: "请输入默认网关"),
                     onSaved: (value) {
                       configJson['ethernet']['gateway'] = value;
                     },
@@ -187,7 +188,7 @@ Widget system_page(configJson, context) {
                             required: true, cannotContainSpace: true)
                         ._validate)),
             ExpansionPanelList(
-              animationDuration: Duration(seconds: 1),
+              animationDuration: const Duration(seconds: 1),
               expansionCallback: (index, isExpanded) {
                 if (activeItem.value == index) {
                   activeItem.value = 999;
@@ -218,49 +219,51 @@ Widget bacnet_page(configJson, context) {
     child: Column(
       children: [
         Container(
-            child: ListTile(
-                title: Padding(
-              padding: EdgeInsets.fromLTRB(0, 15, 0, 15),
-              child: Text(
-                "BACnet配置",
-                style: TextStyle(
-                    // 文字颜色
-                    color: Theme.of(context).colorScheme.secondary,
-                    // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
-                    decoration: TextDecoration.none,
-                    // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
-                    decorationStyle: TextDecorationStyle.solid,
-                    // 装饰线的颜色
-                    decorationColor: Theme.of(context).colorScheme.secondary,
-                    // 文字大小
-                    fontSize: 18.0,
-                    // normal 正常，italic 斜体
-                    fontStyle: FontStyle.normal,
-                    // 字体的粗细
-                    fontWeight: FontWeight.bold,
-                    // 文字间的宽度
-                    letterSpacing: 1.0,
-                    // 文本行与行的高度，作为字体大小的倍数（取值1~2，如1.2）
-                    height: 1,
-                    //对齐文本的水平线:
-                    //TextBaseline.alphabetic：文本基线是标准的字母基线
-                    //TextBaseline.ideographic：文字基线是表意字基线；
-                    //如果字符本身超出了alphabetic 基线，那么ideograhpic基线位置在字符本身的底部。
-                    textBaseline: TextBaseline.alphabetic),
-              ),
-            )),
-            decoration: BoxDecoration(
-                border: Border(
-                    bottom: BorderSide(
-                        // 设置单侧边框的样式
-                        color: Theme.of(context).colorScheme.secondary,
-                        width: 1,
-                        style: BorderStyle.solid)))),
+          child: ListTile(
+              title: Padding(
+            padding: const EdgeInsets.fromLTRB(0, 15, 0, 15),
+            child: Text(
+              "BACnet配置",
+              style: TextStyle(
+                  // 文字颜色
+                  color: Theme.of(context).colorScheme.secondary,
+                  // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
+                  decoration: TextDecoration.none,
+                  // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
+                  decorationStyle: TextDecorationStyle.solid,
+                  // 装饰线的颜色
+                  decorationColor: Theme.of(context).colorScheme.secondary,
+                  // 文字大小
+                  fontSize: 18.0,
+                  // normal 正常，italic 斜体
+                  fontStyle: FontStyle.normal,
+                  // 字体的粗细
+                  fontWeight: FontWeight.bold,
+                  // 文字间的宽度
+                  letterSpacing: 1.0,
+                  // 文本行与行的高度，作为字体大小的倍数（取值1~2，如1.2）
+                  height: 1,
+                  //对齐文本的水平线:
+                  //TextBaseline.alphabetic：文本基线是标准的字母基线
+                  //TextBaseline.ideographic：文字基线是表意字基线；
+                  //如果字符本身超出了alphabetic 基线，那么ideograhpic基线位置在字符本身的底部。
+                  textBaseline: TextBaseline.alphabetic),
+            ),
+          )),
+          // decoration: BoxDecoration(
+          //     border: Border(
+          //         bottom: BorderSide(
+          //             // 设置单侧边框的样式
+          //             color: Theme.of(context).colorScheme.secondary,
+          //             width: 1,
+          //             style: BorderStyle.solid)))
+        ),
         Padding(
-            padding: EdgeInsets.all(15),
+            padding: const EdgeInsets.all(15),
             child: TextFormField(
                 initialValue: configJson['bacnet']['instance'].toString(),
-                decoration: InputDecoration(labelText: '地址', hintText: "请输入地址"),
+                decoration:
+                    const InputDecoration(labelText: '地址', hintText: "请输入地址"),
                 onSaved: (value) {
                   configJson['bacnet']['instance'] = value;
                 },
@@ -268,10 +271,11 @@ Widget bacnet_page(configJson, context) {
                     const Validation(required: true, cannotContainSpace: true)
                         ._validate)),
         Padding(
-            padding: EdgeInsets.all(15),
+            padding: const EdgeInsets.all(15),
             child: TextFormField(
                 initialValue: configJson['bacnet']['name'].toString(),
-                decoration: InputDecoration(labelText: '名字', hintText: "请输入名字"),
+                decoration:
+                    const InputDecoration(labelText: '名字', hintText: "请输入名字"),
                 onSaved: (value) {
                   configJson['bacnet']['name'] = value;
                 },
@@ -282,6 +286,148 @@ Widget bacnet_page(configJson, context) {
     ),
   );
   return FromBase;
+}
+
+Widget meetingRoomConfig_page(configJson, context) {
+  if(configJson['meetingRoomConfig'] == null) {
+    return Container();
+  }
+  var FromBase = Card(
+    shadowColor: Theme.of(context).shadowColor, // 阴影颜色
+    elevation: 5, // 阴影高度
+    borderOnForeground: false, // 是否在 child 前绘制 border，默认为 true
+    margin: const EdgeInsets.fromLTRB(0, 0, 0, 15), // 外边距
+    child: Column(
+      children: [
+        Container(
+          child: ListTile(
+              title: Padding(
+            padding: const EdgeInsets.fromLTRB(0, 15, 0, 15),
+            child: Text(
+              "会议逻辑配置",
+              style: TextStyle(
+                  // 文字颜色
+                  color: Theme.of(context).colorScheme.secondary,
+                  // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
+                  decoration: TextDecoration.none,
+                  // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
+                  decorationStyle: TextDecorationStyle.solid,
+                  // 装饰线的颜色
+                  decorationColor: Theme.of(context).colorScheme.secondary,
+                  // 文字大小
+                  fontSize: 18.0,
+                  // normal 正常，italic 斜体
+                  fontStyle: FontStyle.normal,
+                  // 字体的粗细
+                  fontWeight: FontWeight.bold,
+                  // 文字间的宽度
+                  letterSpacing: 1.0,
+                  // 文本行与行的高度，作为字体大小的倍数（取值1~2，如1.2）
+                  height: 1,
+                  //对齐文本的水平线:
+                  //TextBaseline.alphabetic：文本基线是标准的字母基线
+                  //TextBaseline.ideographic：文字基线是表意字基线；
+                  //如果字符本身超出了alphabetic 基线，那么ideograhpic基线位置在字符本身的底部。
+                  textBaseline: TextBaseline.alphabetic),
+            ),
+          )),
+        ),
+        Padding(
+            padding: const EdgeInsets.all(15),
+            child: TextFormField(
+                initialValue: configJson['meetingRoomConfig']
+                        ['humanLeaveDelayMinutes']
+                    .toString(),
+                decoration: const InputDecoration(
+                    labelText: '无人状态触发时间', hintText: "请输入无人状态触发时间"),
+                keyboardType: TextInputType.number,
+                onSaved: (value) {
+                  configJson['meetingRoomConfig']['humanLeaveDelayMinutes'] =
+                      value;
+                },
+                validator:
+                    const Validation(required: true, cannotContainSpace: true)
+                        ._validate)),
+        Padding(
+            padding: const EdgeInsets.all(15),
+            child: TextFormField(
+                initialValue: configJson['meetingRoomConfig']
+                        ['meetingPrepareAheadMinutes']
+                    .toString(),
+                decoration: const InputDecoration(
+                    labelText: '会议提前准备时间', hintText: "请输入会议提前准备时间"),
+                keyboardType: TextInputType.number,
+                onSaved: (value) {
+                  configJson['meetingRoomConfig']
+                      ['meetingPrepareAheadMinutes'] = value;
+                },
+                validator:
+                    const Validation(required: true, cannotContainSpace: true)
+                        ._validate)),
+        Padding(
+            padding: const EdgeInsets.all(15),
+            child: ListTile(
+                title: const Padding(
+                  padding: EdgeInsets.fromLTRB(0, 0, 0, 0),
+                  child: Text("启用"),
+                ),
+                trailing: switchBox(
+                    baseValue: configJson['meetingRoomConfig']
+                        ['onlyTriggerWhenIdle'],
+                    onChanged: (value) {
+                      configJson['meetingRoomConfig']['onlyTriggerWhenIdle'] =
+                          value ? 1 : 0;
+                    }))),
+        Padding(
+            padding: const EdgeInsets.all(15),
+            child: ListTile(
+                title: const Padding(
+                  padding: EdgeInsets.fromLTRB(0, 0, 0, 0),
+                  child: Text("仅在散会期间生效"),
+                ),
+                trailing: switchBox(
+                    baseValue: configJson['meetingRoomConfig']
+                        ['meetingLogicEnable'],
+                    onChanged: (value) {
+                      configJson['meetingRoomConfig']['meetingLogicEnable'] =
+                          value ? 1 : 0;
+                    }))),
+      ],
+    ),
+  );
+  return FromBase;
+}
+
+class switchBox extends StatefulWidget {
+  int baseValue;
+  void Function(bool)? onChanged;
+  switchBox({super.key, required this.baseValue, required this.onChanged});
+
+  @override
+  State<switchBox> createState() => _switchBoxState();
+}
+
+class _switchBoxState extends State<switchBox> {
+  int value = 0;
+  @override
+  void initState() {
+    super.initState();
+    setState(() {
+      value = widget.baseValue;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Switch(
+        value: value == 1,
+        onChanged: (val) {
+          widget.onChanged!(val);
+          setState(() {
+            value = val ? 1 : 0;
+          });
+        });
+  }
 }
 
 class sanitize_page extends StatefulWidget {
@@ -350,54 +496,55 @@ class _sanitize_pageState extends State<sanitize_page> {
       child: Column(
         children: [
           Container(
-              child: ListTile(
-                  title: Padding(
-                padding: EdgeInsets.all(15),
-                child: Text(
-                  '科室配置',
-                  style: TextStyle(
-                      // 文字颜色
-                      color: Theme.of(context).colorScheme.secondary,
-                      // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
-                      decoration: TextDecoration.none,
-                      // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
-                      decorationStyle: TextDecorationStyle.solid,
-                      // 装饰线的颜色
-                      decorationColor: Theme.of(context).colorScheme.secondary,
-                      // 文字大小
-                      fontSize: 18.0,
-                      // normal 正常，italic 斜体
-                      fontStyle: FontStyle.normal,
-                      // 字体的粗细
-                      fontWeight: FontWeight.bold,
-                      // 文字间的宽度
-                      letterSpacing: 1.0,
-                      // 文本行与行的高度，作为字体大小的倍数（取值1~2，如1.2）
-                      height: 1,
-                      //对齐文本的水平线:
-                      //TextBaseline.alphabetic：文本基线是标准的字母基线
-                      //TextBaseline.ideographic：文字基线是表意字基线；
-                      //如果字符本身超出了alphabetic 基线，那么ideograhpic基线位置在字符本身的底部。
-                      textBaseline: TextBaseline.alphabetic),
-                ),
-              )),
-              decoration: BoxDecoration(
-                  border: Border(
-                      bottom: BorderSide(
-                          // 设置单侧边框的样式
-                          color: Theme.of(context).colorScheme.secondary,
-                          width: 1,
-                          style: BorderStyle.solid)))),
+            child: ListTile(
+                title: Padding(
+              padding: const EdgeInsets.all(15),
+              child: Text(
+                '科室配置',
+                style: TextStyle(
+                    // 文字颜色
+                    color: Theme.of(context).colorScheme.secondary,
+                    // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
+                    decoration: TextDecoration.none,
+                    // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
+                    decorationStyle: TextDecorationStyle.solid,
+                    // 装饰线的颜色
+                    decorationColor: Theme.of(context).colorScheme.secondary,
+                    // 文字大小
+                    fontSize: 18.0,
+                    // normal 正常，italic 斜体
+                    fontStyle: FontStyle.normal,
+                    // 字体的粗细
+                    fontWeight: FontWeight.bold,
+                    // 文字间的宽度
+                    letterSpacing: 1.0,
+                    // 文本行与行的高度，作为字体大小的倍数（取值1~2，如1.2）
+                    height: 1,
+                    //对齐文本的水平线:
+                    //TextBaseline.alphabetic：文本基线是标准的字母基线
+                    //TextBaseline.ideographic：文字基线是表意字基线；
+                    //如果字符本身超出了alphabetic 基线，那么ideograhpic基线位置在字符本身的底部。
+                    textBaseline: TextBaseline.alphabetic),
+              ),
+            )),
+            // decoration: BoxDecoration(
+            //     border: Border(
+            //         bottom: BorderSide(
+            //             // 设置单侧边框的样式
+            //             color: Theme.of(context).colorScheme.secondary,
+            //             width: 1,
+            //             style: BorderStyle.solid)))
+          ),
           Container(
             child: SingleChildScrollView(
                 child: Container(
-                    padding: EdgeInsets.all(15),
+                    padding: const EdgeInsets.all(15),
                     child: Column(
                       children: [
                         Card(
                           child: ExpansionPanelList(
                             // key: ValueKey(activeItem),
-                            animationDuration: Duration(seconds: 1),
+                            animationDuration: const Duration(seconds: 1),
                             expansionCallback: (ExpandedKey, isExpanded) {
                               if (activeItem == ExpandedKey) {
                                 change(999);
@@ -430,14 +577,14 @@ class _sanitize_pageState extends State<sanitize_page> {
                           ),
                         ),
                         Padding(
-                          padding: EdgeInsets.fromLTRB(0, 15, 0, 0),
+                          padding: const EdgeInsets.fromLTRB(0, 15, 0, 0),
                           child: ElevatedButton.icon(
                             style: ElevatedButton.styleFrom(
-                                minimumSize: Size(double.infinity, 50),
+                                minimumSize: const Size(double.infinity, 50),
                                 shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(30))),
-                            icon: Icon(Icons.add),
-                            label: Text("添加科室"),
+                                    borderRadius: BorderRadius.circular(8))),
+                            icon: const Icon(Icons.add),
+                            label: const Text("添加科室"),
                             onPressed: () {
                               addSence();
                             },
@@ -474,7 +621,7 @@ class _buildTheSanitizeItemInputState extends State<buildTheSanitizeItemInput> {
   Widget build(BuildContext context) {
     return Padding(
       key: ValueKey("sanitize_" + widget.configItemIndex.toString()),
-      padding: EdgeInsets.all(15),
+      padding: const EdgeInsets.all(15),
       child: Column(
         children: [
           GestureDetector(
@@ -485,11 +632,11 @@ class _buildTheSanitizeItemInputState extends State<buildTheSanitizeItemInput> {
                 }
               },
               child: Padding(
-                  padding: EdgeInsets.fromLTRB(0, 0, 0, 15),
+                  padding: const EdgeInsets.fromLTRB(0, 0, 0, 15),
                   child: TextFormField(
                       initialValue: widget.configItem['id'].toString(),
                       keyboardType: TextInputType.number, //设置键盘为数字
-                      decoration: InputDecoration(
+                      decoration: const InputDecoration(
                         labelText: 'ID',
                         hintText: "请输入id",
                       ),
@@ -507,11 +654,11 @@ class _buildTheSanitizeItemInputState extends State<buildTheSanitizeItemInput> {
                 }
               },
               child: Padding(
-                  padding: EdgeInsets.fromLTRB(0, 0, 0, 15),
+                  padding: const EdgeInsets.fromLTRB(0, 0, 0, 15),
                   child: TextFormField(
                       initialValue: widget.configItem['name'].toString(),
                       keyboardType: TextInputType.number, //设置键盘为数字
-                      decoration: InputDecoration(
+                      decoration: const InputDecoration(
                         labelText: '名称',
                         hintText: "请输入名称",
                       ),
@@ -522,7 +669,7 @@ class _buildTheSanitizeItemInputState extends State<buildTheSanitizeItemInput> {
                         widget.configItem['name'] = value.toString();
                       }))),
           Padding(
-              padding: EdgeInsets.fromLTRB(0, 0, 0, 15),
+              padding: const EdgeInsets.fromLTRB(0, 0, 0, 15),
               child: inputSelect(
                 isMultiple: false,
                 title: '执行条件',
@@ -536,7 +683,7 @@ class _buildTheSanitizeItemInputState extends State<buildTheSanitizeItemInput> {
                 },
               )),
           Padding(
-              padding: EdgeInsets.fromLTRB(0, 0, 0, 15),
+              padding: const EdgeInsets.fromLTRB(0, 0, 0, 15),
               child: inputSelect(
                 isMultiple: false,
                 title: '停止场景',
@@ -550,7 +697,7 @@ class _buildTheSanitizeItemInputState extends State<buildTheSanitizeItemInput> {
                 },
               )),
           Padding(
-              padding: EdgeInsets.fromLTRB(0, 0, 0, 15),
+              padding: const EdgeInsets.fromLTRB(0, 0, 0, 15),
               child: inputSelect(
                 isMultiple: false,
                 title: '开启场景',
@@ -564,15 +711,21 @@ class _buildTheSanitizeItemInputState extends State<buildTheSanitizeItemInput> {
                 },
               )),
           Padding(
-            padding: EdgeInsets.fromLTRB(15, 15, 15, 15),
+            padding: const EdgeInsets.fromLTRB(15, 15, 15, 15),
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red,
-                  minimumSize: Size(double.infinity, 50),
+                  backgroundColor: Colors.white,
+                  minimumSize: const Size(double.infinity, 50),
+                  textStyle:
+                      const TextStyle(fontSize: 16, color: Color(0xFF12507B)),
+                  foregroundColor: Theme.of(context).colorScheme.secondary,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30))),
-              icon: Icon(Icons.delete_forever),
-              label: Text("删除面板"),
+                      side: BorderSide(
+                          width: 1,
+                          color: Theme.of(context).colorScheme.secondary),
+                      borderRadius: BorderRadius.circular(8))),
+              icon: const Icon(Icons.delete_forever),
+              label: const Text("删除面板"),
               onPressed: () {
                 widget.onDelect();
               },
@@ -625,67 +778,70 @@ class _wifi_pageState extends State<wifi_page> {
       child: Column(
         children: [
           Container(
-              child: ListTile(
-                  title: Padding(
-                padding: EdgeInsets.fromLTRB(0, 15, 0, 15),
-                child: Text(
-                  "WIFI 配置",
-                  style: TextStyle(
-                      // 文字颜色
-                      color: Theme.of(context).colorScheme.secondary,
-                      // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
-                      decoration: TextDecoration.none,
-                      // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
-                      decorationStyle: TextDecorationStyle.solid,
-                      // 装饰线的颜色
-                      decorationColor: Theme.of(context).colorScheme.secondary,
-                      // 文字大小
-                      fontSize: 18.0,
-                      // normal 正常，italic 斜体
-                      fontStyle: FontStyle.normal,
-                      // 字体的粗细
-                      fontWeight: FontWeight.bold,
-                      // 文字间的宽度
-                      letterSpacing: 1.0,
-                      // 文本行与行的高度，作为字体大小的倍数（取值1~2，如1.2）
-                      height: 1,
-                      //对齐文本的水平线:
-                      //TextBaseline.alphabetic：文本基线是标准的字母基线
-                      //TextBaseline.ideographic：文字基线是表意字基线；
-                      //如果字符本身超出了alphabetic 基线，那么ideograhpic基线位置在字符本身的底部。
-                      textBaseline: TextBaseline.alphabetic),
-                ),
-              )),
-              decoration: BoxDecoration(
-                  border: Border(
-                      bottom: BorderSide(
-                          // 设置单侧边框的样式
-                          color: Theme.of(context).colorScheme.secondary,
-                          width: 1,
-                          style: BorderStyle.solid)))),
+            child: ListTile(
+                title: Padding(
+              padding: const EdgeInsets.fromLTRB(0, 15, 0, 15),
+              child: Text(
+                "WIFI 配置",
+                style: TextStyle(
+                    // 文字颜色
+                    color: Theme.of(context).colorScheme.secondary,
+                    // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
+                    decoration: TextDecoration.none,
+                    // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
+                    decorationStyle: TextDecorationStyle.solid,
+                    // 装饰线的颜色
+                    decorationColor: Theme.of(context).colorScheme.secondary,
+                    // 文字大小
+                    fontSize: 18.0,
+                    // normal 正常，italic 斜体
+                    fontStyle: FontStyle.normal,
+                    // 字体的粗细
+                    fontWeight: FontWeight.bold,
+                    // 文字间的宽度
+                    letterSpacing: 1.0,
+                    // 文本行与行的高度，作为字体大小的倍数（取值1~2，如1.2）
+                    height: 1,
+                    //对齐文本的水平线:
+                    //TextBaseline.alphabetic：文本基线是标准的字母基线
+                    //TextBaseline.ideographic：文字基线是表意字基线；
+                    //如果字符本身超出了alphabetic 基线，那么ideograhpic基线位置在字符本身的底部。
+                    textBaseline: TextBaseline.alphabetic),
+              ),
+            )),
+            // decoration: BoxDecoration(
+            //     border: Border(
+            //         bottom: BorderSide(
+            //             // 设置单侧边框的样式
+            //             color: Theme.of(context).colorScheme.secondary,
+            //             width: 1,
+            //             style: BorderStyle.solid)))
+          ),
           Padding(
-              padding: EdgeInsets.all(15),
+              padding: const EdgeInsets.all(15),
               child: TextFormField(
                   initialValue: configJson['wifi']['address'].toString(),
                   decoration:
-                      InputDecoration(labelText: 'IP', hintText: "请输入IP"),
+                      const InputDecoration(labelText: 'IP', hintText: "请输入IP"),
                   onSaved: (value) {
                     configJson['wifi']['address'] = value;
                   },
                   validator:
-                      const Validation(required: true, cannotContainSpace: true)
+                      const Validation(required: false, cannotContainSpace: true)
                           ._validate)),
           Padding(
-              padding: EdgeInsets.all(15),
+              padding: const EdgeInsets.all(15),
               child: TextFormField(
                 initialValue: configJson['wifi']['connected'] ? '已链接' : '未链接',
-                decoration: InputDecoration(labelText: '是否连接', hintText: ""),
+                decoration:
+                    const InputDecoration(labelText: '是否连接', hintText: ""),
                 enabled: false,
               )),
           Padding(
-              padding: EdgeInsets.all(15),
+              padding: const EdgeInsets.all(15),
               child: inputSelect(
                 isMultiple: false,
+                isRequired: false,
                 title: '名称',
                 optionsList: OptionsList,
                 initValue: [configJson['wifi']['ssid'].toString() ?? ''],
@@ -695,11 +851,11 @@ class _wifi_pageState extends State<wifi_page> {
                 },
               )),
           Padding(
-              padding: EdgeInsets.all(15),
+              padding: const EdgeInsets.all(15),
               child: TextFormField(
                   initialValue: configJson['wifi']['password'].toString(),
                   decoration:
-                      InputDecoration(labelText: '密码', hintText: "请输入密码"),
+                      const InputDecoration(labelText: '密码', hintText: "请输入密码"),
                   onSaved: (value) {
                     configJson['wifi']['password'] = value;
                     wifiEdit = true;
@@ -730,6 +886,5 @@ Future<List<Map<String, dynamic>>> wifiScarn() async {
           {'label': element.ssid, 'name': element.ssid, 'value': element.ssid});
     }
   }
-  print(wifiScarnOp);
   return wifiScarnOp;
 }

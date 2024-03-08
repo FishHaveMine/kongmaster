@@ -1,7 +1,9 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import 'package:get/get_state_manager/get_state_manager.dart';
 import 'package:kong/views/page/Class/deviceTypeList.dart';
+import 'package:kong/views/page/NFC/page/ddssettting/page/unit.dart';
 import 'package:kong/views/public/inputSelect.dart';
 import 'package:kong/views/public/bottomSelectSheet.dart';
 // import '../../../class/deviceTypeList.dart';
@@ -28,83 +30,86 @@ class deviceCard extends StatelessWidget {
         margin: const EdgeInsets.fromLTRB(5, 0, 5, 15), // 外边距
         child: Column(
           children: [
-            Container(
-                child: ListTile(
-                    trailing: IconButton(
-                      icon: Icon(Icons.add_rounded),
-                      color: Theme.of(context).colorScheme.secondary,
-                      onPressed: () {
-                        //添加新的设备
-                        var targetKey = typeItem['key'];
-                        var addItem = configJson['deviceTypeList'][targetKey]
-                                ['baseObject']
-                            .getBase();
-                        int max = 0;
-                        if (configJson['deviceTypeList'][targetKey]['list']
-                                .length >
-                            0) {
-                          for (var element in configJson['deviceTypeList']
-                              [targetKey]['list']) {
-                            var ids = element['id'].contains('_')
-                                ? element['id'].split('_')
-                                : element['id'].split('-');
-                            if (ids.length == 2) {
-                              int idMax = int.parse(ids[1]);
-                              max = idMax >= max ? idMax + 1 : max;
-                            }
-                          }
+            ListTile(
+                trailing: IconButton(
+                  icon: const Icon(Icons.add_rounded),
+                  color: Theme.of(context).colorScheme.secondary,
+                  onPressed: () {
+                    //添加新的设备
+                    var targetKey = typeItem['key'];
+                    print('targetKey:$targetKey');
+                    var addItem = configJson['deviceTypeList'][targetKey]
+                            ['baseObject']
+                        .getBase();
+                    print(addItem);
+                    int max = 0;
+                    if (configJson['deviceTypeList'][targetKey]['list'].length >
+                        0) {
+                      for (var element in configJson['deviceTypeList']
+                          [targetKey]['list']) {
+                        var ids = element['id'].contains('_')
+                            ? element['id'].split('_')
+                            : element['id'].split('-');
+                        if (ids.length == 2) {
+                          int idMax = int.parse(ids[1]);
+                          max = idMax >= max ? idMax + 1 : max;
                         }
-                        addItem['id'] = targetKey + '-' + max.toString();
-                        addItem['name'] = targetKey + '-' + max.toString();
-                        addItem['type'] = targetKey;
-                        configJson['deviceTypeList'][targetKey]['list']
-                            .add(addItem);
-                        deviceConfigCardPage.resetList();
-                      },
-                    ),
-                    title: Padding(
-                      padding: EdgeInsets.all(15),
-                      child: Text(
-                        typeItem['label'].toString(),
-                        style: TextStyle(
-                            // 文字颜色
-                            color: Theme.of(context).colorScheme.secondary,
-                            // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
-                            decoration: TextDecoration.none,
-                            // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
-                            decorationStyle: TextDecorationStyle.solid,
-                            // 装饰线的颜色
-                            decorationColor:
-                                Theme.of(context).colorScheme.secondary,
-                            // 文字大小
-                            fontSize: 18.0,
-                            // normal 正常，italic 斜体
-                            fontStyle: FontStyle.normal,
-                            // 字体的粗细
-                            fontWeight: FontWeight.bold,
-                            // 文字间的宽度
-                            letterSpacing: 1.0,
-                            // 文本行与行的高度，作为字体大小的倍数（取值1~2，如1.2）
-                            height: 1,
-                            //对齐文本的水平线:
-                            //TextBaseline.alphabetic：文本基线是标准的字母基线
-                            //TextBaseline.ideographic：文字基线是表意字基线；
-                            //如果字符本身超出了alphabetic 基线，那么ideograhpic基线位置在字符本身的底部。
-                            textBaseline: TextBaseline.alphabetic),
-                      ),
-                    )),
-                decoration: BoxDecoration(
-                    border: Border(
-                        bottom: BorderSide(
-                            // 设置单侧边框的样式
-                            color: Theme.of(context).colorScheme.secondary,
-                            width: 1,
-                            style: BorderStyle.solid)))),
+                      }
+                    }
+                    addItem['id'] = targetKey + '-' + max.toString();
+                    addItem['name'] = targetKey + '-' + max.toString();
+                    addItem['type'] = targetKey;
+                    if (targetKey == 'customizedDevice') {
+                      addItem['channel'] = 'Serial485-Customized';
+
+                      addItem["serialCommand"] = {
+                        "enable": true,
+                        "stateTexts": [
+                          {"value": 1, "name": "", "tx": "", "timeout": "200"}
+                        ]
+                      };
+                    }
+                    configJson['deviceTypeList'][targetKey]['list']
+                        .add(addItem);
+                    deviceConfigCardPage.resetList();
+                  },
+                ),
+                title: Padding(
+                  padding: const EdgeInsets.fromLTRB(0, 15, 0, 15),
+                  child: Text(
+                    typeItem['label'].toString(),
+                    style: TextStyle(
+                        // 文字颜色
+                        color: Theme.of(context).colorScheme.secondary,
+                        // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
+                        decoration: TextDecoration.none,
+                        // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
+                        decorationStyle: TextDecorationStyle.solid,
+                        // 装饰线的颜色
+                        decorationColor:
+                            Theme.of(context).colorScheme.secondary,
+                        // 文字大小
+                        fontSize: 18.0,
+                        // normal 正常，italic 斜体
+                        fontStyle: FontStyle.normal,
+                        // 字体的粗细
+                        fontWeight: FontWeight.bold,
+                        // 文字间的宽度
+                        letterSpacing: 1.0,
+                        // 文本行与行的高度，作为字体大小的倍数（取值1~2，如1.2）
+                        height: 1,
+                        //对齐文本的水平线:
+                        //TextBaseline.alphabetic：文本基线是标准的字母基线
+                        //TextBaseline.ideographic：文字基线是表意字基线；
+                        //如果字符本身超出了alphabetic 基线，那么ideograhpic基线位置在字符本身的底部。
+                        textBaseline: TextBaseline.alphabetic),
+                  ),
+                )),
             Container(
-              child: SingleChildScrollView(child: deviceConfigCardPage),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
               ),
+              child: SingleChildScrollView(child: deviceConfigCardPage),
             )
           ],
         ),
@@ -112,7 +117,7 @@ class deviceCard extends StatelessWidget {
     }
     return SingleChildScrollView(
         child: Container(
-      padding: EdgeInsets.fromLTRB(0, 15, 0, 15),
+      padding: const EdgeInsets.fromLTRB(0, 15, 0, 15),
       child: Column(
         children: cardList,
       ),
@@ -139,7 +144,7 @@ class _deviceConfigItem_pageState extends State<deviceConfigItem_page> {
   @override
   void initState() {
     super.initState();
-    this.deviceTypeList = configJson['deviceTypeList'][widget.typeItem]['list']
+    deviceTypeList = configJson['deviceTypeList'][widget.typeItem]['list']
         .asMap()
         .entries
         .map((entry) {
@@ -147,6 +152,9 @@ class _deviceConfigItem_pageState extends State<deviceConfigItem_page> {
       entry.value['index'] = index;
       return entry.value;
     }).toList();
+    setState(() {
+      deviceTypeList;
+    });
   }
 
   void change(active) {
@@ -158,7 +166,7 @@ class _deviceConfigItem_pageState extends State<deviceConfigItem_page> {
   void resetDeviceTypeList() {
     setState(() {
       activeItem = 999;
-      if (!deviceTypeList.isEmpty) {
+      if (deviceTypeList.isNotEmpty) {
         deviceTypeList.clear();
       }
       deviceTypeList = configJson['deviceTypeList'][widget.typeItem]['list']
@@ -178,7 +186,7 @@ class _deviceConfigItem_pageState extends State<deviceConfigItem_page> {
       key: ValueKey(configJson['deviceTypeList'][widget.typeItem]['list']
           .length
           .toString()),
-      animationDuration: Duration(seconds: 1),
+      animationDuration: const Duration(seconds: 1),
       expansionCallback: (ExpandedKey, isExpanded) {
         if (activeItem == ExpandedKey) {
           change(999);
@@ -230,7 +238,7 @@ class _buildTheDeviceConfigItemInputState
   @override
   Widget build(BuildContext context) {
     return Container(
-        padding: EdgeInsets.all(15),
+        padding: const EdgeInsets.all(15),
         child: SingleChildScrollView(
           child: Column(
             children: [
@@ -242,47 +250,66 @@ class _buildTheDeviceConfigItemInputState
                     }
                   },
                   child: TextFormField(
+                      autovalidateMode: AutovalidateMode.always,
                       initialValue: widget.configItem['name'],
-                      decoration: InputDecoration(
+                      decoration: const InputDecoration(
                         labelText: '名称',
                         hintText: "请输入名称",
                         // prefixIcon: Icon(Icons.person)
                       ),
+                      validator: (String? value) {
+                        if (value == null || value.isEmpty) {
+                          return '请输入';
+                        } else {
+                          return null;
+                        }
+                      },
                       onSaved: (value) {
                         widget.configItem['name'] = value;
                       },
                       onChanged: (value) {
                         widget.configItem['name'] = value;
                       })),
-              inputSelect(
-                isMultiple: false,
-                title: '设备通道',
-                optionsList: [
-                  {'label': 'IO', 'value': 'IO'},
-                  {'label': 'Zigbee', 'value': 'Zigbee'},
-                  {'label': 'Serial485', 'value': 'Serial485'},
-                  {'label': 'bacnet', 'value': 'bacnet'},
-                ],
-                initValue: [widget.configItem['channel']],
-                changeCallBack: (value) =>
-                    {widget.configItem['channel'] = value, change(value)},
-              ),
+              if (itemType != 'Serial485-Customized')
+                inputSelect(
+                  isMultiple: false,
+                  title: '设备通道',
+                  optionsList: const [
+                    {'label': 'IO', 'value': 'IO'},
+                    {'label': 'Zigbee', 'value': 'Zigbee'},
+                    {'label': 'Serial485', 'value': 'Serial485'},
+                    {'label': 'bacnet', 'value': 'bacnet'},
+                  ],
+                  initValue: [widget.configItem['channel']],
+                  changeCallBack: (value) => {
+                    if (value.isNotEmpty)
+                      {widget.configItem['channel'] = value, change(value)}
+                  },
+                ),
               if (itemType == 'IO' || itemType == 'bacnet')
                 IoWidget(configItem: widget.configItem),
               if (itemType == 'Zigbee')
                 ZigbeeWidget(configItem: widget.configItem),
               if (itemType == 'Serial485')
                 Serial485Widget(configItem: widget.configItem),
+              if (itemType == 'Serial485-Customized')
+                Serial485CustomizedWidget(configItem: widget.configItem),
               Padding(
-                padding: EdgeInsets.fromLTRB(0, 15, 0, 0),
+                padding: const EdgeInsets.fromLTRB(0, 15, 0, 0),
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.red,
-                      minimumSize: Size(double.infinity, 50),
+                      backgroundColor: Colors.white,
+                      minimumSize: const Size(double.infinity, 50),
+                      textStyle: const TextStyle(
+                          fontSize: 16, color: Color(0xFF12507B)),
+                      foregroundColor: Theme.of(context).colorScheme.secondary,
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30))),
-                  icon: Icon(Icons.delete_forever),
-                  label: Text("删除"),
+                          side: BorderSide(
+                              width: 1,
+                              color: Theme.of(context).colorScheme.secondary),
+                          borderRadius: BorderRadius.circular(8))),
+                  icon: const Icon(Icons.delete_forever),
+                  label: const Text("删除"),
                   onPressed: () {
                     showMyDialog(context, () {
                       configJson['deviceTypeList'][widget.configItem['type']]
@@ -315,9 +342,10 @@ class ZigbeeWidget extends StatelessWidget {
           changeCallBack: (value) => {configItem['Mac'] = value},
         ),
         TextFormField(
+            autovalidateMode: AutovalidateMode.always,
             initialValue: configItem['endpoint'].toString(),
             keyboardType: TextInputType.number, //设置键盘为数字
-            decoration: InputDecoration(
+            decoration: const InputDecoration(
               labelText: '端点',
               hintText: "请输入端点",
             ),
@@ -326,16 +354,18 @@ class ZigbeeWidget extends StatelessWidget {
               return checkEnd != -1
                   ? checkEnd == 999
                       ? '请输入端点'
-                      : '请输入少于等于' + checkEnd.toString() + '的值'
+                      : '请输入少于等于$checkEnd的值'
                   : null;
             },
             onSaved: (value) {
-              if (isPassTheEndpoint(configItem, value) == -1)
+              if (isPassTheEndpoint(configItem, value) == -1) {
                 configItem['endpoint'] = value.toString();
+              }
             },
             onChanged: (value) {
-              if (isPassTheEndpoint(configItem, value) == -1)
+              if (isPassTheEndpoint(configItem, value) == -1) {
                 configItem['endpoint'] = value.toString();
+              }
             })
       ],
     );
@@ -351,13 +381,26 @@ class Serial485Widget extends StatefulWidget {
 
 class _Serial485WidgetState extends State<Serial485Widget> {
   String busValue = '';
+  String modelValue = '';
+  var typeModel = {
+    'light': ['switch'],
+    'curtain': ['curtain'],
+    'ac': ['ac'],
+    'sensor': ['env-sensor', 'ele-meter', 'human-sensor'],
+  };
+  var relay;
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
     setState(() {
-      busValue = widget.configItem['bus'].toString() ?? 'busKey';
+      busValue = widget.configItem['bus'] == null
+          ? 'busKey'
+          : widget.configItem['bus'].toString();
+      relay = widget.configItem['relay'];
     });
+
+    print(widget.configItem);
   }
 
   changeBus(value) {
@@ -368,12 +411,216 @@ class _Serial485WidgetState extends State<Serial485Widget> {
 
   @override
   Widget build(BuildContext context) {
+    // 判断是否有 relay 字段：
+    // 如果有   1. 模块/MAC/总线 和  端点地址 修改  relay.device /  relay.address
+    //         2. 显示 模型 和 回路 修改 Model / relay.property
+    return Column(
+      children: [
+        if (relay == null) ...[
+          inputSelect(
+            isMultiple: false,
+            title: '模块/MAC/总线',
+            optionsList: getTheSerial485ByType(widget.configItem['type']),
+            initValue: [widget.configItem['bus'].toString() ?? ''],
+            changeCallBack: (value) => {
+              if (value != null)
+                {
+                  widget.configItem['bus'] = int.parse(value.toString()),
+                  changeBus(value.toString())
+                }
+            },
+          ),
+          TextFormField(
+              autovalidateMode: AutovalidateMode.always,
+              initialValue: widget.configItem['address'].toString(),
+              keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+              inputFormatters: [
+                MinMaxTextInputIntFormatter(1, 32)
+              ],
+              decoration: const InputDecoration(
+                labelText: '端点地址',
+                hintText: "请输入端点",
+              ),
+              validator: (String? value) {
+                var checkEnd = isPassTheEndpoint(configItem, value);
+                return checkEnd != -1
+                    ? checkEnd == 999
+                        ? '请输入端点'
+                        : '请输入少于等于$checkEnd的值'
+                    : null;
+              },
+              onSaved: (value) {
+                if (isPassTheEndpoint(configItem, value) == -1) {
+                  widget.configItem['address'] = int.parse(value.toString());
+                }
+              },
+              onChanged: (value) {
+                if (isPassTheEndpoint(configItem, value) == -1) {
+                  widget.configItem['address'] = int.parse(value.toString());
+                }
+              }),
+        ],
+        if (relay != null && relay['device'] != null)
+          inputSelect(
+            isMultiple: false,
+            title: '模块/MAC/总线',
+            optionsList: getTheSerial485ByType(widget.configItem['type']),
+            initValue: [widget.configItem['relay']['device'].toString() ?? ''],
+            changeCallBack: (value) => {
+              if (value != null)
+                {
+                  widget.configItem['relay']['device'] = int.parse(value.toString()),
+                  changeBus(value.toString())
+                }
+            },
+          ),
+        if (relay != null && relay['address'] != null)
+          TextFormField(
+              autovalidateMode: AutovalidateMode.always,
+              initialValue: widget.configItem['relay']['address'].toString(),
+              keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+              inputFormatters: [
+                MinMaxTextInputIntFormatter(1, 32)
+              ],
+              decoration: const InputDecoration(
+                labelText: '端点地址',
+                hintText: "请输入端点",
+              ),
+              validator: (String? value) {
+                var checkEnd = isPassTheEndpoint(configItem, value);
+                return checkEnd != -1
+                    ? checkEnd == 999
+                        ? '请输入端点'
+                        : '请输入少于等于$checkEnd的值'
+                    : null;
+              },
+              onSaved: (value) {
+                if (isPassTheEndpoint(configItem, value) == -1) {
+                  widget.configItem['relay']['address'] =  int.parse(value.toString());
+                }
+              },
+              onChanged: (value) {
+                if (isPassTheEndpoint(configItem, value) == -1) {
+                  widget.configItem['relay']['address'] =  int.parse(value.toString());
+                }
+              }),
+        // inputSelect(
+        //   isMultiple: false,
+        //   title: '端点地址',
+        //   optionsList:
+        //       getTheSerial485bus(widget.configItem['relay']['device'].toString()),
+        //   initValue: [widget.configItem['relay']['address'] ?? ''],
+        //   changeCallBack: (value) =>
+        //       {widget.configItem['relay']['address'] = value},
+        // ),
+        if ((relay != null || widget.configItem['Model'] != null) &&
+            typeModel[widget.configItem['type']] != null)
+          inputSelect(
+            isMultiple: false,
+            title: '模型',
+            optionsList: Serial485ByModel.where((element) =>
+                element['type'].isNotEmpty &&
+                typeModel[widget.configItem['type']]!
+                    .contains(element['type'])).toList(),
+            initValue: [widget.configItem['Model'] ?? ''],
+            changeCallBack: (value) => {
+              widget.configItem['Model'] = value,
+              setState(() {
+                modelValue = value;
+              })
+            },
+          ),
+        if (widget.configItem['type'] == 'light' &&
+            relay != null &&
+            relay['property'] != null &&
+            typeModel[widget.configItem['type']] != null)
+          inputSelect(
+            isMultiple: false,
+            key: ValueKey(widget.configItem['id'] + modelValue),
+            title: '回路',
+            optionsList: widget.configItem['type'] == 'light'
+                ? getTheSerial485Properties(
+                        widget.configItem['Model'].toString())
+                    .where((element) => element['label'].contains('RELAY'))
+                    .toList()
+                : getTheSerial485Properties(
+                    widget.configItem['Model'].toString()),
+            initValue: [widget.configItem['relay']['property'] ?? ''],
+            changeCallBack: (value) =>
+                {widget.configItem['relay']['property'] = value},
+          ),
+      ],
+    );
+  }
+}
+
+class Serial485CustomizedWidget extends StatefulWidget {
+  Serial485CustomizedWidget({super.key, required this.configItem});
+  Map<String, dynamic> configItem;
+  @override
+  State<Serial485CustomizedWidget> createState() =>
+      _Serial485CustomizedWidgetState();
+}
+
+class _Serial485CustomizedWidgetState extends State<Serial485CustomizedWidget> {
+  String busValue = '';
+  var stateTextsState;
+
+  late List<int> stateTextsist;
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    setState(() {
+      busValue = widget.configItem['bus'] == null
+          ? 'busKey'
+          : widget.configItem['bus'].toString();
+      stateTextsState = widget.configItem['serialCommand']['stateTexts'];
+      stateTextsist = Iterable<int>.generate(stateTextsState.length).toList();
+    });
+  }
+
+  changeBus(value) {
+    setState(() {
+      busValue = value;
+    });
+  }
+
+  addItem() {
+    widget.configItem['serialCommand']['stateTexts']
+        .add({"value": 0, "name": "", "tx": "", "timeout": ""});
+    int value = 1;
+    for (var element in widget.configItem['serialCommand']['stateTexts']) {
+      element['value'] = value;
+      value++;
+    }
+    setState(() {
+      stateTextsState = widget.configItem['serialCommand']['stateTexts'];
+      stateTextsist = Iterable<int>.generate(stateTextsState.length).toList();
+    });
+  }
+
+  delectItem(index) {
+    widget.configItem['serialCommand']['stateTexts'].removeAt(index);
+    int value = 1;
+    for (var element in widget.configItem['serialCommand']['stateTexts']) {
+      element['value'] = value;
+      value++;
+    }
+    setState(() {
+      stateTextsState = widget.configItem['serialCommand']['stateTexts'];
+      stateTextsist = Iterable<int>.generate(stateTextsState.length).toList();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Column(
       children: [
         inputSelect(
           isMultiple: false,
-          title: '总线',
-          optionsList: getTheSerial485ByType(widget.configItem['type']),
+          title: '模块/MAC/总线',
+          optionsList: getTheSerial485ByType(''),
           initValue: [widget.configItem['bus'].toString() ?? ''],
           changeCallBack: (value) => {
             if (value != null)
@@ -383,14 +630,126 @@ class _Serial485WidgetState extends State<Serial485Widget> {
               }
           },
         ),
-        inputSelect(
-          key: ValueKey(busValue),
-          isMultiple: false,
-          title: '地址',
-          optionsList: getTheSerial485bus(widget.configItem['bus'].toString()),
-          initValue: [widget.configItem['address'] ?? ''],
-          changeCallBack: (value) => {widget.configItem['address'] = value},
+        SizedBox(
+          width: double.infinity,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text('指令配置'),
+              IconButton(
+                  onPressed: () {
+                    addItem();
+                  },
+                  icon: const Icon(Icons.add))
+            ],
+          ),
         ),
+        Padding(
+            padding: const EdgeInsets.all(15),
+            child: Column(
+              key: ValueKey(
+                  '${widget.configItem['id']}stateTextsist${stateTextsist.length}'),
+              children: [
+                ...stateTextsist.map((item) {
+                  return Padding(
+                      padding: const EdgeInsets.fromLTRB(0, 0, 0, 25),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              children: [
+                                TextFormField(
+                                    autovalidateMode: AutovalidateMode.always,
+                                    initialValue: widget
+                                        .configItem['serialCommand']
+                                            ['stateTexts'][item]['name']
+                                        .toString(),
+                                    decoration: const InputDecoration(
+                                      labelText: '指令名称',
+                                      hintText: "请输入指令名称",
+                                    ),
+                                    validator: (String? value) {
+                                      if (value == null || value.isEmpty) {
+                                        return '请输入';
+                                      } else {
+                                        return null;
+                                      }
+                                    },
+                                    onSaved: (value) {
+                                      widget.configItem['serialCommand']
+                                          ['stateTexts'][item]['name'] = value;
+                                    },
+                                    onChanged: (value) {
+                                      widget.configItem['serialCommand']
+                                          ['stateTexts'][item]['name'] = value;
+                                    }),
+                                TextFormField(
+                                    autovalidateMode: AutovalidateMode.always,
+                                    initialValue: widget
+                                        .configItem['serialCommand']
+                                            ['stateTexts'][item]['tx']
+                                        .toString(),
+                                    decoration: const InputDecoration(
+                                      labelText: '发送字符',
+                                      hintText: "请输入发送字符",
+                                    ),
+                                    validator: (String? value) {
+                                      if (value == null || value.isEmpty) {
+                                        return '请输入';
+                                      } else {
+                                        return null;
+                                      }
+                                    },
+                                    onSaved: (value) {
+                                      widget.configItem['serialCommand']
+                                          ['stateTexts'][item]['tx'] = value;
+                                    },
+                                    onChanged: (value) {
+                                      widget.configItem['serialCommand']
+                                          ['stateTexts'][item]['tx'] = value;
+                                    }),
+                                TextFormField(
+                                    autovalidateMode: AutovalidateMode.always,
+                                    initialValue: widget
+                                        .configItem['serialCommand']
+                                            ['stateTexts'][item]['timeout']
+                                        .toString(),
+                                    keyboardType: TextInputType.number,
+                                    decoration: const InputDecoration(
+                                      labelText: '超时ms',
+                                      hintText: "请输入超时ms",
+                                    ),
+                                    validator: (String? value) {
+                                      if (value == null || value.isEmpty) {
+                                        return '请输入';
+                                      } else {
+                                        return null;
+                                      }
+                                    },
+                                    onSaved: (value) {
+                                      widget.configItem['serialCommand']
+                                              ['stateTexts'][item]['timeout'] =
+                                          value;
+                                    },
+                                    onChanged: (value) {
+                                      widget.configItem['serialCommand']
+                                              ['stateTexts'][item]['timeout'] =
+                                          value;
+                                    }),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                              onPressed: () {
+                                delectItem(item);
+                              },
+                              icon: const Icon(Icons.delete_outlined))
+                        ],
+                      ));
+                }),
+              ],
+            )),
       ],
     );
   }
@@ -426,7 +785,7 @@ class _IoWidgetState extends State<IoWidget> {
         configJson['deviceTypeList'][widget.configItem['type']]['baseObject'];
     return ExpansionPanelList(
         key: ValueKey(widget.configItem['id']),
-        animationDuration: Duration(seconds: 1),
+        animationDuration: const Duration(seconds: 1),
         expansionCallback: (ExpandedKey, isExpanded) {
           if (activeItem == ExpandedKey) {
             change(999);
@@ -438,66 +797,69 @@ class _IoWidgetState extends State<IoWidget> {
           ExpansionPanel(
             canTapOnHeader: true,
             headerBuilder: (BuildContext context, bool isExpanded) {
-              return ListTile(
+              return const ListTile(
                 title: Text("固定属性"),
               );
             },
-            body: Container(
-              child: Column(
-                children: [
-                  if (delayShow)
-                    Padding(
-                        padding: EdgeInsets.fromLTRB(15, 0, 15, 15),
-                        child: TextFormField(
-                            initialValue: widget.configItem['delay'].toString(),
-                            keyboardType: TextInputType.number, //设置键盘为数字
-                            decoration: InputDecoration(
-                              labelText: '运行时间(秒)',
-                              hintText: "请输入运行时间",
-                            ),
-                            validator: (String? value) {
+            body: Column(
+              children: [
+                if (delayShow)
+                  Padding(
+                      padding: const EdgeInsets.fromLTRB(15, 0, 15, 15),
+                      child: TextFormField(
+                          autovalidateMode: AutovalidateMode.always,
+                          initialValue: widget.configItem['delay'].toString(),
+                          keyboardType: TextInputType.number, //设置键盘为数字
+                          decoration: const InputDecoration(
+                            labelText: '运行时间(秒)',
+                            hintText: "请输入运行时间",
+                          ),
+                          validator: (String? value) {
+                            if (value == null || value.isEmpty) {
+                              return '请输入';
+                            } else {
                               return null;
-                            },
-                            onSaved: (value) {
-                              widget.configItem['delay'] = value;
-                            },
-                            onChanged: (value) {
-                              widget.configItem['delay'] = value;
-                            })),
-                  ListView(
-                    shrinkWrap: true, // use it
-                    children: [
-                      ...base.getrequiredList().map<Widget>((item) {
-                        if (widget.configItem[item.key] == null) {
-                          widget.configItem[item.key] = {
-                            "channel": "",
-                            "device": "",
-                            "type": "",
-                            "address": ""
-                          };
-                        }
-                        return Io_InputWidget(
-                            baseItem: item,
-                            configItem: widget.configItem,
-                            showDelect: false,
-                            onDelect: () {});
-                      }).toList()
-                    ],
-                  )
-                ],
-              ),
+                            }
+                          },
+                          onSaved: (value) {
+                            widget.configItem['delay'] = value;
+                          },
+                          onChanged: (value) {
+                            widget.configItem['delay'] = value;
+                          })),
+                ListView(
+                   physics: NeverScrollableScrollPhysics(),
+                  shrinkWrap: true, // use it
+                  children: [
+                    ...base.getrequiredList().map<Widget>((item) {
+                      if (widget.configItem[item.key] == null) {
+                        widget.configItem[item.key] = {
+                          "channel": "",
+                          "device": "",
+                          "type": "",
+                          "address": ""
+                        };
+                      }
+                      return Io_InputWidget(
+                          baseItem: item,
+                          configItem: widget.configItem,
+                          showDelect: false,
+                          onDelect: () {});
+                    }).toList()
+                  ],
+                )
+              ],
             ),
             isExpanded: activeItem == 0,
           ),
           ExpansionPanel(
             canTapOnHeader: true,
             headerBuilder: (BuildContext context, bool isExpanded) {
-              return ListTile(
+              return const ListTile(
                 title: Text("可选属性"),
               );
             },
-            body: Container(
-                child: noRequiredListWeidge(configItem: widget.configItem)),
+            body: noRequiredListWeidge(configItem: widget.configItem),
             isExpanded: activeItem == 1,
           )
         ]);
@@ -526,10 +888,10 @@ class _Io_InputWidgetState extends State<Io_InputWidget> {
       key: ValueKey(widget.configItem['channel']),
       children: [
         ListTile(
-          title: Text("设备属性：" + widget.baseItem.name),
+          title: Text("设备属性：${widget.baseItem.name}"),
           trailing: widget.showDelect == true
               ? IconButton(
-                  icon: Icon(Icons.delete),
+                  icon: const Icon(Icons.delete),
                   color: Colors.white,
                   onPressed: () {
                     widget.onDelect;
@@ -543,7 +905,7 @@ class _Io_InputWidgetState extends State<Io_InputWidget> {
           selectedColor: Colors.white, // 选中时 组件颜色
           iconColor: Colors.white, // icon 颜色
           textColor: Colors.white, // 文本颜色
-          contentPadding: EdgeInsets.all(8), // 内容内边距
+          contentPadding: const EdgeInsets.all(8), // 内容内边距
           enabled: true, // 是否可用,默认为 true
           selected: true, // 是否选中
           autofocus: false, // 是否自动聚焦
@@ -556,7 +918,7 @@ class _Io_InputWidgetState extends State<Io_InputWidget> {
           minLeadingWidth: 20, // 左侧组件 最小宽度
         ),
         Padding(
-            padding: EdgeInsets.fromLTRB(15, 0, 15, 15),
+            padding: const EdgeInsets.fromLTRB(15, 0, 15, 15),
             child: Io_SelectWidget(
                 baseItem: widget.baseItem, configItem: widget.configItem))
       ],
@@ -594,7 +956,7 @@ class _Io_SelectWidgetState extends State<Io_SelectWidget> {
       children: [
         inputSelect(
           isMultiple: false,
-          title: widget.baseItem.name + '模块',
+          title: '${widget.baseItem.name}模块',
           optionsList: IOEnable,
           initValue: [
             widget.configItem[widget.baseItem.key]['device'].toString() ?? ''
@@ -621,7 +983,7 @@ class _Io_SelectWidgetState extends State<Io_SelectWidget> {
         ),
         inputSelect(
           isMultiple: false,
-          title: widget.baseItem.name + '模块类型',
+          title: '${widget.baseItem.name}模块类型',
           optionsList:
               widget.configItem['channel'] == 'IO' ? outputType : BACneType,
           initValue: [widget.configItem[widget.baseItem.key]['type'] ?? ''],
@@ -654,7 +1016,7 @@ class _Io_SelectWidgetState extends State<Io_SelectWidget> {
           inputSelect(
             key: ValueKey(intemType),
             isMultiple: false,
-            title: widget.baseItem.name + '端口',
+            title: '${widget.baseItem.name}端口',
             optionsList: intemType == 'AO' ? AOList : BOList,
             initValue: [
               widget.configItem[widget.baseItem.key]['address'].toString() ?? ''
@@ -674,7 +1036,7 @@ class _Io_SelectWidgetState extends State<Io_SelectWidget> {
                   else
                     {
                       widget.configItem[widget.baseItem.key]['address'] =
-                          value.toString()
+                          int.parse(value.toString())
                     }
                 }
             },
@@ -742,7 +1104,7 @@ class _noRequiredListWeidgeState extends State<noRequiredListWeidge> {
         children: [
           ...base
               .getNotRequiredList()
-              .where((e) => settingProxy.indexOf(e.key) != -1)
+              .where((e) => settingProxy.contains(e.key))
               .map<Widget>((item) {
             return Io_InputWidget(
               baseItem: item,
@@ -753,16 +1115,16 @@ class _noRequiredListWeidgeState extends State<noRequiredListWeidge> {
               },
             );
           }).toList(),
-          if (canAddProxy.length > 0)
+          if (canAddProxy.isNotEmpty)
             Padding(
-              padding: EdgeInsets.all(15),
+              padding: const EdgeInsets.all(15),
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                    minimumSize: Size(double.infinity, 50),
+                    minimumSize: const Size(double.infinity, 50),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30))),
-                icon: Icon(Icons.add),
-                label: Text("添加可选属性"),
+                        borderRadius: BorderRadius.circular(8))),
+                icon: const Icon(Icons.add),
+                label: const Text("添加可选属性"),
                 onPressed: () async {
                   List<Map<String, dynamic>> _options = [];
                   canAddProxy.forEach((element) {

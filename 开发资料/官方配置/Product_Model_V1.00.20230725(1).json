@@ -1,0 +1,1379 @@
+/**********************************
+***********文档信息**********************
+**********************************/
+"fileInform": {
+    "version": "1.00.20230821"
+},
+/*********************************
+****系列产品清单***********
+****"label": app显示标签，对应多语言文件****
+****"name": 唯一属性名称****
+****"unique": “modelAddList”中是否只能存在一个***
+*************************************/
+"productList": [
+    //主模块通道号分配：
+    //NTC10K/DI：CH1~CH3
+    //0~10V输入：CH4
+    //内部温度传感器：CH13
+    //内部湿度传感器：CH14
+    //0~12V输出：CH15~CH16
+    {
+        "label": "mainModelv1",
+        "modelname": "mainModelv1",
+        "tag": [],
+        "property": {
+            "1": {
+                "support": [
+                    {
+                        "label": "1:DI",
+                        "name": "",
+                        "channelType": [
+                            "input",
+                            "1"
+                        ]
+                    },
+                    {
+                        "label": "1:NTC10K type2",
+                        "name": "",
+                        "channelType": [
+                            "input",
+                            "5"
+                        ]
+                    },
+                    {
+                        "label": "1:NTC10K type3",
+                        "name": "",
+                        "channelType": [
+                            "input",
+                            "6"
+                        ]
+                    }
+                ] //包括channelType的类型
+            },
+            "2": {
+                "support": [
+                    {
+                        "label": "2:DI",
+                        "name": "",
+                        "channelType": [
+                            "input",
+                            "1"
+                        ]
+                    },
+                    {
+                        "label": "2:NTC10K type2",
+                        "name": "",
+                        "channelType": [
+                            "input",
+                            "5"
+                        ]
+                    },
+                    {
+                        "label": "2:NTC10K type3",
+                        "name": "",
+                        "channelType": [
+                            "input",
+                            "6"
+                        ]
+                    }
+                ] //包括channelType的类型 
+            },
+            "3": {
+                "support": [
+                    {
+                        "label": "3:0-10V",
+                        "name": "",
+                        "channelType": [
+                            "input",
+                            "2"
+                        ]
+                    }
+                ] //包括channelType的类型
+            },
+            "4": {
+                "support": [
+                    {
+                        "label": "4:AI 0-10V",
+                        "name": "",
+                        "channelType": [
+                            "input",
+                            "2"
+                        ]
+                    }
+                ] //包括channelType的类型
+            },
+            "5": {
+                "support": [
+                    {
+                        "label": "5:AO 0-10V",
+                        "name": "",
+                        "channelType": [
+                            "output",
+                            "2"
+                        ]
+                    }
+                ] //包括channelType的类型
+            },
+            /*************************************
+            **********取消******************/
+            "6": {
+                "support": [
+                    {
+                        "label": "6:AO 0-10V",
+                        "name": "",
+                        "channelType": [
+                            "output",
+                            "2"
+                        ]
+                    }
+                ] //包括channelType的类型
+            },
+            // **************************************/
+            "13": {
+                "support": [
+                    {
+                        "label": "innerT",
+                        "name": "",
+                        "channelType": [
+                            "input",
+                            "14"
+                        ]
+                    }
+                ] //包括channelType的类型
+            }
+            /*************待定******************
+        "14":{
+            "support":[
+                {
+                    "label":"innerRH",
+                    "name":"",
+                    "channelType":["input",15]
+                }
+            ]//包括channelType的类型
+        }
+        ***************************/
+        },
+        "unique": true
+    },
+    //温湿度传感器
+    //温度:CH1
+    //湿度:CH2
+    {
+        "label": "sensorTHv1",
+        "modelname": "sensorTHv1",
+        "tag": [
+            "airTH"
+        ],
+        "property": {
+            "1": {
+                "support": [
+                    {
+                        "label": "Temperature",
+                        "name": "Temperature",
+                        "function":["temperature"],
+                        "channelType": [
+                            "input",
+                            "14"
+                        ]
+                    }
+                ] //包括channelType的类型
+            },
+            "2": {
+                "support": [
+                    {
+                        "label": "Humidity",
+                        "name": "Humidity",
+                        "function":["humidity"],
+                        "channelType": [
+                            "input",
+                            "15"
+                        ]
+                    }
+                ] //包括channelType的类型
+            }
+        },
+        "unique": false
+    },
+    //执行器IO模块
+    //0~10V输入：CH1
+    //0~10V输出：CH2
+    {
+        "label": "actuatorIOModelv1",
+        "modelname": "actuatorIOModelv1",
+        "tag": [
+            "actuator","damper"
+        ],
+        "property": {
+            "1": {
+                "support": [
+                    {
+                        "label": "AI:0-10V",
+                        "name": "AI:0-10V",
+                        "function":["feedback"],
+                        "channelType": [
+                            "input",
+                            "2"
+                        ]
+                    }
+                ] //包括channelType的类型
+            },
+            "2": {
+                "support": [
+                    {
+                        "label": "AO:0-10V",
+                        "name": "AO:0-10V",
+                        "function":["adjustment"],
+                        "channelType": [
+                            "output",
+                            "2"
+                        ]
+                    }
+                ] //包括channelType的类型
+            }
+        },
+        "unique": false
+    },
+    //机电IO模块通道分配：
+    //数字输入DI：CH1~CH4
+    //0~10V输入：CH5
+    //0~10V输出：CH6
+    //继电器输出DO：CH7
+    //有源数字输出DQ（PWM）：CH8~CH11
+    {
+        "label": "machineIOModelv1",
+        "modelname": "machineIOModelv1",
+        "tag": [
+            "fan",
+            "pump"
+        ],
+        "property": {
+            "1": {
+                "support": [
+                    {
+                        "label": "1:DI",
+                        "name": "1:DI",
+                        "function":["running"],
+                        "property": [
+                            "input",
+                            "1"
+                        ]
+                    },
+                ] //包括chanelType的类型
+            },
+            "2": {
+                "support": [
+                    {
+                        "label": "2:DI",
+                        "name": "2:DI",
+                        "function":["fault"],
+                        "property": [
+                            "input",
+                            "1"
+                        ]
+                    },
+                ] //包括chanelType的类型
+            },
+            "3": {
+                "support": [
+                    {
+                        "label": "3:DI",
+                        "name": "3:DI",
+                        "function":["localRemote"],
+                        "property": [
+                            "input",
+                            "1"
+                        ]
+                    },
+                ] //包括chanelType的类型
+            },
+            "4": {
+                "support": [
+                    {
+                        "label": "4:DI",
+                        "name": "4:DI",
+                        "function":[],
+                        "property": [
+                            "input",
+                            "1"
+                        ]
+                    },
+                ] //包括chanelType的类型
+            },
+            "5": {
+                "support": [
+                    {
+                        "label": "5:AI",
+                        "name": "5:AI",
+                        "function":["feedback"],
+                        "property": [
+                            "input",
+                            "2"
+                        ]
+                    },
+                ] //包括chanelType的类型
+            },
+            "6": {
+                "support": [
+                    {
+                        "label": "6:AO",
+                        "name": "6:AO",
+                        "function":["adjustment"],
+                        "property": [
+                            "output",
+                            "2"
+                        ]
+                    },
+                ] //包括chanelType的类型
+            },
+            "7": {
+                "support": [
+                    {
+                        "label": "7:DO",
+                        "name": "7:DO",
+                        "function":["ctrl"],
+                        "property": [
+                            "output",
+                            "1"
+                        ]
+                    },
+                ] //包括chanelType的类型
+            },
+            "8": {
+                "support": [
+                    {
+                        "label": "8:DA",
+                        "name": "8:DA",
+                        "property": [
+                            "output",
+                            "1"
+                        ]
+                    },
+                ] //包括chanelType的类型
+            },
+            "9": {
+                "support": [
+                    {
+                        "label": "9:DA",
+                        "name": "9:DA",
+                        "property": [
+                            "output",
+                            "1"
+                        ]
+                    },
+                ] //包括chanelType的类型
+            },
+            "10": {
+                "support": [
+                    {
+                        "label": "10:DA",
+                        "name": "10:DA",
+                        "property": [
+                            "output",
+                            "1"
+                        ]
+                    },
+                ] //包括chanelType的类型
+            },
+            "11": {
+                "support": [
+                    {
+                        "label": "11:DA",
+                        "name": "11:DA",
+                        "property": [
+                            "output",
+                            "1"
+                        ]
+                    },
+                ] //包括chanelType的类型
+            }
+        },
+        "unique": false
+    }
+]
+/*****************
+所有的通道类型
+输入通道：
+1.DI
+2.0-10V AI
+3.0-20mA AI
+4.4-20mA AI
+5.NTC10k_type2 AI
+6.NTC10k_type3 AI
+7.NTC100k AI
+8.Pt1000 AI
+9.LG-NI1000 AI
+10.2-10V AI
+11.res1
+12.res2
+13.res3
+14.温度 AI
+15.湿度 AI
+16.CO2 AI
+17.空气压力 AI//待定
+*********************
+输出通道：
+1.DO
+2.0-10V AO
+3.4-20mA AO
+4.2-10V AO
+5.0-20mA AO
+6.PWM DOa //待定
+*****************/
+    "channelType": {
+        "input": {
+            //数字输入
+            "1": {
+                "label": "type_DI",
+                "options": [
+                    {
+                        "label": "reverse",
+                        "name": "reverse",
+                        "optionType": "select",
+                        "options": [
+                            false,
+                            true
+                        ]
+                    } //是否取反
+                ]
+            },
+            //0-10V模拟输入
+            "2": {
+                "label": "type_AI_0010V",
+                "options": [
+                    {
+                        "label": "engMax",
+                        "name": "engMax",
+                        "optionType": "number",
+                        "options": 100
+                    }, //工程转换最大值
+                    {
+                        "label": "engMin",
+                        "name": "engMin",
+                        "optionType": "number",
+                        "options": 0
+                    } ///工程转换最小值
+                ]
+            },
+            "3": {
+                "label": "type_AI_0020mA",
+                "options": [
+                    {
+                        "label": "engMax",
+                        "name": "engMax",
+                        "optionType": "number",
+                        "options": 100
+                    }, //工程转换最大值
+                    {
+                        "label": "engMin",
+                        "name": "engMin",
+                        "optionType": "number",
+                        "options": 0
+                    } ///工程转换最小值
+                ]
+            },
+            "4": {
+                "label": "type_AI_0420mA",
+                "options": [
+                    {
+                        "label": "engMax",
+                        "name": "engMax",
+                        "optionType": "number",
+                        "options": 100
+                    }, //工程转换最大值
+                    {
+                        "label": "engMin",
+                        "name": "engMin",
+                        "optionType": "number",
+                        "options": 0
+                    } ///工程转换最小值
+                ]
+            },
+            "5": {
+                "label": "NTC10k_type2"
+            },
+            "6": {
+                "label": "NTC10k_type3"
+            },
+            "7": {
+                "label": "NTC100k"
+            },
+            "8": {
+                "label": "Pt1000"
+            },
+            "9": {
+                "label": "LG-NI1000"
+            },
+            "10": {
+                "label": "type_AI_0210V",
+                "options": [
+                    {
+                        "label": "engMax",
+                        "name": "engMax",
+                        "optionType": "number",
+                        "options": 100
+                    }, //工程转换最大值
+                    {
+                        "label": "engMin",
+                        "name": "engMin",
+                        "optionType": "number",
+                        "options": 0
+                    } ///工程转换最小值
+                ]
+            },
+            "14": {
+                "label": "Temperature",
+                "type": "type_Temperature"
+            },
+            "15": {
+                "label": "Humidity",
+                "type": "type_Humidity"
+            },
+            "16": {
+                "label": "CO2",
+                "type": "type_CO2"
+            }
+        },
+        "output": {
+            "1": {
+                "label": "type_DO",
+                "options": [
+                    {
+                        "label": "reverse",
+                        "name": "reverse",
+                        "optionType": "select",
+                        "options": [
+                            false,
+                            true
+                        ]
+                    } //是否取反
+                ]
+            },
+            "2": {
+                "label": "type_AO_0010V",
+                "options": [
+                    {
+                        "label": "engMax",
+                        "name": "engMax",
+                        "optionType": "number",
+                        "options": 100
+                    }, //工程转换最大值
+                    {
+                        "label": "engMin",
+                        "name": "engMin",
+                        "optionType": "number",
+                        "options": 0
+                    } ///工程转换最小值
+                ]
+            },
+            "3": {
+                "label": "type_AO_0420mA",
+                "options": [
+                    {
+                        "label": "engMax",
+                        "name": "engMax",
+                        "optionType": "number",
+                        "options": 100
+                    }, //工程转换最大值
+                    {
+                        "label": "engMin",
+                        "name": "engMin",
+                        "optionType": "number",
+                        "options": 0
+                    } ///工程转换最小值
+                ]
+            },
+            "4": {
+                "label": "type_AO_0210V",
+                "options": [
+                    {
+                        "label": "engMax",
+                        "name": "engMax",
+                        "optionType": "number",
+                        "options": 100
+                    }, //工程转换最大值
+                    {
+                        "label": "engMin",
+                        "name": "engMin",
+                        "optionType": "number",
+                        "options": 0
+                    } ///工程转换最小值
+                ]
+            },
+            "5": {
+                "label": "type_AO_0020mA",
+                "options": [
+                    {
+                        "label": "engMax",
+                        "name": "engMax",
+                        "optionType": "number",
+                        "options": 100
+                    }, //工程转换最大值
+                    {
+                        "label": "engMin",
+                        "name": "engMin",
+                        "optionType": "number",
+                        "options": 0
+                    } ///工程转换最小值
+                ]
+            }
+        }
+    }
+    //应用可选清单
+    "applicationSelectList": [
+        {
+            "label": "app01-名称",
+            "name": "app01",
+            "description": "" //使用说明
+        },
+        {
+            "label": "app02-名称",
+            "name": "app02",
+            "description": "" //使用说明
+        },
+        {
+            "label": "app03-名称",
+            "name": "app03",
+            "description": "" //使用说明
+        },
+        {
+            "label": "app04-名称",
+            "name": "app04",
+            "description": "" //使用说明
+        },
+        {
+            "label": "app05-名称",
+            "name": "app05",
+            "description": "" //使用说明
+        }
+    ]
+/*******************************************
+****************点位详情信息*****************
+optionType种类：
+1、write_boolean:如on/off等
+2、write_uint:多态，如模式包括制冷、制热、通风等
+3、write_number:数值输入
+4、read_boolean:只读、如on/off等
+5、read_uint:只读多态，如模式包括制冷、制热、通风等
+6、read_number:只读数值
+***********************************
+resolution代表精度，如0表示个位，1表示1位小数
+stepLength代表调节的步长
+**********************************
+defaultValue如空，
+则参考DDS**.json文件中"swInputDefault"或"hwOutputDefault"的"originalValue"的值
+******************************************/
+    "objectDetail": [
+        {
+            "label": "DEV_MC",
+            "properties": {
+                "optionType": "1",
+                "options": {
+                    "0": {
+                        "label": "Off"
+                    },
+                    "1": {
+                        "label": "On"
+                    }
+                },
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SA_T_PID_PGAIN",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SA_T_PID_IGAIN",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SA_T_PID_DGAIN",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SA_T_PID_DB",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "5"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "CV_U_SP",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "CV_L_SP",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SA_P_PID_PGAIN",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SA_P_PID_IGAIN",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SA_P_PID_DGAIN",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SA_P_PID_DB",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SF_FrqU_SP",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "50"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SF_FrqL_SP",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "50"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "RA_CO2_PID_PGAIN",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "RA_CO2_PID_IGAIN",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "RA_CO2_PID_DGAIN",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "RA_CO2_PID_DB",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "FAD_U_SP",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "FAD_L_SP",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "RAD_U_SP",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "RAD_L_SP",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "RAD_Fix",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0.5",
+                    "maxValue": "4"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "DT_S_SP",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "1000"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "DT_AFP_SP",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "1000"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SF_Run",
+            "properties": {
+                "optionType": "4",
+                "options": {
+                    "0": {
+                        "label": "Run"
+                    },
+                    "1": {
+                        "label": "Stop"
+                    }
+                },
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SF_F",
+            "properties": {
+                "optionType": "4",
+                "options": {
+                    "0": {
+                        "label": "Normal"
+                    },
+                    "1": {
+                        "label": "Fault"
+                    }
+                },
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SA_T_SP",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "50"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SA_P_SP",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "1000"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "RA_CO2_SP",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "1000"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "Season_SP",
+            "properties": {
+                "optionType": "1",
+                "options": {
+                    "0": {
+                        "label": "Cooling"
+                    },
+                    "1": {
+                        "label": "Heating"
+                    }
+                },
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "Alarm_Reset",
+            "properties": {
+                "optionType": "1",
+                "options": {
+                    "0": {
+                        "label": "Off"
+                    },
+                    "1": {
+                        "label": "Reset"
+                    }
+                },
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "Alarm",
+            "properties": {
+                "optionType": "4",
+                "options": {
+                    "0": {
+                        "label": "Normal"
+                    },
+                    "1": {
+                        "label": "Alarm"
+                    }
+                },
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "AFP_Alarm",
+            "properties": {
+                "optionType": "4",
+                "options": {
+                    "0": {
+                        "label": "Normal"
+                    },
+                    "1": {
+                        "label": "Fault"
+                    }
+                },
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SA_T",
+            "properties": {
+                "optionType": "6",
+                "options": {
+                    "minValue": "",
+                    "maxValue": ""
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SA_RH",
+            "properties": {
+                "optionType": "6",
+                "options": {
+                    "minValue": "",
+                    "maxValue": ""
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SA_P",
+            "properties": {
+                "optionType": "6",
+                "options": {
+                    "minValue": "",
+                    "maxValue": ""
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "RA_T",
+            "properties": {
+                "optionType": "6",
+                "options": {
+                    "minValue": "",
+                    "maxValue": ""
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "RA_RH",
+            "properties": {
+                "optionType": "6",
+                "options": {
+                    "minValue": "",
+                    "maxValue": ""
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "RA_CO2",
+            "properties": {
+                "optionType": "6",
+                "options": {
+                    "minValue": "",
+                    "maxValue": ""
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SF_CSt",
+            "properties": {
+                "optionType": "1",
+                "options": {
+                    "0": {
+                        "label": "Off"
+                    },
+                    "1": {
+                        "label": "On"
+                    }
+                },
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SF_Frq_Cst",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "50"
+                },
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SF_FrqFB",
+            "properties": {
+                "optionType": "6",
+                "options": {
+                    "minValue": "",
+                    "maxValue": ""
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "CV_Cst",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "CV_FB",
+            "properties": {
+                "optionType": "6",
+                "options": {
+                    "minValue": "",
+                    "maxValue": ""
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "FAD_Cst",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "FAD_FB",
+            "properties": {
+                "optionType": "6",
+                "options": {
+                    "minValue": "",
+                    "maxValue": ""
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "RAD_Cst",
+            "properties": {
+                "optionType": "3",
+                "options": {
+                    "minValue": "0",
+                    "maxValue": "100"
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "RAD_FB",
+            "properties": {
+                "optionType": "6",
+                "options": {
+                    "minValue": "",
+                    "maxValue": ""
+                },
+                "resolution": "1",
+                "stepLength": "1",
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "PFil",
+            "properties": {
+                "optionType": "4",
+                "options": {
+                    "0": {
+                        "label": "Clear"
+                    },
+                    "1": {
+                        "label": "Block"
+                    }
+                },
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SFil",
+            "properties": {
+                "optionType": "4",
+                "options": {
+                    "0": {
+                        "label": "Clear"
+                    },
+                    "1": {
+                        "label": "Block"
+                    }
+                },
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "SF_DP",
+            "properties": {
+                "optionType": "4",
+                "options": {
+                    "0": {
+                        "label": "Non-DP"
+                    },
+                    "1": {
+                        "label": "DP"
+                    }
+                },
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "AFP",
+            "properties": {
+                "optionType": "4",
+                "options": {
+                    "0": {
+                        "label": "Normal"
+                    },
+                    "1": {
+                        "label": "Over cold"
+                    }
+                },
+                "defaultValue": ""
+            }
+        },
+        {
+            "label": "AFP_Enable",
+            "properties": {
+                "optionType": "1",
+                "options": {
+                    "0": {
+                        "label": "Disable"
+                    },
+                    "1": {
+                        "label": "Enable"
+                    }
+                },
+                "defaultValue": ""
+            }
+        }
+    ]

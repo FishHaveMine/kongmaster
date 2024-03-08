@@ -1,3 +1,19 @@
+/*
+ * @Author: FishHaveMine 751174479@qq.com
+ * @Date: 2023-09-26 09:44:41
+ * @LastEditors: FishHaveMine 751174479@qq.com
+ * @LastEditTime: 2024-02-23 11:12:57
+ * @FilePath: /kong_matser/lib/views/page/NFC/nfcConfig/nfcConfigForm.dart
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
+/*
+ * @Author: FishHaveMine 751174479@qq.com
+ * @Date: 2023-09-26 09:44:41
+ * @LastEditors: FishHaveMine 751174479@qq.com
+ * @LastEditTime: 2023-11-29 15:04:19
+ * @FilePath: /kong_matser/lib/views/page/NFC/nfcConfig/nfcConfigForm.dart
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -8,10 +24,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:kong/unit/confirm.dart';
+import 'package:kong/views/page/Bluetooth/wukong/devicePage/page/deviceCard.dart';
+import 'package:kong/views/page/NFC/nfcConfig/tyepLimit.dart';
+import 'package:kong/views/public/DropdownList.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:kong/views/ddsHome.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../unit/style.dart';
 import 'page/ethConfig.dart';
 import 'page/unit.dart';
+import 'share.dart';
 
 class nfcConfigEditForm extends StatefulWidget {
   nfcConfigEditForm({super.key, required this.JsonString});
@@ -33,6 +55,7 @@ class _nfcConfigEditFormState extends State<nfcConfigEditForm> {
         icon: Icon(Icons.settings_applications), label: '配置'),
   ];
 
+  Map<String, dynamic> NFC_APConfig = {};
   @override
   void dispose() {
     super.dispose();
@@ -43,7 +66,10 @@ class _nfcConfigEditFormState extends State<nfcConfigEditForm> {
   @override
   void initState() {
     super.initState();
-    KeyID = DateTime.now().toString();
+    setState(() {
+      KeyID = DateTime.now().toString();
+      NFC_APConfig = json.decode(widget.JsonString);
+    });
     //创建子组件间事件监听
     streamController = StreamController.broadcast();
     streamController.stream.listen((value) {
@@ -52,7 +78,17 @@ class _nfcConfigEditFormState extends State<nfcConfigEditForm> {
       switch (command[0]) {
         case 'isHaveEdit':
           {
-            isHaveEdit.value = true;
+            if (_formKey.currentState!.validate()) {
+              isHaveEdit.value = true;
+            } else {
+              isHaveEdit.value = false;
+            }
+          }
+          break;
+
+        case 'refreshForm':
+          {
+            currentIndex.value++;
           }
           break;
         default:
@@ -86,39 +122,14 @@ class _nfcConfigEditFormState extends State<nfcConfigEditForm> {
     }
   }
 
-  List<String> intSetKeys = [
-    "upflag",
-    "slaveAddr",
-    "TR",
-    "bd",
-    "py",
-    "sb",
-    "rD",
-    "rT",
-    "forceTime",
-    "forceEn",
-    "enable",
-    "intv",
-    "mode"
-  ];
-  List<String> doubleSetKeys = [
-    "temp",
-    "humi",
-    "ai",
-    "ao",
-    "kp",
-    "ki",
-    "kd",
-    "UL",
-    "LL",
-    "DB"
-  ];
   void convert(dynamic object, List<String> intKeys, List<String> doubleKeys) {
     if (object is String) {
       if (intKeys.contains(object)) {
-        object = int.parse(object);
-      } else if (doubleKeys.contains(object)) {
-        object = double.parse(object);
+        object = int.tryParse(object);
+      } else if (doubleKeys.contains(object) ||
+          object.startsWith('AI') ||
+          object.startsWith('AO')) {
+        object = double.tryParse(object);
       }
     } else if (object is List) {
       object.forEach((item) {
@@ -127,12 +138,14 @@ class _nfcConfigEditFormState extends State<nfcConfigEditForm> {
     } else if (object is Map) {
       object.forEach((key, value) {
         if (key is String) {
-          if (intKeys.contains(key)) {
-            object[key] =
-                value.runtimeType == String ? int.parse(value) : value;
-          } else if (doubleKeys.contains(key)) {
-            object[key] =
-                value.runtimeType == String ? double.parse(value) : value;
+          if (intKeys.contains(key) ||
+              key.startsWith('DI') ||
+              key.startsWith('DO')) {
+            object[key] = int.tryParse(value.toString());
+          } else if (doubleKeys.contains(key) ||
+              key.startsWith('AI') ||
+              key.startsWith('AO')) {
+            object[key] = double.tryParse(value.toString());
           } else {
             convert(value, intKeys, doubleKeys);
           }
@@ -141,6 +154,7 @@ class _nfcConfigEditFormState extends State<nfcConfigEditForm> {
     }
   }
 
+  final configController configset = Get.put(configController());
   @override
   Widget build(BuildContext context) {
     // Get MediaQueryData object for current context
@@ -156,7 +170,6 @@ class _nfcConfigEditFormState extends State<nfcConfigEditForm> {
     double contentHeight = screenHeight - appBarHeight;
 
     var start = DateTime.now();
-    NFC_APConfig = json.decode(widget.JsonString);
 
     // 将配置分类组成对应的模块
     var listFromLength = 0;
@@ -168,286 +181,523 @@ class _nfcConfigEditFormState extends State<nfcConfigEditForm> {
     var end = DateTime.now();
     Duration duration = start.difference(end);
 
-    return WillPopScope(
-        onWillPop: () async {
-          //判断是否编辑过
-          if (isHaveEdit.value) {
-            bool isback = await divConfirmDialog(context,
-                confirmDescription: '是否退出当前配置？');
-            if (isback) {
-              if (_formKey.currentState!.validate()) {
-                _formKey.currentState?.save();
+    return GetBuilder<configController>(
+        builder: (_) => WillPopScope(
+            onWillPop: () async {
+              //判断是否编辑过
+              if (isHaveEdit.value) {
+                bool isback = await divConfirmDialog(context,
+                    confirmDescription: '是否退出当前配置？');
+                if (isback) {
+                  // if (_formKey.currentState!.validate()) {
+                  //   _formKey.currentState?.save();
+                  // }
+                  // // 获取当前时间对象
+                  // DateTime now = DateTime.now();
+                  // //获取当前时间的年
+                  // int year = now.year;
+                  // //获取当前时间的月
+                  // String month = TimeCheck(now.month);
+                  // //获取当前时间的日
+                  // String day = TimeCheck(now.day);
+                  // //获取当前时间的时
+                  // String hour = TimeCheck(now.hour);
+                  // //获取当前时间的分
+                  // String minute = TimeCheck(now.minute);
+                  // //获取当前时间的秒
+                  // String millisecond = TimeCheck(now.millisecond);
+                  // NFC_APConfig['uptime'] =
+                  //     "$year$month$day$hour$minute$millisecond";
+
+                  // convert(NFC_APConfig, intSetKeys, doubleSetKeys);
+                  // Get.back(result: jsonEncode(NFC_APConfig));
+                  Get.back(result: 'ddsHome');
+                  return true;
+                } else {
+                  return false;
+                }
+              } else {
+                Get.back(result: 'ddsHome');
+                return true;
               }
-              // 获取当前时间对象
-              DateTime now = DateTime.now();
-              //获取当前时间的年
-              int year = now.year;
-              //获取当前时间的月
-              String month = TimeCheck(now.month);
-              //获取当前时间的日
-              String day = TimeCheck(now.day);
-              //获取当前时间的时
-              String hour = TimeCheck(now.hour);
-              //获取当前时间的分
-              String minute = TimeCheck(now.minute);
-              //获取当前时间的秒
-              String millisecond = TimeCheck(now.millisecond);
-              NFC_APConfig['uptime'] =
-                  "$year$month$day$hour$minute$millisecond";
-              convert(NFC_APConfig, intSetKeys, doubleSetKeys);
-              Get.back(result: jsonEncode(NFC_APConfig));
-            } else {
-              Get.offAll(ddsHome());
-            }
-          } else {
-            Get.offAll(ddsHome());
-          }
-          //拦截
-          return false;
-        },
-        child: Scaffold(
-            key: ValueKey(KeyID),
-            appBar: AppBar(
-                flexibleSpace: Container(
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Color.fromRGBO(29, 94, 141, 1),
-                        Color.fromRGBO(31, 100, 144, 1),
-                      ],
-                    ),
-                  ),
-                ),
-                title: const Text('NFC_Config_ListPageAppBar').tr(),
-                centerTitle: true,
-                actions: []),
-            body: Scaffold(
-                floatingActionButton: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    FloatingActionButton(
-                      heroTag: 'Confirm',
-                      onPressed: () async {},
-                      backgroundColor: Colors.white,
-                      child: const Icon(
-                        Icons.question_mark,
-                        color: Colors.black,
+            },
+            child: Scaffold(
+                key: ValueKey(KeyID),
+                appBar: AppBar(
+                    flexibleSpace: Container(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Color.fromRGBO(29, 94, 141, 1),
+                            Color.fromRGBO(31, 100, 144, 1),
+                          ],
+                        ),
                       ),
                     ),
-                    Padding(
-                      padding: EdgeInsets.all(30.h),
+                    title: const Text('NFC_Config_ListPageAppBar').tr(),
+                    centerTitle: true,
+                    actions: []),
+                body: Scaffold(
+                    floatingActionButton: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        // FloatingActionButton(
+                        //     child: const Icon(Icons.cloud_upload),
+                        //     onPressed: () async {
+                        //       final prefs =
+                        //           await SharedPreferences.getInstance();
+                        //       List<Map<String, dynamic>> _options = [
+                        //         {
+                        //           'label': tr('baseProject'),
+                        //           'name': tr('baseProject'),
+                        //           'value': ''
+                        //         },
+                        //       ];
+                        //       final String? projectListString =
+                        //           prefs.getString('projectList');
+                        //       if (projectListString != null) {
+                        //         for (var projectItem
+                        //             in json.decode(projectListString)) {
+                        //           if (projectItem != null) {
+                        //             _options.add(
+                        //               {
+                        //                 'label': projectItem['name'],
+                        //                 'name': projectItem['name'],
+                        //                 'value': projectItem['id']
+                        //               },
+                        //             );
+                        //           }
+                        //         }
+                        //       }
+
+                        //       final _formModalKey = GlobalKey<FormState>();
+                        //       var editItem = {
+                        //         'deviceName': '',
+                        //         'projectID': '',
+                        //       };
+                        //       bool? isChaneg = await showModalBottomSheet<bool>(
+                        //         backgroundColor:
+                        //             const Color.fromARGB(0, 107, 107, 107),
+                        //         isScrollControlled: true,
+                        //         isDismissible: true,
+                        //         context: context,
+                        //         builder: (BuildContext context) {
+                        //           return SingleChildScrollView(
+                        //               // !important
+                        //               child: Container(
+                        //                   padding: EdgeInsets.only(
+                        //                       bottom: MediaQuery.of(context)
+                        //                           .viewInsets
+                        //                           .bottom), // !important
+                        //                   child: Container(
+                        //                     clipBehavior: Clip.antiAlias,
+                        //                     decoration: const BoxDecoration(
+                        //                       color: Colors.white,
+                        //                       borderRadius: BorderRadius.only(
+                        //                         topLeft: Radius.circular(20.0),
+                        //                         topRight: Radius.circular(20.0),
+                        //                       ),
+                        //                     ),
+                        //                     child: Column(children: [
+                        //                       SizedBox(
+                        //                         height: 250,
+                        //                         child: SingleChildScrollView(
+                        //                             child: Container(
+                        //                           padding: const EdgeInsets.all(
+                        //                               25.0),
+                        //                           child: Form(
+                        //                             key: _formModalKey,
+                        //                             autovalidateMode:
+                        //                                 AutovalidateMode
+                        //                                     .onUserInteraction,
+                        //                             child: Column(
+                        //                               crossAxisAlignment:
+                        //                                   CrossAxisAlignment
+                        //                                       .start,
+                        //                               children: <Widget>[
+                        //                                 SizedBox(
+                        //                                   height: 50,
+                        //                                   child: Row(
+                        //                                     mainAxisAlignment:
+                        //                                         MainAxisAlignment
+                        //                                             .spaceBetween,
+                        //                                     children: [
+                        //                                       Container(
+                        //                                         width: 24,
+                        //                                       ),
+                        //                                       Center(
+                        //                                         child: Text(
+                        //                                           tr('cloudUpload'),
+                        //                                           style: getBottomSheetTitleStyle(
+                        //                                               context),
+                        //                                         ),
+                        //                                       ),
+                        //                                       Container()
+                        //                                     ],
+                        //                                   ),
+                        //                                 ),
+                        //                                 const Divider(
+                        //                                     height: 1.0),
+                        //                                 Padding(
+                        //                                     padding:
+                        //                                         const EdgeInsets
+                        //                                                 .fromLTRB(
+                        //                                             0,
+                        //                                             0,
+                        //                                             0,
+                        //                                             15),
+                        //                                     child:
+                        //                                         TextFormField(
+                        //                                             decoration:
+                        //                                                 InputDecoration(
+                        //                                               labelText:
+                        //                                                   tr('deviceName'),
+                        //                                               hintText:
+                        //                                                   tr("deviceNameTip"),
+                        //                                               focusedBorder:
+                        //                                                   const UnderlineInputBorder(
+                        //                                                       borderSide: BorderSide(color: Color.fromRGBO(0, 0, 0, 0.06))),
+                        //                                               enabledBorder:
+                        //                                                   const UnderlineInputBorder(
+                        //                                                       borderSide: BorderSide(color: Color.fromRGBO(0, 0, 0, 0.06))),
+                        //                                             ),
+                        //                                             onSaved:
+                        //                                                 (value) {
+                        //                                                   editItem['deviceName'] = value!;
+                        //                                                 },
+                        //                                             onChanged:
+                        //                                                 (value) {
+                        //                                                   editItem['deviceName'] = value!;
+                        //                                                 })),
+                        //                                 MyDropdownButtonFormField(
+                        //                                   optionsList: _options,
+                        //                                   initValue: '',
+                        //                                   changeCallBack:
+                        //                                       (value) => {
+                        //                                     if (value != null)
+                        //                                       {editItem['projectID'] = value}
+                        //                                   },
+                        //                                   title: tr(
+                        //                                       'configTableTitle1'),
+                        //                                 ),
+                        //                               ],
+                        //                             ),
+                        //                           ),
+                        //                         )),
+                        //                       ),
+                        //                       Padding(
+                        //                           padding:
+                        //                               const EdgeInsets.all(15),
+                        //                           child: Row(
+                        //                             mainAxisAlignment:
+                        //                                 MainAxisAlignment
+                        //                                     .spaceBetween,
+                        //                             children: [
+                        //                               SizedBox(
+                        //                                   width: 155
+                        //                                       .w, // 宽度值必须设置为double.infinity
+                        //                                   height: 48,
+                        //                                   child: ElevatedButton(
+                        //                                       style:
+                        //                                           ButtonStyle(
+                        //                                               backgroundColor:
+                        //                                                   MaterialStateProperty.all(Colors
+                        //                                                       .white),
+                        //                                               side: MaterialStateProperty.all(BorderSide(
+                        //                                                   width:
+                        //                                                       1,
+                        //                                                   color: Theme.of(context)
+                        //                                                       .colorScheme
+                        //                                                       .secondary)),
+                        //                                               //定义文本的样式 这里设置的文本颜色，但是是不会起作用的
+                        //                                               textStyle: MaterialStateProperty.all(const TextStyle(
+                        //                                                   fontSize:
+                        //                                                       16,
+                        //                                                   color: Color(
+                        //                                                       0xFF12507B))),
+                        //                                               foregroundColor: MaterialStateProperty.all(Theme.of(context)
+                        //                                                   .colorScheme
+                        //                                                   .secondary),
+                        //                                               // 设置按钮圆角大小
+                        //                                               shape: MaterialStateProperty.all(const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(8))))),
+                        //                                       onPressed: () {
+                        //                                         Navigator.of(
+                        //                                                 context)
+                        //                                             .pop(false);
+                        //                                       },
+                        //                                       child: const Text('cancel').tr())),
+                        //                               SizedBox(
+                        //                                   width: 155
+                        //                                       .w, // 宽度值必须设置为double.infinity
+                        //                                   height: 48,
+                        //                                   child: ElevatedButton(
+                        //                                       style:
+                        //                                           ButtonStyle(
+                        //                                               backgroundColor: MaterialStateProperty.all(Theme.of(
+                        //                                                       context)
+                        //                                                   .colorScheme
+                        //                                                   .secondary),
+                        //                                               //定义文本的样式 这里设置的文本颜色，但是是不会起作用的
+                        //                                               textStyle: MaterialStateProperty.all(const TextStyle(
+                        //                                                   fontSize:
+                        //                                                       16)),
+                        //                                               // 设置按钮圆角大小
+                        //                                               shape: MaterialStateProperty.all(const RoundedRectangleBorder(
+                        //                                                   borderRadius: BorderRadius.all(Radius.circular(
+                        //                                                       8))))),
+                        //                                       onPressed: () {
+                        //                                         if (_formKey
+                        //                                             .currentState!
+                        //                                             .validate()) {
+                        //                                           _formKey
+                        //                                               .currentState
+                        //                                               ?.save();
+                        //                                           print(editItem);
+                        //                                           Navigator.of(
+                        //                                                   context)
+                        //                                               .pop(
+                        //                                                   true);
+                        //                                         }
+                        //                                       },
+                        //                                       child: const Text(
+                        //                                               'determine')
+                        //                                           .tr()))
+                        //                             ],
+                        //                           ))
+                        //                     ]),
+                        //                   )));
+                        //         },
+                        //       );
+                        //     }),
+                        // Padding(
+                        //   padding: EdgeInsets.all(30.h),
+                        // ),
+                      ],
                     ),
-                  ],
-                ),
-                body: Obx(() => Container(
-                            height: contentHeight,
-                            child: SingleChildScrollView(
-                                child: Container(
-                              padding: EdgeInsets.fromLTRB(25, 25, 25, 25),
-                              key: ValueKey('body$KeyID'),
-                              color: Theme.of(context).backgroundColor,
-                              child: Form(
-                                key: _formKey,
-                                autovalidateMode:
-                                    AutovalidateMode.onUserInteraction,
-                                child: Column(
+                    body: Obx(
+                      () => Container(
+                          height: contentHeight,
+                          child: SingleChildScrollView(
+                              child: Container(
+                            padding: const EdgeInsets.fromLTRB(25, 25, 25, 25),
+                            key: ValueKey('body$KeyID'),
+                            color: Theme.of(context).backgroundColor,
+                            child: Form(
+                              key: _formKey,
+                              autovalidateMode:
+                                  AutovalidateMode.onUserInteraction,
+                              child: Column(
                                   key: ValueKey(currentIndex.value),
                                   crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [...eth_page(
-                                      NFC_APConfig, context, streamController),
-                                      Container(
-                                        padding: EdgeInsets.fromLTRB(0, 36, 0, 0),
-                              width: 375.w - 30 - 30,
-                              child: SizedBox(
-                                  width: 375.w - 30 - 30,
-                                  child: SizedBox(
-                                    height: 48,
-                                    child: ElevatedButton(
-                                        style: ButtonStyle(
-                                            backgroundColor: isHaveEdit.value
-                                                ? MaterialStateProperty.all(
-                                                    Theme.of(context)
-                                                        .colorScheme
-                                                        .secondary,
-                                                  )
-                                                : MaterialStateProperty.all(
-                                                    Theme.of(context)
-                                                        .disabledColor),
-                                            //定义文本的样式 这里设置的文本颜色，但是是不会起作用的
-                                            textStyle:
-                                                MaterialStateProperty.all(
-                                                    const TextStyle(
-                                                        fontSize: 16)),
-                                            // 设置按钮圆角大小
-                                            shape: MaterialStateProperty.all(
-                                                const RoundedRectangleBorder(
-                                                    borderRadius:
-                                                        BorderRadius.all(
-                                                            Radius.circular(
-                                                                8))))),
-                                        onPressed: () async {
-                                          //判断是否编辑过
-                                          if (isHaveEdit.value) {
-                                            AlertDialog alert = AlertDialog(
-                                              title: const Text(""), // 标题
-                                              titlePadding:
-                                                  const EdgeInsets.fromLTRB(
-                                                      0, 0, 0, 0), // 标题外间距
-                                              // 标题样式 TextStyle
-                                              titleTextStyle: const TextStyle(
-                                                color: Colors.blue,
-                                                fontSize: 25,
-                                              ),
-                                              contentPadding:
-                                                  const EdgeInsets.all(
-                                                      15), // 内容外间距
-                                              // 内容样式 TextStyle
-                                              contentTextStyle: const TextStyle(
-                                                color: Color.fromRGBO(
-                                                    38, 38, 38, 1),
-                                                fontSize: 16,
-                                              ),
-                                              // 内容控件
-                                              content: SizedBox(
-                                                width: 320.w,
-                                                height: 50.h,
-                                                child: Column(
-                                                  children: const [
-                                                    Padding(
-                                                      padding:
-                                                          EdgeInsets.all(15),
-                                                    ),
-                                                    Text("是否完成编辑？"),
-                                                  ],
-                                                ),
-                                              ),
+                                  children: [
+                                    if (NFC_APConfig != null)
+                                      ...eth_page(NFC_APConfig, context,
+                                          streamController, configset),
+                                    Container(
+                                        padding: const EdgeInsets.fromLTRB(
+                                            0, 36, 0, 0),
+                                        width: 375.w - 30 - 30,
+                                        child: SizedBox(
+                                            width: 375.w - 30 - 30,
+                                            child: SizedBox(
+                                              height: 48,
+                                              child: ElevatedButton(
+                                                  style: ButtonStyle(
+                                                      backgroundColor: isHaveEdit
+                                                              .value
+                                                          ? MaterialStateProperty
+                                                              .all(
+                                                              Theme.of(context)
+                                                                  .colorScheme
+                                                                  .secondary,
+                                                            )
+                                                          : MaterialStateProperty.all(
+                                                              Theme.of(context)
+                                                                  .disabledColor),
+                                                      //定义文本的样式 这里设置的文本颜色，但是是不会起作用的
+                                                      textStyle:
+                                                          MaterialStateProperty
+                                                              .all(const TextStyle(
+                                                                  fontSize:
+                                                                      16)),
+                                                      // 设置按钮圆角大小
+                                                      shape: MaterialStateProperty.all(
+                                                          const RoundedRectangleBorder(
+                                                              borderRadius:
+                                                                  BorderRadius.all(
+                                                                      Radius.circular(
+                                                                          8))))),
+                                                  onPressed: () async {
+                                                    if (_formKey.currentState!
+                                                        .validate()) {
+                                                      _formKey.currentState
+                                                          ?.save();
 
-                                              backgroundColor:
-                                                  Colors.white, // 背景色
+                                                      //判断是否编辑过
+                                                      if (isHaveEdit.value) {
+                                                        AlertDialog alert =
+                                                            AlertDialog(
+                                                          title: const Text(
+                                                              ""), // 标题
+                                                          titlePadding:
+                                                              const EdgeInsets
+                                                                      .fromLTRB(
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  0), // 标题外间距
+                                                          // 标题样式 TextStyle
+                                                          titleTextStyle:
+                                                              const TextStyle(
+                                                            color: Colors.blue,
+                                                            fontSize: 25,
+                                                          ),
+                                                          contentPadding:
+                                                              const EdgeInsets
+                                                                      .all(
+                                                                  15), // 内容外间距
+                                                          // 内容样式 TextStyle
+                                                          contentTextStyle:
+                                                              const TextStyle(
+                                                            color:
+                                                                Color.fromRGBO(
+                                                                    38,
+                                                                    38,
+                                                                    38,
+                                                                    1),
+                                                            fontSize: 16,
+                                                          ),
+                                                          // 内容控件
+                                                          content: SizedBox(
+                                                            width: 320.w,
+                                                            height: 50.h,
+                                                            child: Column(
+                                                              children: const [
+                                                                Padding(
+                                                                  padding:
+                                                                      EdgeInsets
+                                                                          .all(
+                                                                              15),
+                                                                ),
+                                                                Text("是否完成编辑？"),
+                                                              ],
+                                                            ),
+                                                          ),
+elevation: 0,
+                                                          backgroundColor:
+                                                              Colors
+                                                                  .white, // 背景色
 
-                                              actionsPadding:
-                                                  const EdgeInsets.all(
-                                                      15), // 事件子控件间距
-                                              // 事件子控件
-                                              actions: [
-                                                Row(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment
-                                                          .spaceBetween,
-                                                  children: [
-                                                    SizedBox(
-                                                        width: 120
-                                                            .w, // 宽度值必须设置为double.infinity
-                                                        height: 40.h,
-                                                        child: ElevatedButton(
-                                                            style: ButtonStyle(
-                                                                backgroundColor:
-                                                                    MaterialStateProperty.all(Colors
-                                                                        .white),
-                                                                side: MaterialStateProperty.all(BorderSide(
-                                                                    width: 1,
-                                                                    color: Theme.of(context)
-                                                                        .colorScheme
-                                                                        .secondary)),
-                                                                //定义文本的样式 这里设置的文本颜色，但是是不会起作用的
-                                                                textStyle: MaterialStateProperty.all(const TextStyle(
-                                                                    fontSize:
-                                                                        16,
-                                                                    color: Color(
-                                                                        0xFF12507B))),
-                                                                foregroundColor:
-                                                                    MaterialStateProperty.all(Theme.of(context)
-                                                                        .colorScheme
-                                                                        .secondary),
-                                                                // 设置按钮圆角大小
-                                                                shape: MaterialStateProperty.all(const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(8))))),
-                                                            onPressed: () {
-                                                              Navigator.of(
-                                                                      context)
-                                                                  .pop(false);
-                                                            },
-                                                            child: const Text("取消"))),
-                                                    SizedBox(
-                                                        width: 120
-                                                            .w, // 宽度值必须设置为double.infinity
-                                                        height: 40.h,
-                                                        child: ElevatedButton(
-                                                            style: ButtonStyle(
-                                                                backgroundColor:
-                                                                    MaterialStateProperty.all(Theme.of(
-                                                                            context)
-                                                                        .colorScheme
-                                                                        .secondary),
-                                                                //定义文本的样式 这里设置的文本颜色，但是是不会起作用的
-                                                                textStyle: MaterialStateProperty.all(
-                                                                    const TextStyle(
-                                                                        fontSize:
-                                                                            16)),
-                                                                // 设置按钮圆角大小
-                                                                shape: MaterialStateProperty.all(const RoundedRectangleBorder(
-                                                                    borderRadius:
-                                                                        BorderRadius.all(Radius.circular(
-                                                                            8))))),
-                                                            onPressed: () {
-                                                              Navigator.of(
-                                                                      context)
-                                                                  .pop(true);
-                                                            },
-                                                            child: const Text(
-                                                                "确定")))
-                                                  ],
-                                                )
-                                              ],
-                                              // shape 形状
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(15),
-                                                side: const BorderSide(
-                                                  color: Colors.transparent,
-                                                  width: 1,
-                                                ),
-                                              ),
-                                            );
-                                            ;
-                                            if (_formKey.currentState!
-                                                .validate()) {
-                                              _formKey.currentState?.save();
-                                            }
-                                            // 获取当前时间对象
-                                            DateTime now = DateTime.now();
-                                            //获取当前时间的年
-                                            int year = now.year;
-                                            //获取当前时间的月
-                                            String month = TimeCheck(now.month);
-                                            //获取当前时间的日
-                                            String day = TimeCheck(now.day);
-                                            //获取当前时间的时
-                                            String hour = TimeCheck(now.hour);
-                                            //获取当前时间的分
-                                            String minute =
-                                                TimeCheck(now.minute);
-                                            //获取当前时间的秒
-                                            String millisecond =
-                                                TimeCheck(now.millisecond);
-                                            NFC_APConfig['uptime'] =
-                                                "$year$month$day$hour$minute$millisecond";
+                                                          actionsPadding:
+                                                              const EdgeInsets
+                                                                      .all(
+                                                                  15), // 事件子控件间距
+                                                          // 事件子控件
+                                                          actions: [
+                                                            Row(
+                                                              mainAxisAlignment:
+                                                                  MainAxisAlignment
+                                                                      .spaceBetween,
+                                                              children: [
+                                                                SizedBox(
+                                                                    width: 120
+                                                                        .w, // 宽度值必须设置为double.infinity
+                                                                    height:
+                                                                        40.h,
+                                                                    child: ElevatedButton(
+                                                                        style: ButtonStyle(
+                                                                            backgroundColor: MaterialStateProperty.all(Colors.white),
+                                                                            side: MaterialStateProperty.all(BorderSide(width: 1, color: Theme.of(context).colorScheme.secondary)),
+                                                                            //定义文本的样式 这里设置的文本颜色，但是是不会起作用的
+                                                                            textStyle: MaterialStateProperty.all(const TextStyle(fontSize: 16, color: Color(0xFF12507B))),
+                                                                            foregroundColor: MaterialStateProperty.all(Theme.of(context).colorScheme.secondary),
+                                                                            // 设置按钮圆角大小
+                                                                            shape: MaterialStateProperty.all(const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(8))))),
+                                                                        onPressed: () {
+                                                                          Navigator.of(context)
+                                                                              .pop(false);
+                                                                        },
+                                                                        child: const Text("取消"))),
+                                                                SizedBox(
+                                                                    width: 120
+                                                                        .w, // 宽度值必须设置为double.infinity
+                                                                    height:
+                                                                        40.h,
+                                                                    child: ElevatedButton(
+                                                                        style: ButtonStyle(
+                                                                            backgroundColor: MaterialStateProperty.all(Theme.of(context).colorScheme.secondary),
+                                                                            //定义文本的样式 这里设置的文本颜色，但是是不会起作用的
+                                                                            textStyle: MaterialStateProperty.all(const TextStyle(fontSize: 16)),
+                                                                            // 设置按钮圆角大小
+                                                                            shape: MaterialStateProperty.all(const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(8))))),
+                                                                        onPressed: () {
+                                                                          Navigator.of(context)
+                                                                              .pop(true);
+                                                                        },
+                                                                        child: const Text("确定")))
+                                                              ],
+                                                            )
+                                                          ],
+                                                          // shape 形状
+                                                          shape:
+                                                              RoundedRectangleBorder(
+                                                            borderRadius:
+                                                                BorderRadius
+                                                                    .circular(
+                                                                        15),
+                                                            side:
+                                                                const BorderSide(
+                                                              color: Colors
+                                                                  .transparent,
+                                                              width: 1,
+                                                            ),
+                                                          ),
+                                                        );
 
-                                            convert(NFC_APConfig, intSetKeys,
-                                                doubleSetKeys);
-                                            Get.back(
-                                                result:
-                                                    jsonEncode(NFC_APConfig));
-                                          }
-                                        },
-                                        child: const Text("写入配置")),
-                                  )))
-                                ]),
-                              ),
-                            ))),
-                      )
-                    )));
+                                                        // 获取当前时间对象
+                                                        DateTime now =
+                                                            DateTime.now();
+                                                        //获取当前时间的年
+                                                        int year = now.year;
+                                                        //获取当前时间的月
+                                                        String month =
+                                                            TimeCheck(
+                                                                now.month);
+                                                        //获取当前时间的日
+                                                        String day =
+                                                            TimeCheck(now.day);
+                                                        //获取当前时间的时
+                                                        String hour =
+                                                            TimeCheck(now.hour);
+                                                        //获取当前时间的分
+                                                        String minute =
+                                                            TimeCheck(
+                                                                now.minute);
+                                                        //获取当前时间的秒
+                                                        String millisecond =
+                                                            TimeCheck(now
+                                                                .millisecond);
+                                                        NFC_APConfig['uptime'] =
+                                                            "$year$month$day$hour$minute$millisecond";
+
+                                                        convert(
+                                                            NFC_APConfig,
+                                                            intSetKeys,
+                                                            doubleSetKeys);
+                                                        Get.back(
+                                                            result: jsonEncode(
+                                                                NFC_APConfig));
+                                                      }
+                                                    }
+                                                  },
+                                                  child: const Text("写入配置")),
+                                            )))
+                                  ]),
+                            ),
+                          ))),
+                    )))));
   }
 }
 

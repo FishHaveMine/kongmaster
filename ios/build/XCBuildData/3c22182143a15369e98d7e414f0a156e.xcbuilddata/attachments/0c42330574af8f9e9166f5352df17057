@@ -1,0 +1,15 @@
+{
+  "" : {
+    "const-values" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/wifi_iot.build/Objects-normal/arm64/wifi_iot-master.swiftconstvalues",
+    "dependencies" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/wifi_iot.build/Objects-normal/arm64/wifi_iot-master.d",
+    "diagnostics" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/wifi_iot.build/Objects-normal/arm64/wifi_iot-master.dia",
+    "emit-module-dependencies" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/wifi_iot.build/Objects-normal/arm64/wifi_iot-master-emit-module.d",
+    "emit-module-diagnostics" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/wifi_iot.build/Objects-normal/arm64/wifi_iot-master-emit-module.dia",
+    "swift-dependencies" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/wifi_iot.build/Objects-normal/arm64/wifi_iot-master.swiftdeps"
+  },
+  "/Users/hanlifeng/Public/flutter/flutter/.pub-cache/hosted/pub.flutter-io.cn/wifi_iot-0.3.18/ios/Classes/SwiftWifiIotPlugin.swift" : {
+    "index-unit-output-path" : "/Pods.build/Release-iphoneos/wifi_iot.build/Objects-normal/arm64/SwiftWifiIotPlugin.o",
+    "llvm-bc" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/wifi_iot.build/Objects-normal/arm64/SwiftWifiIotPlugin.bc",
+    "object" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/wifi_iot.build/Objects-normal/arm64/SwiftWifiIotPlugin.o"
+  }
+}

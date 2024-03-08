@@ -1,32 +1,46 @@
 // ignore_for_file: unnecessary_new
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:kong/GetxController/index.dart';
 import 'package:kong/globalData.dart';
 import 'package:kong/unit/style.dart';
 import 'package:kong/views/ddsHome.dart';
 import 'package:kong/views/login.dart';
+import 'package:kong/views/page/UserCenter/userCenter.dart';
 import 'package:kong/views/wukongHome.dart';
 import 'package:provider/provider.dart';
 import '../GetxController/pageStatus.dart';
+import 'mockData/wukongMockDate.dart';
+import 'page/Bluetooth/wukong/deviceConfig.dart';
 import 'public/function/index.dart';
+
 // ignore: camel_case_types
 class welcomePgae extends StatefulWidget {
   const welcomePgae({super.key});
   @override
   State<welcomePgae> createState() => _welcomePgaeState();
 }
+
 // ignore: camel_case_types
 class _welcomePgaeState extends State<welcomePgae> {
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
+    getAppVersion(context);
   }
+
   @override
   Widget build(BuildContext context) {
     context.read<GlobalData>().initLogin();
+
     return Scaffold(
         body: Stack(
       children: [
@@ -35,7 +49,7 @@ class _welcomePgaeState extends State<welcomePgae> {
           top: 0.h,
           child: Container(
             width: 375.w,
-            height: 281,
+            height: 281 + 44,
             decoration: const BoxDecoration(
               image: DecorationImage(
                   image: AssetImage('images/BG.png'), fit: BoxFit.cover),
@@ -44,7 +58,7 @@ class _welcomePgaeState extends State<welcomePgae> {
         ),
         Positioned(
             left: 30.w,
-            top: 42,
+            top: 42 + 44,
             child: Container(
               width: 315.w,
               height: 600.h,
@@ -57,23 +71,32 @@ class _welcomePgaeState extends State<welcomePgae> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Padding(
-                    padding: EdgeInsets.fromLTRB(0, 0, 0, 16.h),
+                    padding: const EdgeInsets.fromLTRB(0, 0, 0, 16),
                     child: Wrap(
                       children: [
-                        Container(
-                          width: 52.w,
-                          height: 52.w,
-                          decoration: BoxDecoration(
-                              color: Colors.white,
-                              border: Border.all(
-                                color: Colors.white,
-                                width: 1,
-                              ),
-                              image: const DecorationImage(
-                                  image: AssetImage('images/public/kong.png'),
-                                  fit: BoxFit.cover),
-                              shape: BoxShape.circle),
-                        ),
+                        GestureDetector(
+                            onTap: () async {
+                              // Get.to(userPage(showBack:true));
+                              Navigator.of(context).push(
+                                CupertinoPageRoute(
+                                  builder: (context) =>
+                                      userPage(showBack: true),
+                                ),
+                              );
+                            },
+                            child: Container(
+                              width: 52.w,
+                              height: 52.w,
+                              decoration: const BoxDecoration(
+                                  color: Colors.white,
+                                  border: null,
+                                  image: DecorationImage(
+                                      alignment:Alignment.bottomCenter,
+                                      image:
+                                          AssetImage('images/public/kongSmall.png'),
+                                      fit: BoxFit.cover),
+                                  shape: BoxShape.circle),
+                            )),
                         // SizedBox(
                         //   width: 200.w,
                         //   height: 60.w,
@@ -87,14 +110,14 @@ class _welcomePgaeState extends State<welcomePgae> {
                     ),
                   ),
                   Padding(
-                    padding: EdgeInsets.fromLTRB(0, 0, 0, 8.h),
+                    padding: const EdgeInsets.fromLTRB(0, 0, 0, 8),
                     child: Text(
                       "welcomeTip1",
                       style: getTitleStyle(context),
                     ).tr(),
                   ),
                   Padding(
-                    padding: EdgeInsets.fromLTRB(0, 0, 0, 20.h),
+                    padding: const EdgeInsets.fromLTRB(0, 0, 0, 20),
                     child: Text("welcomeTip2",
                             style: TextStyle(
                                 // 文字颜色
@@ -134,12 +157,14 @@ class _welcomePgaeState extends State<welcomePgae> {
             )),
         if (!context.watch<GlobalData>().isLogin)
           Positioned(
-            right: 24.w,
-            top: 40,
+            right: 5.w,
+            top: 60,
             child: TextButton(
               onPressed: () {
-                Get.to(const loginWeb())!
-                    .then((value) => {context.read<GlobalData>().initLogin()});
+                Get.to(const loginWeb())!.then((value) => {
+                      getAppVersion(context),
+                      context.read<GlobalData>().initLogin()
+                    });
               },
               child: const Text(
                 'self.login',
@@ -147,29 +172,51 @@ class _welcomePgaeState extends State<welcomePgae> {
               ).tr(),
             ),
           ),
-         if (context.watch<GlobalData>().isLogin)
+        if (context.watch<GlobalData>().isLogin)
           Positioned(
-            right: 24.w,
-            top: 40,
+            right: 5.w,
+            top: 60,
             child: IconButton(
               onPressed: () {
-               loadTheBaseMsg(context);
+                AwesomeDialog(
+                  context: context,
+                  animType: AnimType.SCALE,
+                  dialogType: DialogType.INFO,
+                  dismissOnTouchOutside: false,
+                  body: const Padding(
+                    padding: EdgeInsets.all(15),
+                    child: Center(
+                      child: Text('是否重新加载配置文件？'),
+                    ),
+                  ),
+                  title: '',
+                  desc: '',
+                  btnCancelText: '取消',
+                  btnCancelOnPress: () => {},
+                  btnOkText: '确认',
+                  btnOkOnPress: () async =>
+                      { await getAppVersion(context), loadTheBaseMsg(context)},
+                ).show();
               },
-              icon: Icon(Icons.refresh,color: Colors.white,),
+              icon: const Icon(
+                Icons.refresh,
+                color: Colors.white,
+              ),
             ),
           ),
         Positioned(
           right: 15.w,
           bottom: 5.h,
           child: Text(
-            'v  '+version,
-            style: TextStyle(color: Colors.black, fontSize: 12),
+            'v  $version$versionTime',
+            style: const TextStyle(color: Colors.black, fontSize: 12),
           ),
         )
       ],
     ));
   }
 }
+
 class _cardPage extends StatelessWidget {
   _cardPage({
     super.key,
@@ -177,6 +224,7 @@ class _cardPage extends StatelessWidget {
   });
   late final VoidCallback onBack;
   List<String> deviceType = ['DDS', 'WUKONG'];
+  // List<String> deviceType = ['DDS'];
   List<Widget> _deviceTypePage(context) {
     List<Widget> list = [];
     for (int index = 0; index < deviceType.length; index++) {
@@ -186,7 +234,7 @@ class _cardPage extends StatelessWidget {
             borderRadius: BorderRadius.all(Radius.circular(8.0)),
           ),
           shadowColor: Theme.of(context).shadowColor, // 阴影颜色
-          elevation: 8, // 阴影高度
+          elevation: 3, // 阴影高度
           borderOnForeground: true, // 是否在 child 前绘制 border，默认为 true
           margin: const EdgeInsets.fromLTRB(5, 5, 5, 25), // 外边距
           child: SizedBox(
@@ -195,28 +243,48 @@ class _cardPage extends StatelessWidget {
               child: Wrap(
                 children: [
                   GestureDetector(
-                    onTap: () {
+                    onTap: () async {
                       if (!Provider.of<GlobalData>(context, listen: false)
                           .isLogin) {
-                        Get.to(const loginWeb());
+                        Get.to(const loginWeb())!.then((value) => {
+                              getAppVersion(context),
+                              context.read<GlobalData>().initLogin()
+                            });
                         return;
                       } else {
                         var toPage;
                         switch (index) {
                           case 0:
                             Get.put(pageStatusController()).setPageStatus(0);
-                            toPage = ddsHome();
+                            toPage = const ddsHome();
                             break;
                           case 1:
-                            toPage = HomePage();
+                            toPage = const FlutterBlueApp();
                             break;
                           case 2:
                             Get.put(pageStatusController()).setPageStatus(1);
-                            toPage = ddsHome();
+                            toPage = const ddsHome();
                             break;
                           default:
                         }
+
                         Get.to(toPage)!.then((value) => onBack());
+
+                        // await Navigator.of(context).push(
+                        //   CupertinoPageRoute(
+                        //     builder: (context) => toPage,
+                        //   ),
+                        // );
+                        // onBack();
+                        // if (index == 1) {
+                        //   var mockDate = wukong_mockDate;
+                        //   Get.put(deviceConfigController())
+                        //       .saveTheConfig(mockDate);
+                        //   var dataBack = await Get.to(RegisterFormGetx());
+                        //   print(dataBack);
+                        // } else {
+                        //   Get.to(toPage)!.then((value) => onBack());
+                        // }
                       }
                     },
                     child: Container(
@@ -305,7 +373,9 @@ class _cardPage extends StatelessWidget {
                                         Radius.circular(14.0)),
                                     //设置四周边框
                                     border: new Border.all(
-                                        width: 1, color: Theme.of(context).dividerColor),
+                                        width: 1,
+                                        color:
+                                            const Color.fromARGB(40, 0, 0, 0)),
                                   ),
                                   child: Center(
                                     child: Wrap(
@@ -319,7 +389,8 @@ class _cardPage extends StatelessWidget {
                                                       TextDirection.rtl,
                                                   style: TextStyle(
                                                       // 文字颜色
-                                                      fontFamily: 'PingFangSC-Regular',
+                                                      fontFamily:
+                                                          'PingFangSC-Regular',
                                                       color: Theme.of(context)
                                                           .primaryColor,
                                                       // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
@@ -373,21 +444,21 @@ class _cardPage extends StatelessWidget {
                               child: Center(
                                 child: Image.asset(
                                   'images/public/${deviceType[index]}.png',
-                                  height: deviceType[index] == 'DDS'? 65 : 50,
+                                  height: deviceType[index] == 'DDS' ? 65 : 50,
                                 ),
                               ),
                             )),
                         Positioned(
-                            left: 40.w,
-                            bottom: 20,
+                            left: 45.w,
+                            bottom: 10,
                             child: Container(
                               width: 40.w,
                               height: 0,
                               decoration: const BoxDecoration(
-                                color: Color(0xFFD8D8D8),
+                                color: Color.fromARGB(255, 249, 249, 249),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Color(0xFFD8D8D8), // 阴影的颜色
+                                    color: Color.fromRGBO(154, 154, 154, 0.58), // 阴影的颜色
                                     offset: Offset(0, -10), // 阴影与容器的距离
                                     blurRadius: 5.0, // 高斯的标准偏差与盒子的形状卷积。
                                     spreadRadius: 1.0, // 在应用模糊之前，框应该膨胀的量。
@@ -403,8 +474,13 @@ class _cardPage extends StatelessWidget {
     }
     return list;
   }
+
   @override
   Widget build(BuildContext context) {
+    // if (Platform.isAndroid) {
+    //   deviceType = ['DDS', 'WUKONG'];
+    // }
+    // deviceType = ['DDS'];
     return SizedBox(
         width: 345.w,
         height: 600.h - 100.h - 280,

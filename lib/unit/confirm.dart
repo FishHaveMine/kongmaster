@@ -7,14 +7,14 @@ confirmDialog(BuildContext context, String tiptitle, String tipcontent,
     VoidCallback submitFunction) {
   // set up the buttons
   Widget cancelButton = TextButton(
-    child: Text("determine").tr(),
+    child: const Text("determine").tr(),
     onPressed: () {
       submitFunction();
       Navigator.pop(context);
     },
   );
   Widget continueButton = TextButton(
-    child: Text("cancel").tr(),
+    child: const Text("cancel").tr(),
     onPressed: () {
       Navigator.pop(context);
     },
@@ -49,34 +49,22 @@ Future<bool> divConfirmDialog(
   AlertDialog alert = AlertDialog(
     title: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
       Text(confirmTitle),
-      GestureDetector(
-          child: Hero(
-            tag: 'hero-page-child',
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(0, 8, 15, 8),
-              child: Icon(
-                Icons.close,
-                color: Color.fromRGBO(204, 204, 204, 1),
-                size: 14,
-              ),
-            ),
-          ),
-          onTap: () => Navigator.of(context).pop(false))
     ]),
-    titlePadding: EdgeInsets.fromLTRB(15, 15, 0, 0), // 标题外间距
+    titlePadding: const EdgeInsets.fromLTRB(15, 15, 0, 0), // 标题外间距
     // 标题样式 TextStyle
-    titleTextStyle: TextStyle(
+    titleTextStyle: const TextStyle(
       color: Color.fromRGBO(38, 38, 38, 1),
       fontSize: 18,
     ),
-    contentPadding: EdgeInsets.all(15), // 内容外间距
+    contentPadding: const EdgeInsets.all(15), // 内容外间距
     // 内容样式 TextStyle
-    contentTextStyle: TextStyle(
+    contentTextStyle: const TextStyle(
       color: Color.fromRGBO(38, 38, 38, 1),
       fontSize: 16,
     ),
+    elevation: 0,
     // 内容控件
-    content: Container(
+    content: SizedBox(
       width: 320.w,
       height: 50,
       child: Center(
@@ -86,7 +74,7 @@ Future<bool> divConfirmDialog(
 
     backgroundColor: Colors.white, // 背景色
 
-    actionsPadding: EdgeInsets.fromLTRB(15, 15, 15, 15), // 事件子控件间距
+    actionsPadding: const EdgeInsets.fromLTRB(15, 15, 15, 15), // 事件子控件间距
     // 事件子控件
     actions: [
       Row(
@@ -145,7 +133,7 @@ Future<bool> divConfirmDialog(
     // shape 形状
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(15),
-      side: BorderSide(
+      side: const BorderSide(
         color: Colors.transparent,
         width: 1,
       ),

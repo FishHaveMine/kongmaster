@@ -1,0 +1,35 @@
+{
+  "" : {
+    "const-values" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/flutter_js.build/Objects-normal/arm64/flutter_js-master.swiftconstvalues",
+    "dependencies" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/flutter_js.build/Objects-normal/arm64/flutter_js-master.d",
+    "diagnostics" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/flutter_js.build/Objects-normal/arm64/flutter_js-master.dia",
+    "emit-module-dependencies" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/flutter_js.build/Objects-normal/arm64/flutter_js-master-emit-module.d",
+    "emit-module-diagnostics" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/flutter_js.build/Objects-normal/arm64/flutter_js-master-emit-module.dia",
+    "swift-dependencies" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/flutter_js.build/Objects-normal/arm64/flutter_js-master.swiftdeps"
+  },
+  "/Users/hanlifeng/Public/flutter/flutter/.pub-cache/hosted/pub.flutter-io.cn/flutter_js-0.6.0/ios/Classes/Console.swift" : {
+    "index-unit-output-path" : "/Pods.build/Release-iphoneos/flutter_js.build/Objects-normal/arm64/Console.o",
+    "llvm-bc" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/flutter_js.build/Objects-normal/arm64/Console.bc",
+    "object" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/flutter_js.build/Objects-normal/arm64/Console.o"
+  },
+  "/Users/hanlifeng/Public/flutter/flutter/.pub-cache/hosted/pub.flutter-io.cn/flutter_js-0.6.0/ios/Classes/Global.swift" : {
+    "index-unit-output-path" : "/Pods.build/Release-iphoneos/flutter_js.build/Objects-normal/arm64/Global.o",
+    "llvm-bc" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/flutter_js.build/Objects-normal/arm64/Global.bc",
+    "object" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/flutter_js.build/Objects-normal/arm64/Global.o"
+  },
+  "/Users/hanlifeng/Public/flutter/flutter/.pub-cache/hosted/pub.flutter-io.cn/flutter_js-0.6.0/ios/Classes/JSContextFoundation.swift" : {
+    "index-unit-output-path" : "/Pods.build/Release-iphoneos/flutter_js.build/Objects-normal/arm64/JSContextFoundation.o",
+    "llvm-bc" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/flutter_js.build/Objects-normal/arm64/JSContextFoundation.bc",
+    "object" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/flutter_js.build/Objects-normal/arm64/JSContextFoundation.o"
+  },
+  "/Users/hanlifeng/Public/flutter/flutter/.pub-cache/hosted/pub.flutter-io.cn/flutter_js-0.6.0/ios/Classes/JSInsert.swift" : {
+    "index-unit-output-path" : "/Pods.build/Release-iphoneos/flutter_js.build/Objects-normal/arm64/JSInsert.o",
+    "llvm-bc" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/flutter_js.build/Objects-normal/arm64/JSInsert.bc",
+    "object" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/flutter_js.build/Objects-normal/arm64/JSInsert.o"
+  },
+  "/Users/hanlifeng/Public/flutter/flutter/.pub-cache/hosted/pub.flutter-io.cn/flutter_js-0.6.0/ios/Classes/SwiftFlutterJsPlugin.swift" : {
+    "index-unit-output-path" : "/Pods.build/Release-iphoneos/flutter_js.build/Objects-normal/arm64/SwiftFlutterJsPlugin.o",
+    "llvm-bc" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/flutter_js.build/Objects-normal/arm64/SwiftFlutterJsPlugin.bc",
+    "object" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/flutter_js.build/Objects-normal/arm64/SwiftFlutterJsPlugin.o"
+  }
+}

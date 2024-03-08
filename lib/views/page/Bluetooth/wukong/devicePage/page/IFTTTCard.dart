@@ -103,7 +103,7 @@ class _IFTTTCardCardState extends State<IFTTTCardCard> {
                     style: ElevatedButton.styleFrom(
                         minimumSize: Size(double.infinity, 50),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(30))),
+                            borderRadius: BorderRadius.circular(8))),
                     icon: Icon(Icons.add),
                     label: Text("添加自定义"),
                     onPressed: () {
@@ -155,11 +155,17 @@ class _IFTTTinputWidgetState extends State<IFTTTinputWidget> {
           Padding(
             padding: EdgeInsets.fromLTRB(15, 15, 15, 15),
             child: ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red,
-                  minimumSize: Size(double.infinity, 50),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30))),
+             style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    minimumSize: const Size(double.infinity, 50),
+                    textStyle:
+                        const TextStyle(fontSize: 16, color: Color(0xFF12507B)),
+                    foregroundColor: Theme.of(context).colorScheme.secondary,
+                    shape: RoundedRectangleBorder(
+                        side: BorderSide(
+                            width: 1,
+                            color: Theme.of(context).colorScheme.secondary),
+                        borderRadius: BorderRadius.circular(8))),
               icon: Icon(Icons.delete_forever),
               label: Text("删除自定义方法"),
               onPressed: () {
@@ -261,7 +267,7 @@ class _scenesListWidgetState extends State<scenesListWidget> {
             style: ElevatedButton.styleFrom(
                 minimumSize: Size(double.infinity, 50),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30))),
+                    borderRadius: BorderRadius.circular(8))),
             icon: Icon(Icons.add),
             label: Text("添加触发场景"),
             onPressed: () {
@@ -307,10 +313,16 @@ class _sceneSelectWidgetState extends State<sceneSelectWidget> {
               padding: EdgeInsets.fromLTRB(15, 15, 15, 15),
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
-                    minimumSize: Size(double.infinity, 50),
+                    backgroundColor: Colors.white,
+                    minimumSize: const Size(double.infinity, 50),
+                    textStyle:
+                        const TextStyle(fontSize: 16, color: Color(0xFF12507B)),
+                    foregroundColor: Theme.of(context).colorScheme.secondary,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30))),
+                        side: BorderSide(
+                            width: 1,
+                            color: Theme.of(context).colorScheme.secondary),
+                        borderRadius: BorderRadius.circular(8))),
                 icon: Icon(Icons.delete_forever),
                 label: Text("删除触发场景"),
                 onPressed: () {

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -9,6 +11,7 @@ import 'package:kong/views/api/Api.dart';
 import 'package:kong/views/api/custom_Interceptors.dart';
 import 'package:kong/views/login.dart';
 import 'package:kong/views/public/bottomSelectSheet.dart';
+import 'package:kong/views/resetPw.dart';
 import 'package:kong/views/wukongHome.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -17,7 +20,8 @@ import 'aboutUs.dart';
 
 // ignore: camel_case_types
 class userPage extends StatefulWidget {
-  const userPage({super.key});
+  bool showBack;
+  userPage({super.key, this.showBack = false});
 
   @override
   State<userPage> createState() => _userPageState();
@@ -76,7 +80,7 @@ class _userPageState extends State<userPage> {
 
   @override
   Widget build(BuildContext context) {
-          // Get MediaQueryData object for current context
+    // Get MediaQueryData object for current context
     MediaQueryData mediaQueryData = MediaQuery.of(context);
 
     // Get screen height in logical pixels
@@ -95,7 +99,7 @@ class _userPageState extends State<userPage> {
           top: 0.h,
           child: Container(
             width: 375.w,
-            height: 284.h,
+            height: 260.h,
             decoration: const BoxDecoration(
               image: DecorationImage(
                   image: AssetImage('images/BG.png'), fit: BoxFit.cover),
@@ -104,173 +108,237 @@ class _userPageState extends State<userPage> {
         ),
         Positioned(
             left: 15.w,
-            top: 102.h,
+            top: 60.h,
             child: Container(
-              width: 345.w,
-              height: contentHeight - 102.h,
-              padding: EdgeInsets.fromLTRB(0, 35.h, 0, 0),
-              margin: const EdgeInsets.all(0),
-              alignment: Alignment.topLeft,
-              child: SingleChildScrollView(
-                child: Column(
-                textDirection: TextDirection.ltr,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(0, 0, 0, 24),
-                    child: Wrap(
-                      children: [
-                        Container(
-                          width: 52.w,
-                          height: 52.w,
-                          decoration: BoxDecoration(
-                              color: Colors.white,
-                              border: Border.all(
-                                color: Colors.white,
-                                width: 1,
-                              ),
-                              image: const DecorationImage(
-                                  image: AssetImage('images/public/kong.png'),
-                                  fit: BoxFit.cover),
-                              shape: BoxShape.circle),
-                        ),
-                        Container(
-                          width: 200.w,
-                          height: 52.w,
-                          child: Center(
-                            child:
-                                Text("appTitle", style: getTitleStyle(context))
+                width: 345.w,
+                height: contentHeight - 102.h,
+                padding: EdgeInsets.fromLTRB(0, 35.h, 0, 0),
+                margin: const EdgeInsets.all(0),
+                alignment: Alignment.topLeft,
+                child: SingleChildScrollView(
+                  child: Column(
+                    textDirection: TextDirection.ltr,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(0, 24, 0, 24),
+                        child: Wrap(
+                          children: [
+                            Container(
+                              width: 52.w,
+                              height: 52.w,
+                              decoration: const BoxDecoration(
+                                  color: Colors.white,
+                                  border: null,
+                                  image: DecorationImage(
+                                      image:
+                                          AssetImage('images/public/kongSmall.png'),
+                                      fit: BoxFit.cover),
+                                  shape: BoxShape.circle),
+                            ),
+                            Container(
+                              width: 200.w,
+                              height: 52.w,
+                              child: Center(
+                                child: Text("appTitle",
+                                        style: getTitleStyle(context))
                                     .tr(),
-                          ),
-                        )
-                      ],
-                    ),
-                  ),
-                  Card(
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                    ),
-                    shadowColor: Theme.of(context).shadowColor, // 阴影颜色
-                    elevation: 5, // 阴影高度
-                    borderOnForeground: true, // 是否在 child 前绘制 border，默认为 true
-                    margin: const EdgeInsets.fromLTRB(5, 5, 5, 5), // 外边距
-                    child: Column(
-                      children: [
-                        ListTile(
-                          onTap: () {
-                            changeDeviceType(context);
-                          },horizontalTitleGap:12,
-                          leading: Padding(
-                            padding: const EdgeInsets.fromLTRB(10, 10, 0, 10),
-                            child: Image.asset(
-                              'images/icon/switch.png',
-                              width: 18,
-                            ),
-                          ),
-                          title:
-                              Text('switchdevice', style: getTipTitle(context))
+                              ),
+                            )
+                          ],
+                        ),
+                      ),
+                      Card(
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                        ),
+                        shadowColor: Theme.of(context).shadowColor, // 阴影颜色
+                        elevation: 3, // 阴影高度
+                        borderOnForeground:
+                            true, // 是否在 child 前绘制 border，默认为 true
+                        margin: const EdgeInsets.fromLTRB(5, 5, 5, 5), // 外边距
+                        child: Column(
+                          children: [
+                            ListTile(
+                              onTap: () {
+                                changeDeviceType(context);
+                              },
+                              horizontalTitleGap: 12,
+                              leading: Padding(
+                                padding:
+                                    const EdgeInsets.fromLTRB(10, 10, 0, 10),
+                                child: Image.asset(
+                                  'images/icon/switch.png',
+                                  width: 18,
+                                ),
+                              ),
+                              title: Text('switchdevice',
+                                      style: getTipTitle(context))
                                   .tr(),
-                          trailing: Wrap(crossAxisAlignment:WrapCrossAlignment.center,
-                            children:  [
-                              Text('DDS系列', style: getSelectConStyle(context)),
-                              Icon(Icons.chevron_right)
-                            ],
-                          ),
-                        ),
-                        ListTile(
-                          onTap: () {
-                            changeLocale(context);
-                          },horizontalTitleGap:12,
-                          leading: Padding(
-                            padding: const EdgeInsets.fromLTRB(10, 10, 0, 10),
-                            child: Image.asset(
-                              'images/icon/la.png',
-                              width: 18,
+                              trailing: Wrap(
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  Text('DDS系列',
+                                      style: getSelectConStyle(context)),
+                                  Icon(Icons.chevron_right)
+                                  // const SizedBox(
+                                  //   width: 24,
+                                  // )
+                                ],
+                              ),
                             ),
-                          ),
-                          title: Text('self.language', style: getTipTitle(context))
-                              .tr(),
-                          trailing: Wrap(
-                            crossAxisAlignment:WrapCrossAlignment.center,
-                            children: [
-                              Text(laMap[context.locale.toString()]!, style: getSelectConStyle(context)),
-                              const Icon(Icons.chevron_right)
-                            ],
-                          ),
-                        ),
-                        ListTile(horizontalTitleGap:12,
-                          leading: Padding(
-                            padding: const EdgeInsets.fromLTRB(10, 10, 0, 10),
-                            child: Image.asset(
-                              'images/icon/Theme.png',
-                              width: 18,
+                            ListTile(
+                              onTap: () {
+                                // changeLocale(context);
+                              },
+                              horizontalTitleGap: 12,
+                              leading: Padding(
+                                padding:
+                                    const EdgeInsets.fromLTRB(10, 10, 0, 10),
+                                child: Image.asset(
+                                  'images/icon/la.png',
+                                  width: 18,
+                                ),
+                              ),
+                              title: Text('self.language',
+                                      style: getTipTitle(context))
+                                  .tr(),
+                              trailing: Wrap(
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  Text(laMap[context.locale.toString()]!,
+                                      style: getSelectConStyle(context)),
+                                  // const Icon(Icons.chevron_right)
+                                   const SizedBox(
+                                    width: 24,
+                                  )
+                                ],
+                              ),
                             ),
-                          ),
-                          title:
-                              Text('theme', style: getTipTitle(context)).tr(),
-                          trailing: Wrap(crossAxisAlignment:WrapCrossAlignment.center,
-                            children:  [
-                              Text('浅色一', style: getSelectConStyle(context)),
-                              Icon(Icons.chevron_right)
-                            ],
-                          ),
-                        ),
-                        ListTile(horizontalTitleGap:12,
-                          onTap: () {
-                            Get.to(const aboutUs());
-                          },
-                          leading: Padding(
-                            padding: const EdgeInsets.fromLTRB(10, 10, 0, 10),
-                            child: Image.asset(
-                              'images/icon/aboutUs.png',
-                              width: 18,
+                            ListTile(
+                              horizontalTitleGap: 12,
+                              leading: Padding(
+                                padding:
+                                    const EdgeInsets.fromLTRB(10, 10, 0, 10),
+                                child: Image.asset(
+                                  'images/icon/Theme.png',
+                                  width: 18,
+                                ),
+                              ),
+                              title: Text('theme', style: getTipTitle(context))
+                                  .tr(),
+                              trailing: Wrap(
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  Text('浅色一',
+                                      style: getSelectConStyle(context)),
+                                  // Icon(Icons.chevron_right)
+                                   const SizedBox(
+                                    width: 24,
+                                  )
+                                ],
+                              ),
                             ),
-                          ),
-                          title:
-                              Text('aboutus', style: getTipTitle(context)).tr(),
-                          trailing: Wrap(crossAxisAlignment:WrapCrossAlignment.center,
-                            children:  [
-                              Text('', style: getSelectConStyle(context)),
-                              Icon(Icons.chevron_right)
-                            ],
-                          ),
-                        ),
-                        Divider(
-                          height: 1, // Divider 组件高度
-                          thickness: 1, // 分割线线宽，分割线居于 Divider 中心
-                          indent: 15, // 分割线左侧间距
-                          endIndent: 15, // 分割线右侧间距
-                          color: Theme.of(context).backgroundColor, // 分割线颜色
-                        ),
-                        ListTile(horizontalTitleGap:12,
-                          onTap: () {
-                            tolagout();
-                          },
-                          leading: Padding(
-                            padding: const EdgeInsets.fromLTRB(10, 10, 0, 10),
-                            child: Image.asset(
-                              'images/icon/layout.png',
-                              width: 18,
+                             ListTile(
+                              horizontalTitleGap: 12,
+                              onTap: () {
+                                Get.to(const resetPw());
+                              },
+                              leading:  Padding(
+                                padding:
+                                    EdgeInsets.fromLTRB(10, 10, 0, 10),
+                                child: Icon(Icons.password,color: Theme.of(context).toggleableActiveColor,size: 16,),
+                              ),
+                              title:
+                                  Text('passwordReset', style: getTipTitle(context))
+                                      .tr(),
+                              trailing: Wrap(
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  Text('', style: getSelectConStyle(context)),
+                                  const Icon(Icons.chevron_right,size: 18,color: Color.fromRGBO(0, 0, 0, 1))
+                                ],
+                              ),
                             ),
-                          ),
-                          title: Text('layoutTip', style: getTipTitle(context))
-                              .tr(),
-                          trailing: Wrap(crossAxisAlignment:WrapCrossAlignment.center,
-                            children:  [
-                              Text('', style: getSelectConStyle(context)),
-                              Icon(Icons.chevron_right)
-                            ],
-                          ),
+                            
+                            
+                            ListTile(
+                              horizontalTitleGap: 12,
+                              onTap: () {
+                                Get.to(const aboutUs());
+                              },
+                              leading: Padding(
+                                padding:
+                                    const EdgeInsets.fromLTRB(10, 10, 0, 10),
+                                child: Image.asset(
+                                  'images/icon/aboutUs.png',
+                                  width: 18,
+                                ),
+                              ),
+                              title:
+                                  Text('aboutus', style: getTipTitle(context))
+                                      .tr(),
+                              trailing: Wrap(
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  Text('', style: getSelectConStyle(context)),
+                                  const Icon(Icons.chevron_right,size: 18,color: Color.fromRGBO(0, 0, 0, 1))
+                                ],
+                              ),
+                            ),
+
+                           
+                            Divider(
+                              height: 1, // Divider 组件高度
+                              thickness: 1, // 分割线线宽，分割线居于 Divider 中心
+                              indent: 15, // 分割线左侧间距
+                              endIndent: 15, // 分割线右侧间距
+                              color: Theme.of(context).backgroundColor, // 分割线颜色
+                            ),
+                            ListTile(
+                              horizontalTitleGap: 12,
+                              onTap: () {
+                                tolagout();
+                              },
+                              leading: Padding(
+                                padding:
+                                    const EdgeInsets.fromLTRB(10, 10, 0, 10),
+                                child: Image.asset(
+                                  'images/icon/layout.png',
+                                  width: 18,
+                                ),
+                              ),
+                              title:
+                                  Text('layoutTip', style: getTipTitle(context))
+                                      .tr(),
+                              trailing: Wrap(
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  Text('', style: getSelectConStyle(context)),
+                                  const Icon(Icons.chevron_right,size: 18,color: Color.fromRGBO(0, 0, 0, 1),)
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  )
-                ],
-              ),
-              )
-              
-            ))
+                      )
+                    ],
+                  ),
+                ))),
+       if(widget.showBack) Positioned(
+          left: 10,
+          top: 56,
+          child: IconButton(
+            icon:  Icon(
+              Platform.isAndroid ? Icons.arrow_back : Icons.arrow_back_ios,
+              color: Colors.white,
+            ),
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+          ),
+        ),
       ],
     ));
   }
@@ -360,21 +428,17 @@ Future<void> changeDeviceType(context) async {
           'value': 2
         },
       ],
-      baseValue: [
-        '1'
-      ],
+      baseValue: ['1'],
       titleName: tr('switchdevice'));
-        selectedIndex.then((value) => {
-            if (value != null)
-              {
-                if(value.baseValue![0] == '1') {
-                  Get.off(ddsHome())
-                }else
-                if(value.baseValue![0] == '2') {
-                  Get.off(HomePage())
-                }
-              }
-          });
+  selectedIndex.then((value) => {
+        if (value != null)
+          {
+            if (value.baseValue![0] == '1')
+              {Get.off(const ddsHome())}
+            else if (value.baseValue![0] == '2')
+              {Get.off(const FlutterBlueApp())}
+          }
+      });
 }
 
 Future<void> changeLocale(context) async {
@@ -404,36 +468,24 @@ Future<void> changeLocale(context) async {
   //   },
   // );
 
-    Future<sheetBack?> selectedIndex = await showCustomModalBottomSheet(
+  Future<sheetBack?> selectedIndex = await showCustomModalBottomSheet(
       isMultiple: false,
       context,
       [
-        {
-          'label': tr('self.cn'),
-          'name': tr('self.cn'),
-          'value': 1
-        },
-        {
-          'label': tr('self.en'),
-          'name': tr('self.en'),
-          'value': 2
-        },
+        {'label': tr('self.cn'), 'name': tr('self.cn'), 'value': 1},
+        {'label': tr('self.en'), 'name': tr('self.en'), 'value': 2},
       ],
-      baseValue: [
-        '1'
-      ],
+      baseValue: ['1'],
       titleName: tr('chooseLangage'));
-        selectedIndex.then((value) => {
-            if (value != null)
-              {
-                if(value.baseValue![0] == '1') {
-                  EasyLocalization.of(context)?.setLocale(switchLanguage(0))
-                }else
-                if(value.baseValue![0] == '2') {
-                  EasyLocalization.of(context)?.setLocale(switchLanguage(1))
-                }
-              }
-          });
+  selectedIndex.then((value) => {
+        if (value != null)
+          {
+            if (value.baseValue![0] == '1')
+              {EasyLocalization.of(context)?.setLocale(switchLanguage(0))}
+            else if (value.baseValue![0] == '2')
+              {EasyLocalization.of(context)?.setLocale(switchLanguage(1))}
+          }
+      });
 }
 
 Locale switchLanguage(int index) {

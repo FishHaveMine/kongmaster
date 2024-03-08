@@ -5,19 +5,27 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:kong/views/page/Class/deviceTypeList.dart';
 import 'package:kong/views/public/bottomSelectSheet.dart';
+
+List<Map<String, dynamic>> nullOptionsList = [
+  {'label': '--', 'name': '--', 'value': '--'},
+];
 List<Map<String, dynamic>> baseOptionsList = [
+  ...nullOptionsList,
   {'label': '开启', 'name': '开启', 'value': 'on'},
   {'label': '关闭', 'name': '关闭', 'value': 'off'}
 ];
 List<Map<String, dynamic>> caOptionsList = [
+  ...nullOptionsList,
   {'label': '开启', 'name': '开启', 'value': 'open'},
   {'label': '关闭', 'name': '关闭', 'value': 'close'}
 ];
 List<Map<String, dynamic>> airOptionsList = [
+  ...nullOptionsList,
   {'label': '开启', 'name': '开启', 'value': 'on'},
   {'label': '关闭', 'name': '关闭', 'value': 'off'}
 ];
 List<Map<String, dynamic>> airmodeOptionsList = [
+  ...nullOptionsList,
   {'label': '制热', 'name': '制热', 'value': 'heat'},
   {'label': '制冷', 'name': '制冷', 'value': 'cool'},
   {'label': '送风', 'name': '送风', 'value': 'fan'},
@@ -25,12 +33,14 @@ List<Map<String, dynamic>> airmodeOptionsList = [
   {'label': '自动', 'name': '自动', 'value': 'auto'}
 ];
 List<Map<String, dynamic>> airfanspeedOptionsList = [
+  ...nullOptionsList,
   {'label': '低风', 'name': '低风', 'value': 'low'},
   {'label': '中风', 'name': '中风', 'value': 'medium'},
   {'label': '高风', 'name': '高风', 'value': 'high'},
   {'label': '自动风', 'name': '自动风', 'value': 'auto'}
 ];
 List<Map<String, dynamic>> dimmerAbleOptionsList = [
+  ...nullOptionsList,
   {'label': '关闭', 'name': '关闭', 'value': '0'},
   {'label': '一档', 'name': '一档', 'value': '20'},
   {'label': '二档', 'name': '二档', 'value': '40'},
@@ -42,25 +52,46 @@ List<String> dimmerDeviceIDs = [];
 Map<String, String> DeviceTypeMap = new Map();
 Map<String, dynamic> DeviceMap = new Map();
 List<Map<String, dynamic>> DeviceOptionsList = [];
+Map<String, List<Map<String, dynamic>>> customizedDeviceOptionsList = new Map();
 List<dynamic> checkTheDevice() {
   dimmerDeviceIDs = [];
   DeviceOptionsList = [];
-  for (var typeItem in configJson['deviceTypeList'].values) {
+  customizedDeviceOptionsList = new Map();
+  DeviceMap = new Map();
+  if (configJson['deviceTypeList'] == null) {
+    return dimmerDeviceIDs;
+  }
+  var deviceTypeList = Map.from(configJson['deviceTypeList']);
+  for (var typeItem in deviceTypeList.values) {
     for (var element in typeItem['list']) {
-      DeviceTypeMap[element['id']] = element['type'];
-      DeviceMap[element['id']] = element;
-      DeviceOptionsList.add({
-        'label': element['name'],
-        'name': element['name'],
-        'value': element['id']
-      });
-      if (element['dimmer'] != null && element['dimmer']['enable'] == true) {
-        dimmerDeviceIDs.add(element['id']);
+      if (DeviceMap[element['id']] == null) {
+        DeviceTypeMap[element['id']] = element['type'];
+        DeviceMap[element['id']] = element;
+        DeviceOptionsList.add({
+          'label': element['name'],
+          'name': element['name'],
+          'value': element['id']
+        });
+        if (element['type'] == 'customizedDevice') {
+          List<Map<String, dynamic>> stateTextsList = [];
+          for (var element in element['serialCommand']['stateTexts']) {
+            stateTextsList.add({
+              'label': element['name'],
+              'name': element['name'],
+              'value': element['value']
+            });
+          }
+          customizedDeviceOptionsList[element['id']] = stateTextsList;
+        }
+        if (element['dimmer'] != null && element['dimmer']['enable'] == true) {
+          dimmerDeviceIDs.add(element['id']);
+        }
       }
     }
   }
   return dimmerDeviceIDs;
 }
+
 /**
  * 初始化化场景列表时，先遍历一次设备、生成可调关设备ID列表（  dimmerDeviceIDs ） 及 设备ID-设备类型 关联对象（  DeviceTypeMap ）、设备选项列表 （  DeviceOptionsList  ）
  */
@@ -77,6 +108,7 @@ List<dynamic> iniTheSceneList() {
   }
   return sceneList;
 }
+
 List<dynamic> iniTheTargetsList(index) {
   if (sceneList[index].isEmpty) {
     return [];
@@ -93,6 +125,7 @@ List<dynamic> iniTheTargetsList(index) {
   }
   return sceneList[index]['targets'];
 }
+
 List<String> IconList = [];
 void initTheIconList() async {
   final manifestJson = await rootBundle.loadString('AssetManifest.json');
@@ -102,6 +135,7 @@ void initTheIconList() async {
       .where((String key) => key.startsWith('images/') && key.endsWith('svg'))
       .toList();
 }
+
 Future<Future<sheetBack?>> showIconSelectBottomSheet(context,
     {String titleName = '选择列表', required String baseValue}) async {
   return showModalBottomSheet<sheetBack>(
@@ -115,12 +149,14 @@ Future<Future<sheetBack?>> showIconSelectBottomSheet(context,
     },
   );
 }
+
 class iconSelectBottom extends StatefulWidget {
   const iconSelectBottom({super.key, required this.baseValue});
   final String baseValue;
   @override
   State<iconSelectBottom> createState() => _iconSelectBottomState();
 }
+
 class _iconSelectBottomState extends State<iconSelectBottom> {
   @override
   Widget build(BuildContext context) {

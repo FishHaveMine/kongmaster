@@ -1,0 +1,15 @@
+{
+  "" : {
+    "const-values" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/flutter_nfc_kit.build/Objects-normal/arm64/flutter_nfc_kit-master.swiftconstvalues",
+    "dependencies" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/flutter_nfc_kit.build/Objects-normal/arm64/flutter_nfc_kit-master.d",
+    "diagnostics" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/flutter_nfc_kit.build/Objects-normal/arm64/flutter_nfc_kit-master.dia",
+    "emit-module-dependencies" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/flutter_nfc_kit.build/Objects-normal/arm64/flutter_nfc_kit-master-emit-module.d",
+    "emit-module-diagnostics" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/flutter_nfc_kit.build/Objects-normal/arm64/flutter_nfc_kit-master-emit-module.dia",
+    "swift-dependencies" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/flutter_nfc_kit.build/Objects-normal/arm64/flutter_nfc_kit-master.swiftdeps"
+  },
+  "/Users/hanlifeng/Public/flutter/flutter/.pub-cache/hosted/pub.flutter-io.cn/flutter_nfc_kit-3.3.1/ios/Classes/SwiftFlutterNfcKitPlugin.swift" : {
+    "index-unit-output-path" : "/Pods.build/Release-iphoneos/flutter_nfc_kit.build/Objects-normal/arm64/SwiftFlutterNfcKitPlugin.o",
+    "llvm-bc" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/flutter_nfc_kit.build/Objects-normal/arm64/SwiftFlutterNfcKitPlugin.bc",
+    "object" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/flutter_nfc_kit.build/Objects-normal/arm64/SwiftFlutterNfcKitPlugin.o"
+  }
+}

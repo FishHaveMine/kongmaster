@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -342,10 +343,10 @@ class nfcLocalConfigListWidgetState extends State<nfcLocalConfigListWidget> {
             loadingPresent.changePresent(pre.truncate());
           },
         );
+        SmartDialog.dismiss();
 
         ///服务器响应结果
         var data = response.data;
-        print(data);
       } catch (e) {
         SmartDialog.dismiss();
         SmartDialog.showToast(
@@ -380,7 +381,7 @@ class nfcLocalConfigListWidgetState extends State<nfcLocalConfigListWidget> {
     List<Widget> tmplist = []; //创建一个存储widget的列表
     for (var index = 0; index < configList.length; index++) {
       String fileName =
-          this.configList[index]['fileName'].replaceAll('.json', '');
+          configList[index]['fileName'].replaceAll('.json', '');
       bool isShowItem = false;
       if (searchFile.value == "") {
         isShowItem = true;
@@ -548,11 +549,31 @@ class nfcLocalConfigListWidgetState extends State<nfcLocalConfigListWidget> {
             Code = Code + element;
           });
           var send = json.decode(Code);
-          Get.back(result: json.encode((send)));
+          Get.back(result: send);
         }
       } catch (e) {
+        print(e);
         return;
       }
+    }
+  }
+
+  _importFile() async{
+    FilePickerResult? result = await FilePicker.platform.pickFiles(type: FileType.custom,
+    allowedExtensions: ['text', 'json'],);
+    if (result != null) {
+      File file = File(result.files.single.path!);
+      Directory cacheDir = await getTemporaryDirectory();
+      String fileName = result.files.single.name.contains('.text') ?  result.files.single.name.replaceAll(RegExp(r'.text'), '.json') : result.files.single.name;
+      documentsDirectory = await getApplicationDocumentsDirectory();
+      String path =
+              '${documentsDirectory.path}${Platform.pathSeparator}NFCCONFIG${Platform.pathSeparator}';
+      File newFile = File('${path}/$fileName');
+      await newFile.writeAsBytes(file.readAsBytesSync(), flush: true);
+      _dirList();
+      return newFile;
+    } else {
+      return null;
     }
   }
 
@@ -660,6 +681,12 @@ class nfcLocalConfigListWidgetState extends State<nfcLocalConfigListWidget> {
                     ],
                   ),
                 )),
+            if (editing.value || widget.isSelectImport)
+            Positioned(
+                  right: 10,
+                  bottom: 100,
+                  child: FloatingActionButton(child: const Icon(Icons.file_open), onPressed: () { _importFile(); }
+                  )),
             if (editing.value || widget.isSelectImport)
               Positioned(
                   left: 0,

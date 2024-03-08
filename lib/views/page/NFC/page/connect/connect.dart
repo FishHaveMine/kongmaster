@@ -13,12 +13,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:kong/GetxController/pageStatus.dart';
 import 'package:kong/unit/confirm.dart';
-import 'package:kong/views/page/NFC/page/connect/connectModelIOS.dart';
+import 'package:kong/views/ddsHome.dart';
 import 'package:wifi_iot/wifi_iot.dart';
 
 import '../../nfcConfig/nfcConfigForm.dart';
 import 'com/sending.dart';
 import 'connectModel.dart';
+import 'testIOSNFC.dart';
 
 // ignore: must_be_immutable
 class NFCConnectPage extends StatefulWidget {
@@ -142,7 +143,8 @@ class NFCConnectPageState extends State<NFCConnectPage> {
       }
       toConfigEdit(context, widget.isAutoComply);
     } else {
-      toConfigEditIOS(context, widget.isAutoComply);
+      initiosStatus();
+      iosOnlyReadSensorios(context, widget.isAutoComply);
     }
   }
 
@@ -186,9 +188,18 @@ class NFCConnectPageState extends State<NFCConnectPage> {
               } catch (e) {
                 print('释放NFC资源失败：${e}');
               }
+              try {
               // 手动退出，关闭WiFi连接
               WiFiForIoTPlugin.disconnect();
-              reset();
+              } catch (e) {
+                print('释放NFC资源失败：${e}');
+              }
+              try {
+                reset();
+              } catch (e) {
+                print('释放NFC资源失败：${e}');
+              }
+              // Get.off(const ddsHome());
             }
             //拦截
             return isback;
@@ -537,10 +548,8 @@ class NFCConnectPageState extends State<NFCConnectPage> {
                                                                         BorderRadius.all(Radius.circular(
                                                                             8))))),
                                                         onPressed: () {
-                                                          toConfigEditIOS(
-                                                              context,
-                                                              widget
-                                                                  .isAutoComply);
+                                                          initiosStatus();
+                                                          iosOnlyReadSensorios(context, widget.isAutoComply);
                                                         },
                                                         child: const Text(
                                                                 "nfcscan")
@@ -571,15 +580,15 @@ class NFCConnectPageState extends State<NFCConnectPage> {
                                                             await FlutterNfcKit
                                                                 .finish();
                                                           } catch (e) {}
-                                                          var tag = await FlutterNfcKit.poll(
-                                                              timeout: Duration(
-                                                                  seconds: 120),
-                                                              iosMultipleTagMessage:
-                                                                  "请将手机靠近设备",
-                                                              iosAlertMessage:
-                                                                  "开始写入配置");
-                                                          tryToWirteJson(
-                                                              context);
+                                                          // var tag = await FlutterNfcKit.poll(
+                                                          //     timeout: Duration(
+                                                          //         seconds: 120),
+                                                          //     iosMultipleTagMessage:
+                                                          //         "请将手机靠近设备",
+                                                          //     iosAlertMessage:
+                                                          //         "开始写入配置");
+                                                          // tryToWirteJson(
+                                                          //     context);
                                                         },
                                                         child:
                                                             const Text("重新写入")
@@ -605,15 +614,19 @@ class NFCConnectPageState extends State<NFCConnectPage> {
                                                                         BorderRadius.all(Radius.circular(
                                                                             8))))),
                                                         onPressed: () async {
-                                                          var tag = await FlutterNfcKit.poll(
-                                                              timeout: Duration(
-                                                                  seconds: 120),
-                                                              iosMultipleTagMessage:
-                                                                  "请将手机靠近设备",
-                                                              iosAlertMessage:
-                                                                  "获取实时数据");
-                                                          tryToCheckJsonIsUpdata(
-                                                              context);
+                                                          try {
+                                                            await FlutterNfcKit.finish();
+                                                          } catch (e) {}
+                                                          // await Future.delayed(const Duration(seconds: 1), () {});
+                                                          // await FlutterNfcKit.poll(
+                                                          //     timeout: const Duration(
+                                                          //         seconds: 120),
+                                                          //     iosMultipleTagMessage:
+                                                          //         "请将手机靠近设备",
+                                                          //     iosAlertMessage:
+                                                          //         "获取实时数据");
+                                                          // // ignore: use_build_context_synchronously
+                                                          // tryToCheckJsonIsUpdata(context);
                                                         },
                                                         child:
                                                             const Text("获取实时数据")

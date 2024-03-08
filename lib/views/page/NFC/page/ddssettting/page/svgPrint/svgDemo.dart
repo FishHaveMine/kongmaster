@@ -2,7 +2,7 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-06-02 17:13:35
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2023-10-27 16:51:32
+ * @LastEditTime: 2024-02-27 10:35:41
  * @FilePath: /kong_matser/lib/views/testPage/svgPrint.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -11,6 +11,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'dart:ui' as svgPrintui;
+import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -64,7 +65,11 @@ class _svgPrintState extends State<svgPrint> {
 
     _getXML();
   }
-
+@override
+  void deactivate(){
+    super.deactivate();
+    _endDebug();
+  }
   // 初始化参数信息配置项
   Map<String, String> _nodeID = {};
   Map<String, String> _nodeValue = {};
@@ -102,6 +107,7 @@ class _svgPrintState extends State<svgPrint> {
   //定时轮询数据
   _initTableInfo() async {
     try {
+      print('svgDemo');
       var back = await todebug();
       if (back.data != null) {
         var nodeList = json.decode(back.data);
@@ -121,21 +127,44 @@ class _svgPrintState extends State<svgPrint> {
       //     nodeList['data'].forEach((data) => {_updataNode(data)});
       //   }
       // }
-    } catch (e) {}
+    } catch (e) {
+       _endDebug();
+      // AwesomeDialog(
+      //   context: context,
+      //   animType: AnimType.SCALE,
+      //   dialogType: DialogType.ERROR,
+      //   dismissOnTouchOutside: false,
+      //   body: const Padding(
+      //     padding: EdgeInsets.all(15),
+      //     child: Center(
+      //       child: Text('获取实时数据接口异常'),
+      //     ),
+      //   ),
+      //   title: '',
+      //   desc: '',
+      //   btnOkOnPress: () => {},
+      // ).show();
+    }
   }
 
   _updataNode(value) {
-    var nodeValue = value.split('|');
+   try {
+      var nodeValue = value.split('|');
     if (nodeValue.length == 6 &&
         _nodeValue[nodeValue[2]] != null &&
         _nodeValue[nodeValue[2]] != nodeValue[5]) {
+        double? flexvalue = double.tryParse(nodeValue[5]);
+        String getValue = flexvalue == null ? nodeValue[5] : flexvalue.toString();
       setState(() {
-        _nodeValue[nodeValue[2]] = nodeValue[5];
+        _nodeValue[nodeValue[2]] = getValue;
         _nodeValue[nodeValue[2] + 'Key'] =
             nodeValue[2] + DateTime.now().toString();
       });
       _nodeController.updataNodeValue(_nodeValue);
     }
+   } catch (e) {
+     
+   }
   }
 
 /**读取文件 */

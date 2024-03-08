@@ -1,3 +1,11 @@
+/*
+ * @Author: FishHaveMine 751174479@qq.com
+ * @Date: 2022-10-13 10:35:31
+ * @LastEditors: FishHaveMine 751174479@qq.com
+ * @LastEditTime: 2024-03-04 15:11:34
+ * @FilePath: /kong_matser/lib/views/page/Bluetooth/wukong/devicePage/devicePage.dart
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
 import 'dart:ui';
 
 import 'package:animated_segmented_tab_control/animated_segmented_tab_control.dart';
@@ -23,7 +31,8 @@ Widget device_page(context) {
   );
 }
 
-List<String> tabList = ["设备", "场景", "面板", "条件", "IFTTT"];
+// List<String> tabList = ["设备", "场景", "面板", "条件", "IFTTT"];
+List<String> tabList = ["设备", "场景", "面板"];
 List<SegmentTab> getTabBar(context) {
   List<SegmentTab> back = [];
   for (var element in tabList) {
@@ -68,16 +77,16 @@ class devicePage extends StatelessWidget {
                   ),
                 ),
                 // Sample pages
-                Padding(
-                  padding: const EdgeInsets.only(top: 70),
+                const Padding(
+                  padding: EdgeInsets.only(top: 50),
                   child: TabBarView(
-                    physics: const BouncingScrollPhysics(),
+                    physics: BouncingScrollPhysics(),
                     children: [
                       deviceCard(),
                       sceneCard(),
                       panelCard(),
-                      conditionsCard(),
-                      IFTTTCardCard(),
+                      // conditionsCard(),
+                      // IFTTTCardCard(),
                     ],
                   ),
                 ),

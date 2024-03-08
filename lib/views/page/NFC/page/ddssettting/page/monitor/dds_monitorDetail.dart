@@ -2,23 +2,30 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-05-08 09:15:59
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2023-10-25 14:06:35
+ * @LastEditTime: 2024-02-27 14:26:09
  * @FilePath: /kong_matser/lib/views/page/NFC/page/ddssettting/page/deviceConfig/dds_monitorDetail.dart
  * @Description: 配置设备“参数信息”  主要修改节点的 swInputDefault 属性
  */
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:kong/unit/confirm.dart';
 import 'package:kong/views/page/NFC/page/ddssettting/inddexModel.dart';
 import 'package:kong/views/page/NFC/page/ddssettting/page/dds_deviceCharts.dart';
 import 'package:kong/views/page/NFC/page/ddssettting/page/deviceConfig/unit.dart';
+import 'package:kong/views/public/inputSelect.dart';
+import 'package:kong/views/public/toggleSwitch.dart';
 
+import '../deviceConfig/parameterinfo.dart';
+import '../unit.dart';
 
 // ignore: camel_case_types
 class dds_monitorDetail extends StatefulWidget {
@@ -41,11 +48,21 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
   late Timer _timer;
   String selfConfigurationkey = '';
   String selfConfigurationkeyIndex = '';
+  bool isEding = false;
+  Map<String, properties> propertiesMap = {};
   @override
   void initState() {
     super.initState();
     if (kDebugMode) {
       print('---------------- hardwareinfo initState ----------------');
+    }
+    if (Product_ModelBase != null &&
+        Product_ModelBase['objectDetail'] != null) {
+      //初始化节点的限制
+      Product_ModelBase['objectDetail'].forEach((item) => {
+            propertiesMap[item['label']] =
+                properties.fromJson(item['properties'])
+          });
     }
     List<String> deviceName = widget.configurationkey.toString().split('.');
     String dis = deviceName[1] ?? "";
@@ -64,16 +81,24 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
     _endDebug();
   }
 
+  @override
+  void deactivate() {
+    super.deactivate();
+    _endDebug();
+  }
+
   _startDebug() {
     _endDebug();
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       _initTableInfo();
     });
   }
 
   _endDebug() {
     try {
-      _timer.cancel();
+      if (_timer != null && _timer.isActive) {
+        _timer.cancel();
+      }
     } catch (e) {}
   }
 
@@ -81,6 +106,8 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
   Map<String, String> _nodeID = {};
   Map<String, String> _nodeValue = {};
   Map<String, bool> _nodeFields = {};
+  Map<String, String> _nodedevicesIds = {};
+  Map<String, String> _nodeValueBase = {};
 
   List<bool> _isExpandedList = [];
   _initTable() {
@@ -96,6 +123,10 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
               flowObject = editingDevice['json_str'];
             }
             for (var element in flowObject) {
+              try {
+                String? optionType = propertiesMap[element['name']]?.optionType;
+                _nodeFields[element['name']] = optionType == '6';
+              } catch (e) {}
               if (element['type'] == "swInput") {
                 for (var fields in element['fields']) {
                   if (fields['name'] == "swInputType" &&
@@ -121,9 +152,16 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
                 }
               } else {
                 _nodeID[element['name']] = element['id'];
+                _nodedevicesIds[element['id']] =
+                    editingDevice['dev_idx'].toString();
                 _nodeValue[element['id']] = "";
                 _nodeValue[element['id'] + 'Key'] = element['id'];
                 _nodeValue[element['id'] + 'Setting'] = "";
+                _nodeValue[element['id'] + 'Status'] = "";
+
+                _nodeValueBase[element['id']] = "";
+                _nodeValueBase[element['id'] + 'Key'] = element['id'];
+                _nodeValueBase[element['id'] + 'Setting'] = "";
               }
             }
           } catch (e) {}
@@ -143,8 +181,9 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
 
   //定时轮询数据
   _initTableInfo() async {
+    // print('------ dds_monitorDetail ------');
     if (kDebugMode) {
-      print("定时轮询数据");
+      print('------ dds_monitorDetail ------');
     }
     try {
       var back = await todebug();
@@ -153,6 +192,7 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
         nodeList['data'].forEach((data) => {_updataNode(data)});
       }
     } catch (e) {
+      _endDebug();
       if (kDebugMode) {
         print('_initTableInfo ${e}');
       }
@@ -160,122 +200,435 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
   }
 
   _updataNode(value) {
-    var nodeValue = value.split('|');
-    if (nodeValue.length == 6 &&
-        _nodeValue[nodeValue[2]] != null &&
-        _nodeValue[nodeValue[2]] != nodeValue[5]) {
-      setState(() {
-        _nodeValue[nodeValue[2]] = nodeValue[5];
-        _nodeValue[nodeValue[2] + 'Key'] =
-            nodeValue[2] + DateTime.now().toString();
-      });
-    }
+    try {
+      //  "1|0|8c9f7a|1|0|0.000" ---> "device_id|app_id|node_id|node_state|node_outOfService|node_value"
+      //   node_state: 1:正常；2:已经1分钟未更新；3:超时未更新 (其它值无效/异常)
+      //   node_outOfService: 0:正常；1:处于强制模式 (其它值无效/异常)
+      var nodeValue = value.split('|');
+      var getValue = '';
+      var getValueStatus = '';
+      double? flexValue = double.tryParse(nodeValue[5]);
+      int? node_state= int.tryParse(nodeValue[3]);
+      try {
+        getValue = flexValue == null ? nodeValue[5] : flexValue.toString();
+        getValueStatus = node_state == null ? nodeValue[3] : node_state.toString();
+      } catch (e) {
+        getValue = '';
+      }
+      if (getValue == '') {
+        return;
+      }
+      if (nodeValue.length == 6 &&
+          _nodeValue[nodeValue[2]] != null &&
+          _nodeValue[nodeValue[2]] != getValue) {
+        setState(() {
+          _nodeValue[nodeValue[2]] = getValue;
+          _nodeValue[nodeValue[2]+'Status'] = getValueStatus;
+          _nodeValueBase[nodeValue[2]] = getValue;
+          _nodeValue[nodeValue[2] + 'Key'] =
+              nodeValue[2] + DateTime.now().toString();
+        });
+      }
+    } catch (e) {}
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-        appBar: AppBar(
-          flexibleSpace: Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color.fromRGBO(29, 94, 141, 1),
-                  Color.fromRGBO(31, 100, 144, 1),
-                ],
-              ),
-            ),
-          ),
-          title:
-              Text('设备${selfConfigurationkeyIndex}(${selfConfigurationkey})'),
-          centerTitle: true,
-        ),
-        body: SingleChildScrollView(
-            child: Column(
-          children: [
-            ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 50),
-              itemCount: configuration[selfConfigurationkey]!.length,
-              separatorBuilder: (BuildContext context, int index) {
-                return const SizedBox(height: 15);
-              },
-              itemBuilder: (BuildContext context, int index) {
-                return Container(
-                  padding: const EdgeInsets.all(5),
-                  decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(10)),
-                  child: ExpansionPanelList(
-                    elevation: 0,
-                    expansionCallback: (int panelIndex, bool isExpanded) {
-                      setState(() {
-                        _isExpandedList[index] = !isExpanded;
-                      });
-                    },
-                    children: [
-                      ExpansionPanel(
-                        isExpanded: _isExpandedList[index],
-                        headerBuilder: (BuildContext context, bool isExpanded) {
-                          return ListTile(
-                            title: Text(
-                                    configuration[selfConfigurationkey]![index]
-                                        ['label']).tr(),
-                          );
-                        },
-                        body: Container(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                          decoration: const BoxDecoration(),
-                          child: Column(
-                            children: _buildeItemNewStyle(
-                                configuration[selfConfigurationkey]![index]),
-                          ),
-                        ),
-                      ),
+    return WillPopScope(
+        onWillPop: () async {
+          return !isEding;
+        },
+        child: Scaffold(
+            appBar: AppBar(
+              flexibleSpace: Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color.fromRGBO(29, 94, 141, 1),
+                      Color.fromRGBO(31, 100, 144, 1),
                     ],
                   ),
-                );
-              },
-            )
-          ],
-        )));
+                ),
+              ),
+              title: Text(
+                  '设备${selfConfigurationkeyIndex}(${selfConfigurationkey})'),
+              centerTitle: true,
+            ),
+            body: SingleChildScrollView(
+                child: Column(
+              children: [
+                ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 50),
+                  itemCount: configuration[selfConfigurationkey]!.length,
+                  separatorBuilder: (BuildContext context, int index) {
+                    return const SizedBox(height: 15);
+                  },
+                  itemBuilder: (BuildContext context, int index) {
+                    return Container(
+                      padding: const EdgeInsets.all(5),
+                      decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(10)),
+                      child: ExpansionPanelList(
+                        elevation: 0,
+                        expansionCallback: (int panelIndex, bool isExpanded) {
+                          setState(() {
+                            _isExpandedList[index] = !isExpanded;
+                          });
+                        },
+                        children: [
+                          ExpansionPanel(
+                            isExpanded: _isExpandedList[index],
+                            headerBuilder:
+                                (BuildContext context, bool isExpanded) {
+                              return ListTile(
+                                title: Text(configuration[
+                                        selfConfigurationkey]![index]['label'])
+                                    .tr(),
+                              );
+                            },
+                            body: Container(
+                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                              decoration: const BoxDecoration(),
+                              child: Column(
+                                children: _buildeItemNewStyle(configuration[
+                                    selfConfigurationkey]![index]),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                )
+              ],
+            ))));
+  }
+
+  _setNodeValue(nodeID, nodeName, newValue) async {
+    isEding = true;
+    bool isback = await divConfirmDialog(context,
+        confirmTitle: "是否下发修改",
+        confirmDescription: "${nodeName} 修改至：${newValue}");
+    if (isback) {
+      var postData = {
+        'devid': _nodedevicesIds[nodeID],
+        'nodeid': nodeID,
+        'outofs': 1,
+        'value': newValue,
+      };
+      await toSetDebug(postData, context);
+    } else {
+      try {
+        String changeKey = '${nodeID}Setting';
+        setState(() => {
+              _nodeValue[nodeID + 'Key'] = nodeID + DateTime.now().toString(),
+              _nodeValue[changeKey] = _nodeValueBase[changeKey]!
+            });
+      } catch (e) {}
+    }
+    isEding = false;
   }
 
   List<Widget> _buildeItemNewStyle(element) {
-    List<Widget> page = [];
+    List<Widget> _page = [];
     if (element['page'] != null) {
       element['page'].forEach((key, value) {
-        print(value);
-        bool nodeCanEdit = false;
-        try {
-          var node = nodeMap[value];
-          nodeCanEdit = node['type'] != 'hwInput';
-        } catch (e) {}
+        String? optionType = "6";
+        dynamic options = {};
+        if (propertiesMap[value.toString()] != null) {
+          optionType = propertiesMap[value.toString()]?.optionType;
+          options = propertiesMap[value.toString()]?.options;
+        }
+        // print('key: $value   optionType: $optionType    options: $options');
+
         String nodeIDbyName = _nodeID[value.toString()] ?? "";
         String changeKey = '${nodeIDbyName}Setting';
+        bool nodeCanEdit = false;
+        try {
+          var _node = nodeMap[value.toString()];
+          nodeCanEdit = _node['type'] != 'hwInput';
+        } catch (e) {
+          // print('${value}不存在');
+        }
+        if (_nodeValue[changeKey] == '') {
+          _nodeValue[changeKey] = '0';
+        }
+        if (_nodeValue[nodeIDbyName] == '') {
+          _nodeValue[nodeIDbyName] = '0';
+        }
+        // print('_nodeValue[$changeKey] : ${_nodeValue[changeKey]}');
+        Widget con;
+        if (!nodeCanEdit) {
+          /** 不开编辑组件 */
+          String nodeValueInt =
+              _nodeValue[nodeIDbyName].toString().split('.')[0];
+          con = Center(
+              child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                  options[nodeValueInt] != null
+                      ? options[nodeValueInt]['label']
+                      : _nodeValue[nodeIDbyName].toString(),
+                  textAlign: TextAlign.right,
+                  style: const TextStyle(fontSize: 16)),
+              const SizedBox(
+                width: 28,
+              )
+            ],
+          ));
+        } else {
+          switch (optionType) {
+            case "1":
+              List<String> labelsArry = [];
+              try {
+                if (!options.isEmpty) {
+                  labelsArry = [options['0']['label'], options['1']['label']];
+                }
+              } catch (e) {}
+              con = ToggleSwitch(
+                  initialLabelIndex:
+                      double.parse(_nodeValue[nodeIDbyName]!).toInt(),
+                  onToggle: (val) {
+                    _nodeValue[changeKey] = val.toString();
+                    _setNodeValue(nodeIDbyName, value, val.toString());
+                  },
+                  activeBgColor: Theme.of(context).colorScheme.secondary,
+                  activeTextColor: Colors.white,
+                  icons: [],
+                  inactiveBgColor: Theme.of(context).unselectedWidgetColor,
+                  inactiveTextColor: Colors.white,
+                  labels: labelsArry);
+              break;
+            case "2":
+              List<Map<String, dynamic>> selectList = [];
+              try {
+                if (!options.isEmpty) {
+                  options.forEach((key, value) => {
+                        selectList.add({
+                          'name': value['label'],
+                          'text': value['label'],
+                          'label': value['label'],
+                          'value': key
+                        })
+                      });
+                }
+              } catch (e) {}
+              con = Row(
+                children: [
+                  SizedBox(
+                    width: 100,
+                    child: inputSelect(
+                      isMultiple: false,
+                      isNormalStyle: false,
+                      showBorder: false,
+                      title: '',
+                      optionsList: selectList,
+                      initValue: [_nodeValue[nodeIDbyName].toString()],
+                      changeCallBack: (val) => {
+                        if (val != null)
+                          {
+                            _nodeValue[changeKey] = val,
+                            _setNodeValue(nodeIDbyName, value, val)
+                          }
+                      },
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right)
+                ],
+              );
+              break;
+            case "3":
+              double minValue = 0;
+              double maxValue = 100;
+              int _step = 1;
+              int _rolution = 1;
+              try {
+                if (!options.isEmpty) {
+                  minValue = options['minValue'] != null
+                      ? double.parse(options['minValue'])
+                      : 0;
+                  maxValue = options['maxValue'] != null
+                      ? double.parse(options['maxValue']) > 0
+                          ? double.parse(options['maxValue'])
+                          : double.parse(options['maxValue']) + 1
+                      : 0;
+                  _step = propertiesMap[key]?.stepLength != null &&
+                          propertiesMap[key]?.stepLength != ""
+                      ? int.parse(propertiesMap[key]?.stepLength as String)
+                      : 1;
+
+                  _rolution = propertiesMap[key]?.resolution != null &&
+                          propertiesMap[key]?.resolution != ""
+                      ? int.parse(propertiesMap[key]?.resolution as String)
+                      : 1;
+
+                  if (minValue >= maxValue) {
+                    maxValue = minValue + _step;
+                  }
+                }
+              } catch (e) {
+                print(e);
+              }
+              con = SizedBox(
+                  width: 126,
+                  height: 48,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      SizedBox(
+                        width: 76,
+                        height: 48,
+                        child: Focus(
+                            onFocusChange: (hasFocus) async {
+                              if (!hasFocus) {
+                                isEding = false;
+                                double Setting = double.parse(
+                                    _nodeValue[changeKey].toString());
+
+                                double? OldValue = double.tryParse(
+                                    _nodeValueBase[changeKey].toString());
+                                if (Setting == OldValue) {
+                                  return;
+                                }
+                                if (maxValue >= Setting &&
+                                    Setting >= minValue) {
+                                  _setNodeValue(nodeIDbyName, value, Setting);
+                                } else {
+                                  SmartDialog.showToast(
+                                      tr('请输入$minValue至$maxValue范围内值'));
+                                }
+                              } else {
+                                isEding = true;
+                              }
+                            },
+                            child: TextFormField(
+                                textAlign: TextAlign.end,
+                                // readOnly: editItem['modelname'] == 'mainModelv1',
+                                initialValue:
+                                    _nodeValue[nodeIDbyName].toString(),
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                        decimal: true), //设置键盘为数字
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.allow(RegExp(
+                                      r'^\d+\.?\d{0,' +
+                                          _rolution.toString() +
+                                          '}')),
+                                  MinMaxTextInputFormatter(minValue, maxValue),
+                                ],
+                                decoration: const InputDecoration(
+                                    border: InputBorder.none,
+                                    hintStyle: TextStyle(
+                                        color: Colors.black, fontSize: 12.0)),
+                                validator: (v) {
+                                  if (v == null || v.isEmpty) {
+                                    return '输入不能为空';
+                                  }
+                                  return null;
+                                },
+                                onSaved: (val) {
+                                  double Setting = double.parse(val.toString());
+                                  if (maxValue >= Setting &&
+                                      Setting >= minValue) {
+                                    _nodeValue[changeKey] = val.toString();
+                                    setState(() => {
+                                          _nodeValue[changeKey] = val.toString()
+                                        });
+                                  }
+                                },
+                                onChanged: (val) {
+                                  double Setting = double.parse(val.toString());
+                                  if (maxValue >= Setting &&
+                                      Setting >= minValue) {
+                                    _nodeValue[changeKey] = val.toString();
+                                    setState(() => {
+                                          _nodeValue[changeKey] = val.toString()
+                                        });
+                                  }
+                                })),
+                        // const Icon(Icons.chevron_right)
+                      ),
+                      // const Icon(Icons.chevron_right)
+                    ],
+                  ));
+              break;
+            default:
+              nodeCanEdit = false;
+              String nodeValueInt =
+                  _nodeValue[nodeIDbyName].toString().split('.')[0];
+              con = Center(
+                  child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                      options[nodeValueInt] != null
+                          ? options[nodeValueInt]['label']
+                          : _nodeValue[nodeIDbyName].toString(),
+                      textAlign: TextAlign.right,
+                      style: const TextStyle(fontSize: 16)),
+                  const SizedBox(
+                    width: 28,
+                  )
+                ],
+              ));
+          }
+        }
         if (nodeIDbyName != "") {
-          page.add(ListTile(
-            key: ValueKey(changeKey),
+          _page.add(ListTile(
             title: Row(
               children: [
-                Text(value.toString(),
-                        style:
-                            const TextStyle(fontSize: 14, color: Colors.black))
-                    .tr(),
+                Icon(
+                  _nodeValue['${nodeIDbyName}Status'].toString() == '' || _nodeValue['${nodeIDbyName}Status'].toString() == '3' ? Icons.circle : Icons.circle,
+                  size: 16,
+                  color: _nodeValue['${nodeIDbyName}Status'].toString() == '' || _nodeValue['${nodeIDbyName}Status'].toString() == '3' ? Colors.red : _nodeValue['${nodeIDbyName}Status'].toString() == '2' ? Colors.grey : Colors.green,
+                ), 
                 const SizedBox(
                   width: 10,
                 ),
-                if (_nodeFields[value] != null)
-                  GestureDetector(
-                      onTap: () async {
-                        print('${value} : ${nodeIDbyName}');
+                GestureDetector(
+                    onTap: () async {
+                      if (_nodeFields[value] == true) {
+                        _endDebug();
                         var back = await Get.to(dds_deviceCharts(
                           watchNodeId: [nodeIDbyName],
                           watchNodeName: [value],
                         ));
+                        _startDebug();
+                      }
+                    },
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 100),
+                      child: Text(
+                        value,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            color: Color.fromRGBO(102, 102, 102, 1),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w400),
+                      ).tr(),
+                    )),
+                // Text('(${_nodeValue[nodeIDbyName].toString()})'),
+                const SizedBox(
+                  width: 10,
+                ),
+                if (_nodeFields[value] == true)
+                  GestureDetector(
+                      onTap: () async {
+                        _endDebug();
+                        var back = await Get.to(dds_deviceCharts(
+                          watchNodeId: [nodeIDbyName],
+                          watchNodeName: [value],
+                        ));
+                        _startDebug();
                       },
                       child: Image.asset(
                         'images/showData.png',
@@ -285,92 +638,28 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
               ],
             ),
             trailing: SizedBox(
-              width: 120,
-              child: !nodeCanEdit
-                  ? Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Text(_nodeValue[nodeIDbyName]!.toString(),
-                                style: const TextStyle(
-                                    fontSize: 14, color: Colors.black))
-                            .tr(),
-                        // const Icon(Icons.chevron_right)
-                      ],
-                    )
-                  : SizedBox(
-                      width: 120,
-                      height: 48,
-                      key: ValueKey(value + _nodeValue[nodeIDbyName + 'Key']),
-                      child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            Container(
-                                width: 76,
-                                height: 48,
-                                child: Focus(
-                                  onFocusChange: (hasFocus) async {
-                                    if (!hasFocus &&
-                                        _nodeValue[changeKey] !=
-                                            _nodeValue[nodeIDbyName]) {
-                                      bool isback = await divConfirmDialog(
-                                          context,
-                                          confirmTitle: tr("debugTip"),
-                                          confirmDescription:
-                                              "${value.toString()}: ${_nodeValue[nodeIDbyName]!.toString()} ${tr('debugTipTo')}{_nodeValue[changeKey]}");
-                                      if (isback) {
-                                        var postData = {
-                                          'devid': element['index'],
-                                          'nodeid': nodeIDbyName,
-                                          'outofs': 1,
-                                          'value': _nodeValue[changeKey],
-                                        };
-                                        await toSetDebug(postData);
-                                        setState(() {
-                                          _nodeValue[nodeIDbyName] =
-                                              _nodeValue[changeKey]!;
-                                        });
-                                      } else {
-                                        setState(() {
-                                          _nodeValue[nodeIDbyName] =
-                                              _nodeValue[nodeIDbyName]!;
-                                          _nodeValue['${nodeIDbyName}Key'] =
-                                              nodeIDbyName +
-                                                  DateTime.now().toString();
-                                          _nodeValue[changeKey] =
-                                              _nodeValue[nodeIDbyName]!;
-                                        });
-                                      }
-                                    }
-                                  },
-                                  child: TextFormField(
-                                      textAlign: TextAlign.end,
-                                      style: const TextStyle(fontSize: 14),
-                                      initialValue:
-                                          _nodeValue[nodeIDbyName]!.toString(),
-                                      keyboardType:
-                                          TextInputType.number, //设置键盘为数字
-                                      decoration: const InputDecoration(
-                                          border: InputBorder.none,
-                                          hintStyle: TextStyle(
-                                              color: Colors.black,
-                                              fontSize: 12.0)),
-                                      validator: (String? value) {
-                                        return null;
-                                      },
-                                      onChanged: (value) {
-                                        if (nodeIDbyName != "") {
-                                          _nodeValue[changeKey] = value;
-                                        }
-                                      }),
-                                )),
-                            const Icon(Icons.chevron_right)
-                          ])),
-            ),
+                width: 124,
+                height: 48,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Container(
+                        width: 100,
+                        height: 48,
+                        key: ValueKey(value + _nodeValue['${nodeIDbyName}Key']),
+                        child: Focus(
+                          onFocusChange: (hasFocus) async {},
+                          child: con,
+                        )),
+                    if (nodeCanEdit) const Icon(Icons.chevron_right)
+                  ],
+                )),
           ));
         }
+        _page.add(const Divider());
       });
     }
-    return page;
+    return _page;
   }
 
   List<Widget> _buildeItem() {

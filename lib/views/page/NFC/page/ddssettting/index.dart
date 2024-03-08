@@ -2,7 +2,7 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-04-19 10:58:29
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2023-10-26 16:31:32
+ * @LastEditTime: 2024-02-23 17:37:07
  * @FilePath: /kong_matser/lib/views/page/NFC/page/DDSSettting/index.dart
  * @Description: DDS配置页面
  */
@@ -23,10 +23,12 @@ import 'package:kong/GetxController/index.dart';
 import 'package:kong/unit/confirm.dart';
 import 'package:kong/views/ddsHome.dart';
 import 'package:kong/views/page/File/index.dart';
+import 'package:kong/views/page/File/nfcConfigLocalListModel.dart';
 import 'package:kong/views/page/NFC/page/connect/com/resultConfirm.dart';
 import 'package:kong/views/page/NFC/page/ddssettting/inddexModel.dart';
 import 'package:kong/views/page/NFC/page/ddssettting/share.dart';
 import 'package:kong/views/public/kongButton.dart';
+import 'package:kong/views/welcomeHome.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:wifi_iot/wifi_iot.dart';
@@ -102,7 +104,7 @@ class _ddssetttingState extends State<ddssettting>
         // title: '请先完成设备部署',
         // desc: '完成设备部署后,可以进入调试页面',
         body: Padding(
-          padding: EdgeInsets.all(10),
+          padding: const EdgeInsets.all(10),
           child: Column(
             children: [
               Image.asset(
@@ -133,7 +135,9 @@ class _ddssetttingState extends State<ddssettting>
             ],
           ),
         ),
-        btnOk: Container(
+        btnOk:Column(children: [
+           Container(
+            width: double.infinity,
           height: 48,
           decoration: BoxDecoration(
               color: const Color.fromRGBO(18, 80, 123, 1),
@@ -150,7 +154,10 @@ class _ddssetttingState extends State<ddssettting>
                   fontWeight: FontWeight.w500),
             ),
           ),
-        ),
+        ), const SizedBox(
+                height: 14,
+              ),
+        ]),
         btnOkOnPress: () {},
       );
       tip.show();
@@ -194,6 +201,7 @@ class _ddssetttingState extends State<ddssettting>
       netConfig = json.decode(widget.Setting);
       if (netConfig['mock'] != null) {
         isMockConfig = netConfig['mock'];
+        isMock = netConfig['mock'];
         setState(() {
           isMock = netConfig['mock'];
         });
@@ -217,6 +225,23 @@ class _ddssetttingState extends State<ddssettting>
     });
   }
 
+  resetConfig() async {
+    KeyID = DateTime.now().toString();
+    await getAbout();
+    setState(() {
+      configBase = {
+        "productAddList":
+            mainModelv != null ? [json.decode(json.encode(mainModelv))] : [],
+        "devices": [],
+        "ispostBin": false, //是否部署过
+        "iscomply": false //是否完成调试
+      };
+      KeyID;
+      _iscomplycontroller.switchisToMonitor(false);
+      _iscomplycontroller.switchiscomply(false);
+    });
+  }
+
   /** 加载dds配置 */
   Future<void> initToDDs(context) async {
     try {
@@ -232,27 +257,30 @@ class _ddssetttingState extends State<ddssettting>
           "productAddList":
               mainModelv != null ? [json.decode(json.encode(mainModelv))] : [],
           "devices": [],
-          "iscomply": false
+          "ispostBin": false, //是否部署过
+          "iscomply": false //是否完成调试
         };
         _iscomplycontroller.switchisToMonitor(false);
         _iscomplycontroller.switchiscomply(false);
+        KeyID = DateTime.now().toString();
       });
     } else {
       await _inifFlow(context);
-      initHttps(
-          context,
-          netConfig != null
-              ? 'https://${netConfig['httpAddress']}/'
-              : 'https://192.168.4.1/');
+      initHttps(netConfig != null
+          ? 'https://${netConfig['httpAddress']}/'
+          : 'https://192.168.4.1/');
       bool isLogin = await toLoginDDS(context);
       if (isLogin) {
+        await getAbout();
+
         var DDS_Configuration = await toGetDeviceConfig();
         try {
           setState(() {
-            configBase = json.decode(DDS_Configuration.data);
+            configBase = json.decode(DDS_Configuration);
             _iscomplycontroller
                 .switchisToMonitor(configBase['iscomply'] ?? false);
-            _iscomplycontroller.switchiscomply(false);
+            _iscomplycontroller
+                .switchiscomply(configBase['ispostBin'] ?? false);
           });
         } catch (e) {
           _iscomplycontroller.switchiscomply(false);
@@ -293,36 +321,59 @@ class _ddssetttingState extends State<ddssettting>
 
   _inifFlow(context) async {
     /** 加载dds配置 */
-    String productList = await _readFile('Product_Model.json');
+    try {
+      String productList = await _readFile('Product_Model.json');
 
-    print('productList:${productList.runtimeType}: ${productList}');
-    if (productList == null) {
-      productList =
-          await rootBundle.loadString("assets/nfcJson/Product_Model.json");
-      ;
-    }
-    Product_ModelBase = json.decode(productList);
-    Product_Model = [];
-    if (Product_ModelBase['productList'] != null) {
-      Product_ModelBase['productList'].forEach((item) => {
-            if (item['modelname'] == 'mainModelv1')
-              {
-                mainModelv = {
-                  'modelLabel': item['modelname'],
-                  'modelname': item['modelname'],
-                  'description': '模块1',
-                  'address': 0,
-                  'property': item['property'],
-                  "tag": item['tag'],
-                }
-              },
-            item['value'] = item['name'],
-            item['text'] = item['name'],
-            Product_Model.add(item)
-          });
-    }
+      if (productList == null) {
+        productList =
+            await rootBundle.loadString("assets/nfcJson/Product_Model.json");
+        ;
+      }
+      Product_ModelBase = json.decode(productList);
+      Product_Model = [];
+      if (Product_ModelBase['productList'] != null) {
+        Product_ModelBase['productList'].forEach((item) => {
+              if (item['modelname'] == mainMode)
+                {
+                  mainModelv = {
+                    'modelLabel': item['modelname'],
+                    'modelname': item['modelname'],
+                    'description': '模块1',
+                    'address': 0,
+                    'property': item['property'],
+                    "tag": item['tag'],
+                  }
+                },
+              item['value'] = item['name'],
+              item['text'] = item['name'],
+              Product_Model.add(item)
+            });
+      }
 
-    await initAllFlowList(context);
+      await initAllFlowList(context);
+    } catch (e) {
+      AwesomeDialog(
+        context: context,
+        animType: AnimType.SCALE,
+        dialogType: DialogType.INFO,
+        dismissOnTouchOutside: false,
+        body:  Padding(
+          padding: const EdgeInsets.all(15),
+          child: Center(
+            child: Column(
+              children: const [
+                Text('官方配置加载异常'),
+                Text('请连接网络后重新获取再配置')
+              ],
+            ),
+          ),
+        ),
+        title: '',
+        desc: '',
+        btnOkText: '确认',
+        btnOkOnPress: () async => {Get.off(const welcomePgae())},
+      ).show();
+    }
   }
 
   _finish() {
@@ -343,10 +394,10 @@ class _ddssetttingState extends State<ddssettting>
     double appBarHeight = AppBar().preferredSize.height;
 
     // Calculate remaining height for page content
-    double contentHeight =  MediaQuery.of(context).size.height -
-                                  appBarHeight -
-                                  MediaQuery.of(context).padding.top -
-                                  MediaQuery.of(context).padding.bottom;
+    double contentHeight = MediaQuery.of(context).size.height -
+        appBarHeight -
+        MediaQuery.of(context).padding.top -
+        MediaQuery.of(context).padding.bottom;
 
     return GetBuilder<iscomplyController>(
         builder: (_) => WillPopScope(
@@ -361,6 +412,7 @@ class _ddssetttingState extends State<ddssettting>
               return false;
             },
             child: Scaffold(
+                key: ValueKey('body$KeyID'),
                 resizeToAvoidBottomInset: false,
                 // key: ValueKey(_.test.value),
                 appBar: AppBar(
@@ -376,6 +428,21 @@ class _ddssetttingState extends State<ddssettting>
                         ),
                       ),
                     ),
+                    leading: IconButton(
+                      icon: Icon(
+                        Platform.isAndroid
+                            ? Icons.arrow_back
+                            : Icons.arrow_back_ios,
+                      ),
+                      onPressed: () async {
+                        bool isback = await divConfirmDialog(context,
+                            confirmDescription: tr('leaveTip'));
+                        if (isback) {
+                          WiFiForIoTPlugin.disconnect();
+                          Get.off(const ddsHome());
+                        }
+                      },
+                    ),
                     title: _.isToMonitor.value
                         ? const Text("monitorAppBar").tr()
                         : Text(pageName[0]),
@@ -388,16 +455,21 @@ class _ddssetttingState extends State<ddssettting>
                                   nfcConfigList(isSelectImport: true));
                               try {
                                 if (dataBack != null) {
-                                  var check = json.decode(dataBack);
+                                  var check = dataBack.runtimeType == String
+                                      ? json.decode(dataBack)
+                                      : dataBack;
                                   if (check['productAddList'] != null &&
                                       check['devices'] != null) {
                                     setState(() {
                                       configBase = check;
                                       KeyID = DateTime.now().toString();
                                     });
+                                    SmartDialog.showToast(
+                                        tr("configHanderSuccess"));
                                   }
                                 }
                               } catch (e) {
+                                print(e);
                                 SmartDialog.showToast(tr("configHanderError"));
                               }
                             },
@@ -419,10 +491,51 @@ class _ddssetttingState extends State<ddssettting>
                               style: TextStyle(color: Colors.white),
                             ).tr()),
                     ]),
-                floatingActionButton: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: const []),
+                floatingActionButton:
+                    Column(mainAxisAlignment: MainAxisAlignment.end, children: [
+                  FloatingActionButton(
+                      child: const Icon(Icons.reset_tv_sharp),
+                      onPressed: () async {
+                        bool isback = await divConfirmDialog(context,
+                        confirmDescription: '是否退出当前配置？');
+                        if(isback){
+                          resetConfig();
+                        }
+                        // AwesomeDialog(
+                        //   context: context,
+                        //   animType: AnimType.SCALE,
+                        //   dialogType: DialogType.INFO,
+                        //   dismissOnTouchOutside: false,
+                        //   body: const Padding(
+                        //     padding: EdgeInsets.all(15),
+                        //     child: Center(
+                        //       child: Text('是否清空存在配置内容'),
+                        //     ),
+                        //   ),
+                        //   title: '',
+                        //   desc: '',
+                        //   btnCancelText: '取消',
+                        //   btnOkText: '确认',
+                        //   btnOkOnPress: () => {resetConfig()},
+                        //   btnCancelOnPress: () => {},
+                        // ).show();
+                      }),
+                  // ignore: prefer_const_constructors
+                  SizedBox(
+                    height: 15,
+                  ),
+                  FloatingActionButton(
+                      child: const Icon(Icons.av_timer),
+                      onPressed: () {
+                        setDeviceTime();
+                      }),
+                  // ignore: prefer_const_constructors
+                  SizedBox(
+                    height: 80,
+                  )
+                ]),
                 body: Scaffold(
+                    key: ValueKey('Scaffoldbody$KeyID'),
                     resizeToAvoidBottomInset: false,
                     floatingActionButton: Column(
                       mainAxisAlignment: MainAxisAlignment.end,
@@ -455,23 +568,25 @@ class _ddssetttingState extends State<ddssettting>
                             )),
                           if (_.isToMonitor.value && configBase != null)
                             SafeArea(
-                                child:Container(
-                                width: 375.w,
-                                height: contentHeight,
-                                decoration: BoxDecoration(
-                                  color: const Color.fromRGBO(243, 243, 243, 1),
-                                  border: Border.all(
-                                      color: Colors.transparent, width: 0),
-                                  borderRadius: const BorderRadius.all(
-                                    Radius.circular(8.0),
-                                  ),
-                                ),
-                                padding: const EdgeInsets.all(17),
-                                child: dds_monitor(
-                                  configBase: configBase,
-                                ))),
+                                child: Container(
+                                    width: 375.w,
+                                    height: contentHeight,
+                                    decoration: BoxDecoration(
+                                      color: const Color.fromRGBO(
+                                          243, 243, 243, 1),
+                                      border: Border.all(
+                                          color: Colors.transparent, width: 0),
+                                      borderRadius: const BorderRadius.all(
+                                        Radius.circular(8.0),
+                                      ),
+                                    ),
+                                    padding: const EdgeInsets.all(17),
+                                    child: dds_monitor(
+                                      configBase: configBase,
+                                    ))),
                           if (!_.isToMonitor.value && configBase != null)
                             Container(
+                              key: ValueKey('boisToMonitordy1_$KeyID'),
                               width: 375.w,
                               height: contentHeight - 78,
                               decoration: BoxDecoration(
@@ -656,12 +771,16 @@ class _ddssetttingState extends State<ddssettting>
                                                           width:
                                                               double.infinity,
                                                           child: configIndex(
+                                                              key: ValueKey(
+                                                                  'boisPositioned${tabActiveIndex}+$KeyID'),
                                                               configBase:
                                                                   configBase)),
                                                       Container(
                                                           width:
                                                               double.infinity,
                                                           child: dds_debug(
+                                                              key: ValueKey(
+                                                                  'boisPositioned${tabActiveIndex}+$KeyID'),
                                                               configBase:
                                                                   configBase)),
                                                     ],
@@ -674,6 +793,7 @@ class _ddssetttingState extends State<ddssettting>
                             ),
                           if (!_.isToMonitor.value && configBase != null)
                             Container(
+                                key: ValueKey('boisToMonitordy2_$KeyID'),
                                 width: 375.w,
                                 height: 48 + 30,
                                 padding: const EdgeInsets.all(15),
@@ -701,9 +821,19 @@ class _ddssetttingState extends State<ddssettting>
                                       kongButton(
                                         buttonSize: Size(167.w, 48),
                                         label: '保存到本地',
-                                        onPress: () {
-                                          postConfigToTheDevice(
-                                              context, configBase);
+                                        onPress: () async {
+                                          bool isback = await divConfirmDialog(
+                                              context,
+                                              confirmTitle: "",
+                                              confirmDescription:
+                                                  tr("createLocalConfigTip"));
+                                          if (isback) {
+                                            var text = await SendCommentPage
+                                                .show2<String>(context);
+                                            String fileName = text!;
+                                            createFile(fileName,
+                                                json.encode(configBase));
+                                          }
                                         },
                                         isSubmit: false,
                                       ),
@@ -712,12 +842,91 @@ class _ddssetttingState extends State<ddssettting>
                                         buttonSize: Size(167.w, 48),
                                         label: '部署',
                                         onPress: () {
-                                          finishConfig(
-                                              context, configBase, _controller,
-                                              () {
-                                            _iscomplycontroller
-                                                .switchiscomply(true);
-                                          }, false);
+                                          if (isMock) {
+                                            finishConfig(context, configBase,
+                                                _controller, () {
+                                              _iscomplycontroller
+                                                  .switchiscomply(true);
+                                            }, false);
+                                            return;
+                                          }
+
+                                          try {
+                                            /**
+                                           * 1.判断设备是否为空
+                                           * 2.判断设备是否都配置完成
+                                           * 
+                                           * 部署判断条件通过后  修改 ispostBin属性，进行缓存，下次进入配置页面后如果没有修改内容可以直接跳转到“调试页”
+                                           */
+                                            bool isDevicesFinish = true;
+                                            if (configBase['devices'] != null) {
+                                              for (var element
+                                                  in configBase['devices']) {
+                                                if (!element['isCompleted']) {
+                                                  isDevicesFinish = false;
+                                                }
+                                              }
+                                            } else {
+                                              isDevicesFinish = false;
+                                              AwesomeDialog(
+                                                context: context,
+                                                animType: AnimType.SCALE,
+                                                dialogType: DialogType.INFO,
+                                                dismissOnTouchOutside: false,
+                                                body: const Padding(
+                                                  padding: EdgeInsets.all(15),
+                                                  child: Center(
+                                                    child: Text('请添加设备'),
+                                                  ),
+                                                ),
+                                                title: '',
+                                                desc: '',
+                                                btnOkOnPress: () => {},
+                                              ).show();
+                                              return;
+                                            }
+                                            if (isDevicesFinish) {
+                                              configBase['ispostBin'] = true;
+                                              finishConfig(context, configBase,
+                                                  _controller, () {
+                                                _iscomplycontroller
+                                                    .switchiscomply(true);
+                                              }, false);
+                                            } else {
+                                              AwesomeDialog(
+                                                context: context,
+                                                animType: AnimType.SCALE,
+                                                dialogType: DialogType.INFO,
+                                                dismissOnTouchOutside: false,
+                                                body: const Padding(
+                                                  padding: EdgeInsets.all(15),
+                                                  child: Center(
+                                                    child: Text('请完成设备配置'),
+                                                  ),
+                                                ),
+                                                title: '',
+                                                desc: '',
+                                                btnOkOnPress: () => {},
+                                              ).show();
+                                            }
+                                          } catch (e) {
+                                            AwesomeDialog(
+                                              context: context,
+                                              animType: AnimType.SCALE,
+                                              dialogType: DialogType.ERROR,
+                                              dismissOnTouchOutside: false,
+                                              body: Padding(
+                                                padding:
+                                                    const EdgeInsets.all(15),
+                                                child: Center(
+                                                  child: Text('$e'),
+                                                ),
+                                              ),
+                                              title: '',
+                                              desc: '',
+                                              btnOkOnPress: () => {},
+                                            ).show();
+                                          }
                                         },
                                         isSubmit: true,
                                       ),
@@ -726,6 +935,7 @@ class _ddssetttingState extends State<ddssettting>
                                         buttonSize: Size(375.w - 30, 48),
                                         label: '完成调试',
                                         onPress: () {
+                                          configBase['iscomply'] = true;
                                           finishConfig(
                                               context, configBase, _controller,
                                               () {

@@ -1,0 +1,15 @@
+{
+  "" : {
+    "const-values" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/app_settings.build/Objects-normal/arm64/app_settings-master.swiftconstvalues",
+    "dependencies" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/app_settings.build/Objects-normal/arm64/app_settings-master.d",
+    "diagnostics" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/app_settings.build/Objects-normal/arm64/app_settings-master.dia",
+    "emit-module-dependencies" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/app_settings.build/Objects-normal/arm64/app_settings-master-emit-module.d",
+    "emit-module-diagnostics" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/app_settings.build/Objects-normal/arm64/app_settings-master-emit-module.dia",
+    "swift-dependencies" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/app_settings.build/Objects-normal/arm64/app_settings-master.swiftdeps"
+  },
+  "/Users/hanlifeng/Public/flutter/flutter/.pub-cache/hosted/pub.flutter-io.cn/app_settings-4.3.1/ios/Classes/SwiftAppSettingsPlugin.swift" : {
+    "index-unit-output-path" : "/Pods.build/Release-iphoneos/app_settings.build/Objects-normal/arm64/SwiftAppSettingsPlugin.o",
+    "llvm-bc" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/app_settings.build/Objects-normal/arm64/SwiftAppSettingsPlugin.bc",
+    "object" : "/Users/hanlifeng/Desktop/flutter/flutter/kong_matser/ios/build/Pods.build/Release-iphoneos/app_settings.build/Objects-normal/arm64/SwiftAppSettingsPlugin.o"
+  }
+}

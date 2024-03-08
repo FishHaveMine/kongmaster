@@ -4,8 +4,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:kong/globalData.dart';
 import 'package:kong/unit/style.dart';
+import 'package:kong/views/page/UserCenter/loginNeed2.dart';
 
 import 'contactUs.dart';
+import 'loginNeed1.dart';
 
 // ignore: camel_case_types
 class aboutUs extends StatefulWidget {
@@ -144,15 +146,17 @@ class _aboutUsState extends State<aboutUs> {
                         shape: const RoundedRectangleBorder(
                           borderRadius: BorderRadius.all(Radius.circular(15.0)),
                         ),
-                        shadowColor: Theme.of(context).shadowColor, // 阴影颜色
-                        elevation: 5, // 阴影高度
+                        // shadowColor: Theme.of(context).shadowColor, // 阴影颜色
+                        // elevation: 5, // 阴影高度
                         borderOnForeground:
                             true, // 是否在 child 前绘制 border，默认为 true
                         margin: const EdgeInsets.fromLTRB(5, 5, 5, 5), // 外边距
                         child: Column(
                           children: [
                             ListTile(
-                              onTap: () {},
+                              onTap: () {
+                                Get.to(const loginNeed2());
+                              },
                               title: Text('aboutUsTitle1',
                                       style: getTipTitle(context))
                                   .tr(),
@@ -168,7 +172,9 @@ class _aboutUsState extends State<aboutUs> {
                               color: Theme.of(context).backgroundColor, // 分割线颜色
                             ),
                             ListTile(
-                              onTap: () {},
+                              onTap: () {
+                                Get.to(const loginNeed1());
+                              },
                               title: Text('aboutUsTitle2',
                                       style: getTipTitle(context))
                                   .tr(),

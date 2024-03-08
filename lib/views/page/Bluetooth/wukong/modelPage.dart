@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:kong/views/page/Class/deviceTypeList.dart';
 import 'package:kong/views/public/inputSelect.dart';
@@ -43,93 +44,248 @@ class Validation {
 Widget createIOItem(_index, configJson) {
   var itemValue = true.obs;
   itemValue.value = configJson['IO'][_index]['enable'];
+  if( configJson['IO'][_index]['Model'] == null)
+  {
+    configJson['IO'][_index]['Model'] = '';
+  }
+  List<Map<String, dynamic>> ModelList = [
+    {'text': '-', 'label': '-', 'value':''}
+  ];
+  for (var element in configJson['WU-IO-Model']) {
+     ModelList.add({'text': element["label"], 'label': element["label"], 'value': element["value"]});
+  }
   return Obx(() => Container(
-        child: ListTile(
-            title: Padding(
-              padding: EdgeInsets.fromLTRB(0, 0, 0, 0),
-              child: Text("模块" + (_index + 1).toString()),
-            ),
-            trailing: Switch(
-                value: itemValue.value,
-                onChanged: (value) {
-                  itemValue.value = value;
-                  configJson['IO'][_index]['enable'] = value;
-                })),
+        child: Column(
+          children: [
+            ListTile(
+                title: Padding(
+                  padding: const EdgeInsets.fromLTRB(0, 0, 0, 0),
+                  child: Text("模块${_index + 1}"),
+                ),
+                trailing: Switch(
+                    value: itemValue.value,
+                    onChanged: (value) {
+                      itemValue.value = value;
+                      configJson['IO'][_index]['enable'] = value;
+                    })),
+            if (configJson['IO'][_index]['Model'] != null)
+              ListTile(
+                  title: const Padding(
+                    padding: EdgeInsets.fromLTRB(0, 0, 0, 0),
+                    child: Text(''),
+                  ),
+                  trailing: Container(
+                    width: 180,
+                    color:  const Color.fromRGBO(169, 169, 169, 0.545),
+                    child: Padding(padding: const EdgeInsets.fromLTRB(0, 5, 0, 5),child: Row(
+                      children: [
+                        SizedBox(
+                          width: 180 - 16 - 5,
+                          child: inputSelect(
+                              isMultiple: false,
+                              isNormalStyle: false,
+                              showBorder: false,
+                              title: '',
+                              optionsList: ModelList ?? [],
+                              initValue: [configJson['IO'][_index]['Model']],
+                              changeCallBack: (value) {
+                                if (value != null) {
+                                  configJson['IO'][_index]['Model'] = value;
+                                }
+                              }),
+                        ),
+                        const Icon(
+                          Icons.keyboard_arrow_down,
+                          size: 16,
+                        ),
+                        const SizedBox(
+                          width: 5,
+                        )
+                      ],
+                    ),),
+                  ))
+          ],
+        ),
       ));
 }
 
-Widget IO_page(configJson, context) {
-  var FromBase = Card(
-    shadowColor: Theme.of(context).shadowColor, // 阴影颜色
-    elevation: 5, // 阴影高度
-    borderOnForeground: false, // 是否在 child 前绘制 border，默认为 true
-    margin: const EdgeInsets.fromLTRB(0, 0, 0, 15), // 外边距
-    child: Column(
-      children: [
-        Container(
-            child: ListTile(
-                title: Padding(
-              padding: EdgeInsets.fromLTRB(0, 15, 0, 15),
-              child: Text(
-                "悟空IO",
-                style: TextStyle(
-                    // 文字颜色
-                    color: Theme.of(context).colorScheme.secondary,
-                    // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
-                    decoration: TextDecoration.none,
-                    // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
-                    decorationStyle: TextDecorationStyle.solid,
-                    // 装饰线的颜色
-                    decorationColor: Theme.of(context).colorScheme.secondary,
-                    // 文字大小
-                    fontSize: 18.0,
-                    // normal 正常，italic 斜体
-                    fontStyle: FontStyle.normal,
-                    // 字体的粗细
-                    fontWeight: FontWeight.bold,
-                    // 文字间的宽度
-                    letterSpacing: 1.0,
-                    // 文本行与行的高度，作为字体大小的倍数（取值1~2，如1.2）
-                    height: 1,
-                    //对齐文本的水平线:
-                    //TextBaseline.alphabetic：文本基线是标准的字母基线
-                    //TextBaseline.ideographic：文字基线是表意字基线；
-                    //如果字符本身超出了alphabetic 基线，那么ideograhpic基线位置在字符本身的底部。
-                    textBaseline: TextBaseline.alphabetic),
-              ),
-            )),
+// Widget IO_page(configJson, context) {
+//   var FromBase = Card(
+//     shadowColor: Theme.of(context).shadowColor, // 阴影颜色
+//     elevation: 5, // 阴影高度
+//     borderOnForeground: false, // 是否在 child 前绘制 border，默认为 true
+//     margin: const EdgeInsets.fromLTRB(0, 0, 0, 15), // 外边距
+//     child: Column(
+//       children: [
+//         Container(
+//             // decoration: BoxDecoration(
+//             //     border: Border(
+//             //         bottom: BorderSide(
+//             //             // 设置单侧边框的样式
+//             //             color: Theme.of(context).colorScheme.secondary,
+//             //             width: 1,
+//             //             style: BorderStyle.solid))),
+//             child: ListTile(
+//                 title: Padding(
+//               padding: const EdgeInsets.fromLTRB(0, 15, 0, 15),
+//               child: Text(
+//                 "悟空IO",
+//                 style: TextStyle(
+//                     // 文字颜色
+//                     color: Theme.of(context).colorScheme.secondary,
+//                     // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
+//                     decoration: TextDecoration.none,
+//                     // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
+//                     decorationStyle: TextDecorationStyle.solid,
+//                     // 装饰线的颜色
+//                     decorationColor: Theme.of(context).colorScheme.secondary,
+//                     // 文字大小
+//                     fontSize: 18.0,
+//                     // normal 正常，italic 斜体
+//                     fontStyle: FontStyle.normal,
+//                     // 字体的粗细
+//                     fontWeight: FontWeight.bold,
+//                     // 文字间的宽度
+//                     letterSpacing: 1.0,
+//                     // 文本行与行的高度，作为字体大小的倍数（取值1~2，如1.2）
+//                     height: 1,
+//                     //对齐文本的水平线:
+//                     //TextBaseline.alphabetic：文本基线是标准的字母基线
+//                     //TextBaseline.ideographic：文字基线是表意字基线；
+//                     //如果字符本身超出了alphabetic 基线，那么ideograhpic基线位置在字符本身的底部。
+//                     textBaseline: TextBaseline.alphabetic),
+//               ),
+//             ))),
+//         Container(
+//           height: 300,
+//           decoration: BoxDecoration(
+//             borderRadius: BorderRadius.circular(20),
+//           ),
+//           child: Padding(
+//             padding: const EdgeInsets.all(15),
+//             child: ListView.separated(
+//                 //排列方向 垂直和水平
+//                 scrollDirection: Axis.vertical,
+//                 //分割线构建器
+//                 separatorBuilder: (BuildContext context, int index) {
+//                   return Divider(
+//                       height: 2, color: Theme.of(context).shadowColor);
+//                 },
+//                 itemBuilder: (BuildContext context, int position) {
+//                   return createIOItem(position, configJson);
+//                 },
+//                 itemCount: configJson['IO'].length),
+//           ),
+//         )
+//       ],
+//     ),
+//   );
+//   return FromBase;
+// }
+
+class IO_page extends StatefulWidget {
+  Map<String, dynamic> configJson;
+  IO_page({super.key, required this.configJson});
+
+  @override
+  State<IO_page> createState() => _IO_pageState();
+}
+
+class _IO_pageState extends State<IO_page> {
+  bool isExpanded = false;
+
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      shadowColor: Theme.of(context).shadowColor, // 阴影颜色
+      elevation: 5, // 阴影高度
+      borderOnForeground: false, // 是否在 child 前绘制 border，默认为 true
+      margin: const EdgeInsets.fromLTRB(0, 0, 0, 15), // 外边距
+      child: Column(
+        children: [
+          ListTile(
+              title: Padding(
+            padding: const EdgeInsets.fromLTRB(0, 15, 0, 15),
+            child: Text(
+              "悟空IO",
+              style: TextStyle(
+                  // 文字颜色
+                  color: Theme.of(context).colorScheme.secondary,
+                  // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
+                  decoration: TextDecoration.none,
+                  // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
+                  decorationStyle: TextDecorationStyle.solid,
+                  // 装饰线的颜色
+                  decorationColor: Theme.of(context).colorScheme.secondary,
+                  // 文字大小
+                  fontSize: 18.0,
+                  // normal 正常，italic 斜体
+                  fontStyle: FontStyle.normal,
+                  // 字体的粗细
+                  fontWeight: FontWeight.bold,
+                  // 文字间的宽度
+                  letterSpacing: 1.0,
+                  // 文本行与行的高度，作为字体大小的倍数（取值1~2，如1.2）
+                  height: 1,
+                  //对齐文本的水平线:
+                  //TextBaseline.alphabetic：文本基线是标准的字母基线
+                  //TextBaseline.ideographic：文字基线是表意字基线；
+                  //如果字符本身超出了alphabetic 基线，那么ideograhpic基线位置在字符本身的底部。
+                  textBaseline: TextBaseline.alphabetic),
+            ),
+          )),
+          Container(
+            height: isExpanded ? 112 * 16 : 244,
             decoration: BoxDecoration(
-                border: Border(
-                    bottom: BorderSide(
-                        // 设置单侧边框的样式
-                        color: Theme.of(context).colorScheme.secondary,
-                        width: 1,
-                        style: BorderStyle.solid)))),
-        Container(
-          height: 300,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(15),
+              child: ListView.separated(
+                physics: NeverScrollableScrollPhysics(),
+                  //排列方向 垂直和水平
+                  scrollDirection: Axis.vertical,
+                  //分割线构建器
+                  separatorBuilder: (BuildContext context, int index) {
+                    return Divider(
+                        height: 2, color: Theme.of(context).shadowColor);
+                  },
+                  itemBuilder: (BuildContext context, int position) {
+                    return createIOItem(position, widget.configJson);
+                  },
+                  itemCount: widget.configJson['IO'].length),
+            ),
           ),
-          child: Padding(
-            padding: EdgeInsets.all(15),
-            child: ListView.separated(
-                //排列方向 垂直和水平
-                scrollDirection: Axis.vertical,
-                //分割线构建器
-                separatorBuilder: (BuildContext context, int index) {
-                  return Divider(
-                      height: 2, color: Theme.of(context).shadowColor);
-                },
-                itemBuilder: (BuildContext context, int position) {
-                  return createIOItem(position, configJson);
-                },
-                itemCount: configJson['IO'].length),
-          ),
-        )
-      ],
-    ),
-  );
-  return FromBase;
+          GestureDetector(
+              onTap: () async {
+                setState(() {
+                  isExpanded = !isExpanded;
+                });
+              },
+              child: SizedBox(
+                width: double.infinity,
+                child: Padding(
+                  padding: const EdgeInsets.all(15),
+                  child: !isExpanded
+                      ? Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: const [Icon(Icons.expand_more), Text('展开')],
+                        )
+                      : Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: const [Icon(Icons.expand_less), Text('收起')],
+                        ),
+                ),
+              ))
+        ],
+      ),
+    );
+  }
 }
 
 /**
@@ -138,50 +294,51 @@ Widget IO_page(configJson, context) {
  */
 Widget buildTheModbusInput(configItem, context) {
   return Container(
-      padding: EdgeInsets.all(15),
+      padding: const EdgeInsets.all(15),
       child: SingleChildScrollView(
         child: Column(
           children: [
-            GestureDetector(
-              onTap: () {
-                FocusScopeNode currentFocus = FocusScope.of(context);
-                if (!currentFocus.hasPrimaryFocus) {
-                  currentFocus.focusedChild?.unfocus();
-                }
-              },
-              child: TextFormField(
-                  initialValue: configItem['Name'],
-                  decoration: InputDecoration(
-                    labelText: '名称',
-                    hintText: "请输入名称",
-                    // prefixIcon: Icon(Icons.person)
-                  ),
-                  onSaved: (value) {
-                    configItem['Name'] = value;
-                  },
-                  onChanged: (value) {
-                    configItem['Name'] = value;
-                  },
-                  validator:
-                      const Validation(required: true, cannotContainSpace: true)
-                          ._validate),
-            ),
-            GestureDetector(
-              onTap: () {
-                FocusScopeNode currentFocus = FocusScope.of(context);
-                if (!currentFocus.hasPrimaryFocus) {
-                  currentFocus.focusedChild?.unfocus();
-                }
-              },
-              child: inputSelect(
-                // key: ValueKey(getTheDeviceSerial485List().length),
-                isMultiple: false,
-                title: '设备类型',
-                optionsList: getTheDeviceSerial485List(),
-                initValue: [configItem['Model']],
-                changeCallBack: (value) => {configItem['Model'] = value},
-              ),
-            ),
+            // GestureDetector(
+            //   onTap: () {
+            //     FocusScopeNode currentFocus = FocusScope.of(context);
+            //     if (!currentFocus.hasPrimaryFocus) {
+            //       currentFocus.focusedChild?.unfocus();
+            //     }
+            //   },
+            //   child: TextFormField(
+            //       initialValue: configItem['Name'],
+            //       decoration: const InputDecoration(
+            //         labelText: '名称',
+            //         hintText: "请输入名称",
+            //         // prefixIcon: Icon(Icons.person)
+            //       ),
+            //       onSaved: (value) {
+            //         configItem['Name'] = value;
+            //       },
+            //       onChanged: (value) {
+            //         configItem['Name'] = value;
+            //       },
+            //       validator:
+            //           const Validation(required: true, cannotContainSpace: true)
+            //               ._validate),
+            // ),
+            // GestureDetector(
+            //   onTap: () {
+            //     FocusScopeNode currentFocus = FocusScope.of(context);
+            //     if (!currentFocus.hasPrimaryFocus) {
+            //       currentFocus.focusedChild?.unfocus();
+            //     }
+            //   },
+            //   child: inputSelect(
+            //     // key: ValueKey(getTheDeviceSerial485List().length),
+            //     isMultiple: false,
+            //     title: '设备类型',
+            //     optionsList: getTheDeviceSerial485List(),
+            //     initValue: [configItem['Model']],
+            //     changeCallBack: (value) => {configItem['Model'] = value},
+            //   ),
+            // ),
+
             inputSelect(
               isMultiple: false,
               title: '波特率',
@@ -218,22 +375,22 @@ Widget buildTheModbusInput(configItem, context) {
               initValue: [configItem['Parity'].toString()],
               changeCallBack: (value) => {configItem['Parity'] = value},
             ),
-            inputSelect(
-              isMultiple: true,
-              title: '可用地址',
-              optionsList: [
-                {'label': '1', 'value': 1},
-                {'label': '2', 'value': 2},
-                {'label': '3', 'value': 3},
-                {'label': '4', 'value': 4},
-                {'label': '5', 'value': 5},
-                {'label': '6', 'value': 6},
-                {'label': '7', 'value': 7},
-                {'label': '8', 'value': 8}
-              ],
-              initValue: configItem['Enable'],
-              changeCallBack: (value) => {configItem['Enable'] = value},
-            ),
+            // inputSelect(
+            //   isMultiple: true,
+            //   title: '可用地址',
+            //   optionsList: [
+            //     {'label': '1', 'value': 1},
+            //     {'label': '2', 'value': 2},
+            //     {'label': '3', 'value': 3},
+            //     {'label': '4', 'value': 4},
+            //     {'label': '5', 'value': 5},
+            //     {'label': '6', 'value': 6},
+            //     {'label': '7', 'value': 7},
+            //     {'label': '8', 'value': 8}
+            //   ],
+            //   initValue: configItem['Enable'],
+            //   changeCallBack: (value) => {configItem['Enable'] = value},
+            // ),
           ],
         ),
       ));
@@ -247,11 +404,12 @@ List<ExpansionPanel> ModbusItem(configJson, activeItem, context) {
         isExpanded: activeItem.value == index,
         headerBuilder: (context, isExpanded) {
           return ListTile(
-            title: Text("端口" + (index + 1).toString()),
+            title: Text("${configJson['Serial485'][index]['Name']}"),
           );
         },
         body: Container(
           height: 300,
+          padding: const EdgeInsets.fromLTRB(15, 0, 15, 0),
           child: buildTheModbusInput(configJson['Serial485'][index], context),
         )));
   }
@@ -268,47 +426,46 @@ Widget Modbus_page(configJson, context) {
     child: Obx(() => Column(
           children: [
             Container(
+                // decoration: BoxDecoration(
+                //     border: Border(
+                //         bottom: BorderSide(
+                //             // 设置单侧边框的样式
+                //             color: Theme.of(context).colorScheme.secondary,
+                //             width: 1,
+                //             style: BorderStyle.solid))),
                 child: ListTile(
                     title: Padding(
-                  padding: EdgeInsets.fromLTRB(0, 15, 0, 15),
-                  child: Text(
-                    "Modbus配置",
-                    style: TextStyle(
-                        // 文字颜色
-                        color: Theme.of(context).colorScheme.secondary,
-                        // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
-                        decoration: TextDecoration.none,
-                        // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
-                        decorationStyle: TextDecorationStyle.solid,
-                        // 装饰线的颜色
-                        decorationColor:
-                            Theme.of(context).colorScheme.secondary,
-                        // 文字大小
-                        fontSize: 18.0,
-                        // normal 正常，italic 斜体
-                        fontStyle: FontStyle.normal,
-                        // 字体的粗细
-                        fontWeight: FontWeight.bold,
-                        // 文字间的宽度
-                        letterSpacing: 1.0,
-                        // 文本行与行的高度，作为字体大小的倍数（取值1~2，如1.2）
-                        height: 1,
-                        //对齐文本的水平线:
-                        //TextBaseline.alphabetic：文本基线是标准的字母基线
-                        //TextBaseline.ideographic：文字基线是表意字基线；
-                        //如果字符本身超出了alphabetic 基线，那么ideograhpic基线位置在字符本身的底部。
-                        textBaseline: TextBaseline.alphabetic),
-                  ),
-                )),
-                decoration: BoxDecoration(
-                    border: Border(
-                        bottom: BorderSide(
-                            // 设置单侧边框的样式
-                            color: Theme.of(context).colorScheme.secondary,
-                            width: 1,
-                            style: BorderStyle.solid)))),
+              padding: const EdgeInsets.fromLTRB(0, 15, 0, 15),
+              child: Text(
+                "Modbus配置",
+                style: TextStyle(
+                    // 文字颜色
+                    color: Theme.of(context).colorScheme.secondary,
+                    // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
+                    decoration: TextDecoration.none,
+                    // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
+                    decorationStyle: TextDecorationStyle.solid,
+                    // 装饰线的颜色
+                    decorationColor: Theme.of(context).colorScheme.secondary,
+                    // 文字大小
+                    fontSize: 18.0,
+                    // normal 正常，italic 斜体
+                    fontStyle: FontStyle.normal,
+                    // 字体的粗细
+                    fontWeight: FontWeight.bold,
+                    // 文字间的宽度
+                    letterSpacing: 1.0,
+                    // 文本行与行的高度，作为字体大小的倍数（取值1~2，如1.2）
+                    height: 1,
+                    //对齐文本的水平线:
+                    //TextBaseline.alphabetic：文本基线是标准的字母基线
+                    //TextBaseline.ideographic：文字基线是表意字基线；
+                    //如果字符本身超出了alphabetic 基线，那么ideograhpic基线位置在字符本身的底部。
+                    textBaseline: TextBaseline.alphabetic),
+              ),
+            ))),
             ExpansionPanelList(
-              animationDuration: Duration(seconds: 1),
+              animationDuration: const Duration(seconds: 1),
               expansionCallback: (index, isExpanded) {
                 if (activeItem.value == index) {
                   activeItem.value = 999;

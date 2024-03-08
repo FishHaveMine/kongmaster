@@ -72,13 +72,13 @@ class _sceneCardState extends State<sceneCard> {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
         child: Container(
-            padding: EdgeInsets.fromLTRB(0, 15, 0, 15),
+            padding: const EdgeInsets.fromLTRB(0, 15, 0, 15),
             child: Column(
               children: [
                 Card(
                   child: ExpansionPanelList(
                     // key: ValueKey(activeItem),
-                    animationDuration: Duration(seconds: 1),
+                    animationDuration: const Duration(seconds: 1),
                     expansionCallback: (ExpandedKey, isExpanded) {
                       if (activeItem == ExpandedKey) {
                         change(999);
@@ -109,14 +109,14 @@ class _sceneCardState extends State<sceneCard> {
                   ),
                 ),
                 Padding(
-                  padding: EdgeInsets.fromLTRB(0, 15, 0, 0),
+                  padding: const EdgeInsets.fromLTRB(0, 15, 0, 0),
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                        minimumSize: Size(double.infinity, 50),
+                        minimumSize: const Size(double.infinity, 50),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(30))),
-                    icon: Icon(Icons.add),
-                    label: Text("添加场景"),
+                            borderRadius: BorderRadius.circular(8))),
+                    icon: const Icon(Icons.add),
+                    label: const Text("添加场景"),
                     onPressed: () {
                       addSence();
                     },
@@ -180,7 +180,7 @@ class _buildTheSecenConfigItemInputState
       configItemIndex: widget.configItemIndex,
     );
     return Padding(
-      padding: EdgeInsets.all(15),
+      padding: const EdgeInsets.all(15),
       child: Column(
         children: [
           GestureDetector(
@@ -191,14 +191,21 @@ class _buildTheSecenConfigItemInputState
                 }
               },
               child: Padding(
-                  padding: EdgeInsets.fromLTRB(0, 0, 0, 15),
+                  padding: const EdgeInsets.fromLTRB(0, 0, 0, 15),
                   child: TextFormField(
+                      autovalidateMode: AutovalidateMode.always,
                       initialValue: widget.configItem['name'],
-                      decoration: InputDecoration(
+                      decoration: const InputDecoration(
                         labelText: '场景名称',
                         hintText: "请输入场景名称",
                         // prefixIcon: Icon(Icons.person)
-                      ),
+                      ),validator: (String? value) {
+                      if (value == null || value.isEmpty) {
+                        return '请选择';
+                      } else {
+                        return null;
+                      }
+                    },
                       onSaved: (value) {
                         widget.configItem['name'] = value;
                       },
@@ -212,12 +219,12 @@ class _buildTheSecenConfigItemInputState
               Container(
                   height: 80.h,
                   width: 100.w,
-                  padding: EdgeInsets.fromLTRB(15, 15, 15, 15),
-                  child: Text('场景图标')),
+                  padding: const EdgeInsets.fromLTRB(15, 15, 15, 15),
+                  child: const Text('场景图标')),
               Container(
                   height: 80.h,
                   width: 100.w,
-                  padding: EdgeInsets.fromLTRB(15, 15, 15, 15),
+                  padding: const EdgeInsets.fromLTRB(15, 15, 15, 15),
                   child: GestureDetector(
                       onTap: () async {
                         Future<sheetBack?> selectedIndex =
@@ -238,7 +245,7 @@ class _buildTheSecenConfigItemInputState
                               height: 30.w,
                               color: Colors.black,
                               semanticsLabel: 'A red up arrow')
-                          : Text('点击选择')))
+                          : const Text('点击选择')))
             ],
           ),
           DeviceListWeidge,
@@ -252,11 +259,11 @@ class _buildTheSecenConfigItemInputState
                 padding: EdgeInsets.fromLTRB(0, 15.h, 0, 0),
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                      minimumSize: Size(double.infinity, 50),
+                      minimumSize: const Size(double.infinity, 50),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30))),
-                  icon: Icon(Icons.add),
-                  label: Text("addDevice").tr(),
+                          borderRadius: BorderRadius.circular(8))),
+                  icon: const Icon(Icons.add),
+                  label: const Text("addDevice").tr(),
                   onPressed: () {
                     childKey.currentState?.addDevice();
                   },
@@ -268,12 +275,18 @@ class _buildTheSecenConfigItemInputState
                 padding: EdgeInsets.fromLTRB(0, 15.h, 0, 0),
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.red,
-                      minimumSize: Size(double.infinity, 50),
+                      backgroundColor: Colors.white,
+                      minimumSize: const Size(double.infinity, 50),
+                      textStyle: const TextStyle(
+                          fontSize: 16, color: Color(0xFF12507B)),
+                      foregroundColor: Theme.of(context).colorScheme.secondary,
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30))),
-                  icon: Icon(Icons.delete_forever),
-                  label: Text("删除场景"),
+                          side: BorderSide(
+                              width: 1,
+                              color: Theme.of(context).colorScheme.secondary),
+                          borderRadius: BorderRadius.circular(8))),
+                  icon: const Icon(Icons.delete_forever),
+                  label: const Text("删除场景"),
                   onPressed: () {
                     widget.onDelect();
                   },
@@ -326,12 +339,12 @@ class _seceneDeviceListState extends State<seceneDeviceList> {
     setState(() {
       targetsList.add({
         "name": "",
-        "target": "",
-        "onoff": "",
-        "mode": "",
-        "fanspeed": "",
+        "target": "--",
+        "onoff": "--",
+        "mode": "--",
+        "fanspeed": "--",
         "setTemperature": "26",
-        "DimmerAble": false
+        "DimmerAble": "false"
       });
       activeItem = 999;
       fixedList = Iterable<int>.generate(targetsList.length).toList();
@@ -345,7 +358,7 @@ class _seceneDeviceListState extends State<seceneDeviceList> {
       children: [
         ExpansionPanelList(
           key: ValueKey(fixedList.length),
-          animationDuration: Duration(seconds: 1),
+          animationDuration: const Duration(seconds: 1),
           expansionCallback: (ExpandedKey, isExpanded) {
             if (activeItem == ExpandedKey) {
               change(999);
@@ -402,20 +415,27 @@ class DeviceSelectWidget extends StatefulWidget {
 
 class _DeviceSelectWidgetState extends State<DeviceSelectWidget> {
   late String DeviceType;
+  late String DeviceName;
   late bool DimmerAble;
+  late bool isCustomizedDevice;
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
+    DeviceName = widget.configItem['name'];
     DeviceType = DeviceTypeMap[widget.configItem['name']] ?? "";
     DimmerAble = widget.configItem['DimmerAble'] == "true";
+    isCustomizedDevice = DeviceType.contains('customizedDevice');
   }
 
   void changeDeviceType() {
+    print(widget.configItem);
     setState(() {
+      DeviceName = widget.configItem['name'];
       DeviceType = DeviceTypeMap[widget.configItem['name']] ?? "";
       widget.onTypeChange(DeviceType);
       DimmerAble = dimmerDeviceIDs.contains(widget.configItem['DimmerAble']);
+      isCustomizedDevice = DeviceType.contains('customizedDevice');
     });
   }
 
@@ -425,7 +445,7 @@ class _DeviceSelectWidgetState extends State<DeviceSelectWidget> {
       key: ValueKey(DeviceType),
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(15, 0, 15, 0),
+          padding: const EdgeInsets.fromLTRB(15, 0, 15, 0),
           child: inputSelect(
             key: ValueKey(
                 widget.configItem['name'].toString() ?? DeviceType + '.name'),
@@ -439,9 +459,24 @@ class _DeviceSelectWidgetState extends State<DeviceSelectWidget> {
             },
           ),
         ),
-        if (DeviceType != 'ac' && !DimmerAble)
+        if (isCustomizedDevice)
           Padding(
-            padding: EdgeInsets.fromLTRB(15, 0, 15, 0),
+            padding: const EdgeInsets.fromLTRB(15, 0, 15, 0),
+            child: inputSelect(
+              isMultiple: false,
+              title: '运行指令',
+              optionsList: DeviceType == ''
+                  ? []
+                  : customizedDeviceOptionsList[DeviceName]!,
+              initValue: [widget.configItem['target'].toString() ?? ''],
+              changeCallBack: (value) => {
+                if (value != null) {widget.configItem['target'] = value}
+              },
+            ),
+          ),
+        if (DeviceType != 'ac' && !DimmerAble && !isCustomizedDevice)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(15, 0, 15, 0),
             child: inputSelect(
               isMultiple: false,
               title: '开关',
@@ -450,32 +485,26 @@ class _DeviceSelectWidgetState extends State<DeviceSelectWidget> {
                   : baseOptionsList ?? [],
               initValue: [widget.configItem['target'].toString() ?? ''],
               changeCallBack: (value) => {
-                if (value != null)
-                  {
-                    widget.configItem['target'] = value
-                  }
+                if (value != null) {widget.configItem['target'] = value}
               },
             ),
           ),
-        if (DeviceType != 'ac' && DimmerAble)
+        if (DeviceType != 'ac' && DimmerAble && !isCustomizedDevice)
           Padding(
-            padding: EdgeInsets.fromLTRB(15, 0, 15, 0),
+            padding: const EdgeInsets.fromLTRB(15, 0, 15, 0),
             child: inputSelect(
               isMultiple: false,
               title: '调光',
               optionsList: dimmerAbleOptionsList ?? [],
               initValue: [widget.configItem['target'].toString() ?? ''],
               changeCallBack: (value) => {
-                if (value != null)
-                  {
-                    widget.configItem['target'] = value
-                  }
+                if (value != null) {widget.configItem['target'] = value}
               },
             ),
           ),
         if (DeviceType == 'ac')
           Padding(
-            padding: EdgeInsets.fromLTRB(15, 0, 15, 0),
+            padding: const EdgeInsets.fromLTRB(15, 0, 15, 0),
             child: inputSelect(
               isMultiple: false,
               title: '启停',
@@ -488,7 +517,7 @@ class _DeviceSelectWidgetState extends State<DeviceSelectWidget> {
           ),
         if (DeviceType == 'ac')
           Padding(
-            padding: EdgeInsets.fromLTRB(15, 0, 15, 0),
+            padding: const EdgeInsets.fromLTRB(15, 0, 15, 0),
             child: inputSelect(
               isMultiple: false,
               title: '模式',
@@ -501,7 +530,7 @@ class _DeviceSelectWidgetState extends State<DeviceSelectWidget> {
           ),
         if (DeviceType == 'ac')
           Padding(
-            padding: EdgeInsets.fromLTRB(15, 0, 15, 0),
+            padding: const EdgeInsets.fromLTRB(15, 0, 15, 0),
             child: inputSelect(
               isMultiple: false,
               title: '风速',
@@ -514,17 +543,22 @@ class _DeviceSelectWidgetState extends State<DeviceSelectWidget> {
           ),
         if (DeviceType == 'ac')
           Padding(
-            padding: EdgeInsets.fromLTRB(15, 0, 15, 0),
+            padding: const EdgeInsets.fromLTRB(15, 0, 15, 0),
             child: TextFormField(
+                autovalidateMode: AutovalidateMode.always,
                 initialValue: widget.configItem['setTemperature'].toString(),
                 keyboardType: TextInputType.number, //设置键盘为数字
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   labelText: '温度',
                   hintText: "请输入温度",
                 ),
-                validator: (String? value) {
-                  return null;
-                },
+               validator: (String? value) {
+                      if (value == null || value.isEmpty) {
+                        return '请输入';
+                      } else {
+                        return null;
+                      }
+                    },
                 onSaved: (value) {
                   widget.configItem['setTemperature'] = value;
                 },
@@ -533,15 +567,21 @@ class _DeviceSelectWidgetState extends State<DeviceSelectWidget> {
                 }),
           ),
         Padding(
-          padding: EdgeInsets.fromLTRB(15, 15, 15, 15),
+          padding: const EdgeInsets.fromLTRB(15, 15, 15, 15),
           child: ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red,
-                minimumSize: Size(double.infinity, 50),
+                backgroundColor: Colors.white,
+                minimumSize: const Size(double.infinity, 50),
+                textStyle:
+                    const TextStyle(fontSize: 16, color: Color(0xFF12507B)),
+                foregroundColor: Theme.of(context).colorScheme.secondary,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30))),
-            icon: Icon(Icons.delete_forever),
-            label: Text("删除设备"),
+                    side: BorderSide(
+                        width: 1,
+                        color: Theme.of(context).colorScheme.secondary),
+                    borderRadius: BorderRadius.circular(8))),
+            icon: const Icon(Icons.delete_forever),
+            label: const Text("删除设备"),
             onPressed: () {
               widget.onDelect();
             },

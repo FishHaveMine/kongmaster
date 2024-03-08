@@ -7,6 +7,8 @@
  * @FilePath: /kong_matser/lib/views/ddsHome.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
+import 'dart:io';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -18,11 +20,13 @@ import 'package:kong/views/page/UserCenter/userCenter.dart';
 import 'package:provider/provider.dart';
 import '../globalData.dart';
 import 'welcomeHome.dart';
+
 class ddsHome extends StatefulWidget {
   const ddsHome({super.key});
   @override
   State<ddsHome> createState() => _ddsHomeState();
 }
+
 class _ddsHomeState extends State<ddsHome> {
   int _currentIndex = 0;
   final List _HomePage = [
@@ -32,7 +36,7 @@ class _ddsHomeState extends State<ddsHome> {
     const nfcIndexView(),
     // deviceListPage(),
     // FlutterJsHomeScreen(),
-    const userPage()
+    userPage()
   ];
   @override
   Widget build(BuildContext context) {
@@ -59,6 +63,12 @@ class _ddsHomeState extends State<ddsHome> {
                           ],
                         ),
                       ),
+                    ),
+                    leading: IconButton(
+                      icon:  Icon(Platform.isAndroid ? Icons.arrow_back : Icons.arrow_back_ios,),
+                      onPressed: () {
+                        Get.offAll(const welcomePgae());
+                      },
                     ),
                     centerTitle: true,
                     actions: const []),

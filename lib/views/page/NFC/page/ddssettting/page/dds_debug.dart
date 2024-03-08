@@ -12,7 +12,6 @@ import 'package:get/get.dart';
 import 'package:kong/unit/confirm.dart';
 import 'package:kong/views/page/NFC/page/ddssettting/inddexModel.dart';
 
-import 'dds_deviceCharts.dart';
 import 'deviceConfig/dds_debugDetail.dart';
 import 'deviceConfig/unit.dart';
 
@@ -42,25 +41,33 @@ class _dds_debugState extends State<dds_debug> {
       print('---------------- hardwareinfo initState ----------------');
     }
     _initTable();
+    _startDebug();
   }
 
   @override
   void dispose() {
     super.dispose();
+    _endDebug();
     try {
       _timer.cancel();
     } catch (e) {}
+  }
+
+  @override
+  void deactivate() {
+    super.deactivate();
+    _endDebug();
   }
 
   // 初始化参数信息配置项
   Map<String, String> _nodeID = {};
   Map<String, String> _nodeValue = {};
   _initTable() {
-    print('-------------------- _initTable ------------------------');
+    // print('-------------------- _initTable ------------------------');
     if (widget.configBase['devices'] != null) {
       int deviceIndex = 0;
       for (var editingDevice in widget.configBase['devices']) {
-        print('------------------  初始化参数信息配置项  --------------');
+        // print('------------------  初始化参数信息配置项  --------------');
         String configKey =
             editingDevice['dev_idx'].toString() + '.' + editingDevice['name'];
         devices[editingDevice['dev_idx'].toString()] = editingDevice;
@@ -106,10 +113,27 @@ class _dds_debugState extends State<dds_debug> {
     });
   }
 
+  _startDebug() {
+    _endDebug();
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      _initTableInfo();
+    });
+  }
+
+  _endDebug() {
+    try {
+      if (_timer != null && _timer.isActive) {
+        _timer.cancel();
+      }
+    } catch (e) {}
+  }
+
   //定时轮询数据
   _initTableInfo() async {
+    // print('------ dds_debug ------');
     if (kDebugMode) {
-      print("定时轮询数据");
+      // print("定时轮询数据");
+       print('dds_debug');
     }
     try {
       var back = await todebug();
@@ -118,6 +142,22 @@ class _dds_debugState extends State<dds_debug> {
         nodeList['data'].forEach((data) => {_updataNode(data)});
       }
     } catch (e) {
+      _endDebug();
+      // AwesomeDialog(
+      //   context: context,
+      //   animType: AnimType.SCALE,
+      //   dialogType: DialogType.ERROR,
+      //   dismissOnTouchOutside: false,
+      //   body: const Padding(
+      //     padding: EdgeInsets.all(15),
+      //     child: Center(
+      //       child: Text('获取实时数据接口异常'),
+      //     ),
+      //   ),
+      //   title: '',
+      //   desc: '',
+      //   btnOkOnPress: () => {},
+      // ).show();
       if (kDebugMode) {
         print('_initTableInfo ${e}');
       }
@@ -129,11 +169,17 @@ class _dds_debugState extends State<dds_debug> {
     if (nodeValue.length == 6 &&
         _nodeValue[nodeValue[2]] != null &&
         _nodeValue[nodeValue[2]] != nodeValue[5]) {
+     try {
+        double? flexValue = double.tryParse(nodeValue[5]);
+        String getValue = flexValue == null ? nodeValue[5] : flexValue.toString();
       setState(() {
-        _nodeValue[nodeValue[2]] = nodeValue[5];
+        _nodeValue[nodeValue[2]] = getValue;
         _nodeValue[nodeValue[2] + 'Key'] =
             nodeValue[2] + DateTime.now().toString();
       });
+     } catch (e) {
+       
+     }
     }
   }
 
@@ -200,7 +246,7 @@ class _dds_debugState extends State<dds_debug> {
                                           'outofs': 1,
                                           'value': _nodeValue[changeKey],
                                         };
-                                        await toSetDebug(postData);
+                                        await toSetDebug(postData, context);
                                         setState(() {
                                           _nodeValue[nodeIDbyName] =
                                               _nodeValue[changeKey]!;
@@ -273,7 +319,7 @@ class _dds_debugState extends State<dds_debug> {
                     textDirection: TextDirection.ltr,
                     children: [
                       Center(
-                        child: Container(
+                        child: SizedBox(
                           width: 258.w,
                           child: Flex(
                               direction: Axis.horizontal,
@@ -285,7 +331,8 @@ class _dds_debugState extends State<dds_debug> {
                                 //     child: Text(indexName),
                                 //   ),
                                 // ),
-                                Expanded(
+                                Container(
+                                    width: 258.w - 15 - 24,
                                     child: Flex(
                                         direction: Axis.vertical,
                                         children: [
@@ -317,10 +364,12 @@ class _dds_debugState extends State<dds_debug> {
                                 ),
                                 GestureDetector(
                                   onTap: () async {
+                                    _endDebug();
                                     var dataBack = await Get.to(dds_debugDetail(
                                       editItemIndex: element['index'],
                                       configBase: widget.configBase,
                                     ));
+                                    _startDebug();
                                   },
                                   child: const Icon(
                                     Icons.chevron_right,

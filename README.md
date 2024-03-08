@@ -2,10 +2,23 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2022-08-25 10:25:23
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2023-08-31 17:24:49
+ * @LastEditTime: 2024-02-22 14:55:16
  * @FilePath: /kong_matser/README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
+
+{
+  sn: 100F9AA32B79494C87BBAA82, 
+  ver: v1.0.1, 
+  model: MKG616-P1-FW11E, 
+  eth: {
+    ip: [192, 168, 100, 185], 
+    nm: [255, 255, 255, 0], 
+    gw: [192, 168, 100, 1], 
+    mac: [84, 67, 178, 181, 133, 103], 
+    dp: 0
+  }, wifi: {on: 1, mo: 0, ap: {id: dds_5443b2b58567, pw: 12345678, am: 4}, sta: {id: kong_wifi, pw: 12345678}}, bacnet: {dN: kong_dds, dI: 43210, bE: 0, bP: 48562, bT: 300, bI: [192, 168, 100, 66]}, system: {pc: 123AB@ab, lk: 0, bg: 0}, modbus: {bd: 9600, py: 0, sb: 1, rD: 10, rT: 100}, kongbus: {bd: 9600, py: 0, sb: 1, rD: 10, rT: 100}, mqtt: {en: 0, prjid: A1B2C3D4}, uptime: 202311131430730}
+
 # kong_matser
 
 A new Flutter project.

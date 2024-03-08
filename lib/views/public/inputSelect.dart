@@ -88,9 +88,38 @@ class _inputSelectState extends State<inputSelect> {
     initValueState = value;
   }
 
+  void handelBack(value, _options) {
+    if (value != null && value.baseValue.length > 0) {
+      myController.text = '';
+      value?.indexValue!.asMap().forEach((key, value) {
+        // [ isMultiple ] 为 true 多选，显示多个标签
+        if (widget.isMultiple) {
+          myController.text += value != -1 && _options[value!] != null
+              ? _options[value!]['label'].toString().tr() + ','
+              : '';
+        } else {
+          // [ isMultiple ] 为 false 单选，显示单个标签
+          myController.text = value != -1 && _options[value!] != null
+              ? _options[value!]['label'].toString().tr()
+              : '';
+        }
+      });
+      updataInitValue(value?.baseValue as List<String>);
+      widget.changeCallBack(widget.isMultiple
+          ? value?.baseValue as List<String>
+          : value?.baseValue![0] != null
+              ? value?.baseValue![0]
+              : '');
+    } else {
+      print('清空');
+      widget.changeCallBack(widget.isMultiple ? '' : []);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return TextFormField(
+      autovalidateMode: AutovalidateMode.always,
       onTap: () async {
         if (!widget.isDisable) {
           List<Map<String, dynamic>> _options = widget.optionsList;
@@ -101,29 +130,7 @@ class _inputSelectState extends State<inputSelect> {
               baseValue: initValueState,
               titleName: widget.title);
           int choose = 0;
-          selectedIndex.then((value) => {
-                if (value != null)
-                  { print('TextFormField back :${value.indexValue}'),
-                    myController.text = '',
-                    value?.indexValue!.asMap().forEach((key, value) {
-                      // [ isMultiple ] 为 true 多选，显示多个标签
-                      if (widget.isMultiple) {
-                        myController.text +=
-                            value != -1 && _options[value!] != null? _options[value!]['label'].toString().tr() + ',': '';
-                      } else {
-                        // [ isMultiple ] 为 false 单选，显示单个标签
-                        myController.text =
-                            value != -1 && _options[value!] != null?  _options[value!]['label'].toString().tr(): '';
-                      }
-                    }),
-                    updataInitValue(value?.baseValue as List<String>),
-                    widget.changeCallBack(widget.isMultiple
-                        ? value?.baseValue as List<String>
-                        : value?.baseValue![0])
-                  }
-                // myController.text = _options[value!]['value'].toString(),
-                // widget.changeCallBack(value)
-              });
+          selectedIndex.then((value) => {handelBack(value, _options)});
         }
       },
       readOnly: true,
@@ -145,15 +152,11 @@ class _inputSelectState extends State<inputSelect> {
               : InputDecoration(
                   labelText: tr(widget.title),
                   hintText: "请输入" + tr(widget.title),
-                                        labelStyle: getTipContent(context),
-                                        focusedBorder:
-                                             UnderlineInputBorder(
-                                                borderSide: BorderSide(
-                                                    color: widget.borderColor)),
-                                        enabledBorder:
-                                             UnderlineInputBorder(
-                                                borderSide: BorderSide(
-                                                    color: widget.borderColor)),
+                  labelStyle: getTipContent(context),
+                  focusedBorder: UnderlineInputBorder(
+                      borderSide: BorderSide(color: widget.borderColor)),
+                  enabledBorder: UnderlineInputBorder(
+                      borderSide: BorderSide(color: widget.borderColor)),
                   // prefixIcon: Icon(Icons.person)
                 )
           : InputDecoration(

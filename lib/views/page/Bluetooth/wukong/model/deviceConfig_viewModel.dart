@@ -1,37 +1,119 @@
 import 'dart:convert';
 import 'dart:ui';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:kong/views/page/Class/deviceTypeList.dart';
-
 
 showAlertDialog(BuildContext context, VoidCallback submitFunction) {
   // set up the buttons
   Widget cancelButton = TextButton(
-    child: Text("确定"),
+    child: const Text("确定"),
     onPressed: () {
       submitFunction();
       Navigator.pop(context);
     },
   );
   Widget continueButton = TextButton(
-    child: Text("取消"),
+    child: const Text("取消"),
     onPressed: () {
       Navigator.pop(context);
     },
   );
 
-  // set up the AlertDialog
   AlertDialog alert = AlertDialog(
-    title: Text("是否重置配置"),
-    content: Text("重置配置会讲已经修改的配置恢复到默认配置，是否重置?"),
-    actions: [
-      cancelButton,
-      continueButton,
-    ],
-  );
+    title:
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: const [
+      Text('是否重置配置'),
+    ]),
+    titlePadding: const EdgeInsets.fromLTRB(15, 15, 0, 0), // 标题外间距
+    // 标题样式 TextStyle
+    titleTextStyle: const TextStyle(
+      color: Color.fromRGBO(38, 38, 38, 1),
+      fontSize: 18,
+    ),
+    contentPadding: const EdgeInsets.all(15), // 内容外间距
+    // 内容样式 TextStyle
+    contentTextStyle: const TextStyle(
+      color: Color.fromRGBO(38, 38, 38, 1),
+      fontSize: 16,
+    ),
+    elevation: 0,
+    // 内容控件
+    content: SizedBox(
+      width: 320.w,
+      height: 50,
+      child: const Center(
+        child: Text('重置配置会讲已经修改的配置恢复到默认配置，是否重置'),
+      ),
+    ),
 
+    backgroundColor: Colors.white, // 背景色
+
+    actionsPadding: const EdgeInsets.fromLTRB(15, 15, 15, 15), // 事件子控件间距
+    // 事件子控件
+    actions: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          SizedBox(
+              width: 130.w - 10, // 宽度值必须设置为double.infinity
+              height: 48,
+              child: ElevatedButton(
+                  style: ButtonStyle(
+                      backgroundColor: MaterialStateProperty.all(Colors.white),
+                      side: MaterialStateProperty.all(BorderSide(
+                          width: 1,
+                          color: Theme.of(context).colorScheme.secondary)),
+                      //定义文本的样式 这里设置的文本颜色，但是是不会起作用的
+                      textStyle: MaterialStateProperty.all(const TextStyle(
+                          fontSize: 16, color: Color(0xFF12507B))),
+                      foregroundColor: MaterialStateProperty.all(
+                          Theme.of(context).colorScheme.secondary),
+                      // 设置按钮圆角大小
+                      shape: MaterialStateProperty.all(
+                          const RoundedRectangleBorder(
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(8))))),
+                  onPressed: () {
+                    Navigator.of(context).pop(false);
+                  },
+                  child: const Text('cancel').tr())),
+          SizedBox(
+              width: 130.w - 10, // 宽度值必须设置为double.infinity
+              height: 48,
+              child: ElevatedButton(
+                  style: ButtonStyle(
+                      backgroundColor: MaterialStateProperty.all(
+                          Theme.of(context).colorScheme.secondary),
+                      //定义文本的样式 这里设置的文本颜色，但是是不会起作用的
+                      textStyle: MaterialStateProperty.all(
+                          const TextStyle(fontSize: 16)),
+                      // 设置按钮圆角大小
+                      shape: MaterialStateProperty.all(
+                          const RoundedRectangleBorder(
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(8))))),
+                  onPressed: () {
+                    submitFunction();
+                    Navigator.of(context).pop(true);
+                  },
+                  child: const Text('determine').tr()))
+        ],
+      )
+    ],
+    // shape 形状
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(15),
+      side: const BorderSide(
+        color: Colors.transparent,
+        width: 1,
+      ),
+    ),
+  );
+  ;
   // show the dialog
   showDialog(
     context: context,
@@ -53,17 +135,35 @@ void handleArrayByID(
 
   try {
     print(
-        "=======================================>>>>>>>>>>>>>>>>> jsonEncode " +
-            Key +
-            " start");
+        "=======================================>>>>>>>>>>>>>>>>> jsonEncode $Key start");
     jsonEncode(setArr);
     print(
-        "=======================================>>>>>>>>>>>>>>>>> jsonEncode " +
-            Key +
-            " end");
+        "=======================================>>>>>>>>>>>>>>>>> jsonEncode $Key end");
   } catch (e) {
     print(e);
   }
+}
+
+showDIvToast(text) {
+  SmartDialog.show(
+      builder: (_) {
+        return Container(
+          height: 80,
+          width: 180,
+          padding: const EdgeInsets.all(15),
+          decoration: BoxDecoration(
+            color: Color.fromRGBO(0, 0, 0, 0.6),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            text,
+            style: const TextStyle(color: Colors.white),
+          ),
+        );
+      },
+      displayTime: const Duration(seconds: 5),
+      animationType: SmartAnimationType.fade);
 }
 
 List<String> passDeviceIDs = [];
@@ -76,7 +176,7 @@ bool deviceConfigCheck(typeItem) {
     var itemType = element['channel'];
     if (itemType == '') {
       pass = true;
-      SmartDialog.showToast(element['name'] + '属性配置错误');
+      showDIvToast(element['name'] + '尚未配置设备通道');
       return pass;
     }
     if (itemType == 'IO' || itemType == 'bacnet') {
@@ -85,7 +185,7 @@ bool deviceConfigCheck(typeItem) {
             element[requiredelement.key]['type'] == '' ||
             element[requiredelement.key]['address'] == '';
         if (pass) {
-          SmartDialog.showToast(element['name'] + '属性配置错误');
+          showDIvToast(element['name'] + '属性配置错误');
           return pass;
         }
       }
@@ -93,15 +193,26 @@ bool deviceConfigCheck(typeItem) {
     if (itemType == 'Zigbee') {
       pass = element['Mac'] == '' || element['endpoint'] == '';
       if (pass) {
-        SmartDialog.showToast(element['name'] + '地址配置错误');
+        showDIvToast(element['name'] + '地址配置错误');
         return pass;
       }
     }
     if (itemType == 'Serial485') {
-      pass = element['bus'] == '' || element['address'] == '';
+      pass = element['bus'] == '' ||
+          element['address'] == '' ||
+          element['Model'] == '' ||
+          element['Model'] == '-';
       if (pass) {
-        SmartDialog.showToast(element['name'] + '地址配置错误');
+        showDIvToast(element['name'] + '属性配置错误');
         return pass;
+      }
+      if (element['relay'] != null) {
+        pass = element['relay']['property'] == '' ||
+            element['relay']['property'] == '-';
+        if (pass) {
+          showDIvToast(element['name'] + '属性配置错误');
+          return pass;
+        }
       }
     }
     passDeviceIDs.add(element['id']);
@@ -112,11 +223,58 @@ bool deviceConfigCheck(typeItem) {
 
 bool sceneListConfigCheck(typeItem) {
   bool pass = false;
+  if(typeItem['name'] == '' || typeItem['targets'].isEmpty) {
+    showDIvToast(typeItem['name'] + '场景配置错误');
+    return true;
+  }
   for (var element in typeItem['targets']) {
-    if (passDeviceIDs.indexOf(element['name']) == -1) {
+    if (!passDeviceIDs.contains(element['name'])) {
       pass = true;
-      SmartDialog.showToast(typeItem['name'] + '场景配置错误');
+      showDIvToast(typeItem['name'] + '场景配置错误');
       return pass;
+    }
+  }
+  return pass;
+}
+
+
+bool inputListConfigCheck(typeItem) {
+  bool pass = false;
+  if(typeItem['funtion'] == '' || typeItem['input'].isEmpty || typeItem['output'].isEmpty) {
+    showDIvToast('面板配置错误');
+    return true;
+  }
+  for (var element in typeItem['input']) {
+    if(element['channel'] == 'Zigbee') {
+      if(element['Mac'] == '' || element['endpoint'] == '' || element['Mac'] == null || element['endpoint'] == null)
+      {
+        showDIvToast('面板属性配置缺失');
+        return true;
+      }
+    }
+
+
+     if(element['channel'] == 'IO') {
+      if(element['device'].toString() == '0' || element['address'].toString() == '0')
+      {
+        showDIvToast('面板输入属性配置缺失');
+        return true;
+      }
+    }
+
+
+    if(element['channel'] == 'Serial485') {
+      if(element['device'].toString() == '0' || element['address'].toString() == '0' || element['Model'].toString() == '' || element['property'].toString() == '')
+      {
+        showDIvToast('面板输入属性配置缺失');
+        return true;
+      }
+    }
+  }
+  for (var element in typeItem['output']) {
+    if(element['name'].isEmpty) {
+      showDIvToast('面板输出配置错误');
+      return true;
     }
   }
   return pass;
@@ -128,28 +286,95 @@ Future<bool?> showConfirm(context, tip) async {
     barrierDismissible: false, // user must tap button!
     builder: (BuildContext context) {
       return AlertDialog(
-        title: Text('提示'),
-        content: SingleChildScrollView(
-          child: Column(
-            children: <Widget>[
-              Text(tip),
-            ],
+        title: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: const [
+              Text('提示'),
+            ]),
+        titlePadding: const EdgeInsets.fromLTRB(15, 15, 0, 0), // 标题外间距
+        // 标题样式 TextStyle
+        titleTextStyle: const TextStyle(
+          color: Color.fromRGBO(38, 38, 38, 1),
+          fontSize: 18,
+        ),
+        contentPadding: const EdgeInsets.all(15), // 内容外间距
+        // 内容样式 TextStyle
+        contentTextStyle: const TextStyle(
+          color: Color.fromRGBO(38, 38, 38, 1),
+          fontSize: 16,
+        ),
+        elevation: 0,
+        // 内容控件
+        content: SizedBox(
+          width: 320.w,
+          height: 50,
+          child: Center(
+            child: Text(tip),
           ),
         ),
-        actions: <Widget>[
-          TextButton(
-            child: Text('确定'),
-            onPressed: () {
-              Navigator.of(context).pop(true);
-            },
-          ),
-          TextButton(
-            child: Text('取消'),
-            onPressed: () {
-              Navigator.of(context).pop(false);
-            },
-          ),
+
+        backgroundColor: Colors.white, // 背景色
+
+        actionsPadding: const EdgeInsets.fromLTRB(15, 15, 15, 15), // 事件子控件间距
+        // 事件子控件
+        actions: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              SizedBox(
+                  width: 130.w - 10, // 宽度值必须设置为double.infinity
+                  height: 48,
+                  child: ElevatedButton(
+                      style: ButtonStyle(
+                          backgroundColor:
+                              MaterialStateProperty.all(Colors.white),
+                          side: MaterialStateProperty.all(BorderSide(
+                              width: 1,
+                              color: Theme.of(context).colorScheme.secondary)),
+                          //定义文本的样式 这里设置的文本颜色，但是是不会起作用的
+                          textStyle: MaterialStateProperty.all(const TextStyle(
+                              fontSize: 16, color: Color(0xFF12507B))),
+                          foregroundColor: MaterialStateProperty.all(
+                              Theme.of(context).colorScheme.secondary),
+                          // 设置按钮圆角大小
+                          shape: MaterialStateProperty.all(
+                              const RoundedRectangleBorder(
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(8))))),
+                      onPressed: () {
+                        Navigator.of(context).pop(false);
+                      },
+                      child: const Text('cancel').tr())),
+              SizedBox(
+                  width: 130.w - 10, // 宽度值必须设置为double.infinity
+                  height: 48,
+                  child: ElevatedButton(
+                      style: ButtonStyle(
+                          backgroundColor: MaterialStateProperty.all(
+                              Theme.of(context).colorScheme.secondary),
+                          //定义文本的样式 这里设置的文本颜色，但是是不会起作用的
+                          textStyle: MaterialStateProperty.all(
+                              const TextStyle(fontSize: 16)),
+                          // 设置按钮圆角大小
+                          shape: MaterialStateProperty.all(
+                              const RoundedRectangleBorder(
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(8))))),
+                      onPressed: () {
+                        Navigator.of(context).pop(true);
+                      },
+                      child: const Text('determine').tr()))
+            ],
+          )
         ],
+        // shape 形状
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(15),
+          side: const BorderSide(
+            color: Colors.transparent,
+            width: 1,
+          ),
+        ),
       );
     },
   );

@@ -71,17 +71,26 @@ var configList = {
   "ac": {
     "name": "空调",
     "required": <DeviceConfigItem>[
-      DeviceConfigItem('roomTemperature', '房间温度'),
-      DeviceConfigItem('onoff', '空调开关'),
-      DeviceConfigItem('mode', '空调模式'),
-      DeviceConfigItem('setTemperature', '设置温度'),
-      DeviceConfigItem('fanspeed', '风速')
+     
     ],
     "notRequired": <DeviceConfigItem>[
       DeviceConfigItem('version', '版本号'),
       DeviceConfigItem('systemType', '系统类型'),
       DeviceConfigItem('valve1Status', '阀门1状态'),
-      DeviceConfigItem('valve2Status', '阀门2状态')
+      DeviceConfigItem('valve2Status', '阀门2状态'),
+      DeviceConfigItem('roomTemperature', '房间温度'),
+      DeviceConfigItem('onoff', '空调开关'),
+      DeviceConfigItem('mode', '空调模式'),
+      DeviceConfigItem('setTemperature', '设置温度'),
+      DeviceConfigItem('fanspeed', '风速')
+    ]
+  },"customizedDevice": {
+    "name": "自定义串口设备",
+    "required": <DeviceConfigItem>[
+    
+    ],
+    "notRequired": <DeviceConfigItem>[
+     
     ]
   }
 };
@@ -101,7 +110,7 @@ class DeviceConfig {
     name = "";
     channel = "";
     bus = 0;
-    address = 0;
+    address = 1;
     Mac = "";
     endpoint = 0;
     var configItem = configList[type];
@@ -109,27 +118,29 @@ class DeviceConfig {
     notRequiredList = configItem!['notRequired'] as List<DeviceConfigItem>;
   }
   List<DeviceConfigItem> getNotRequiredList() {
-    return this.notRequiredList;
+    return notRequiredList;
   }
 
   List<DeviceConfigItem> getrequiredList() {
-    return this.requiredList;
+    return requiredList;
   }
 
   Map<String, Object> getBase() {
     var baseObject = {
-      'name': this.name,
-      'channel': this.channel,
-      'bus': this.bus,
-      'address': this.address,
-      'endpoint': this.endpoint,
+      'name': name,
+      'channel': channel,
+      'bus': bus,
+      'address': address,
+      'endpoint': endpoint,
+      "Model": "-",
     };
-    for (var element in this.requiredList) {
+    for (var element in requiredList) {
       baseObject[element.key] = {
         'enable': true,
         'device': 0,
         'type': 'BO',
-        'address': 0
+        'address': 1,
+        "property": '-'
       };
     }
     return baseObject;
@@ -187,23 +198,29 @@ var deviceTypeListBase = {
     'list': [],
     'baseObject': DeviceConfig("ac")
   },
-  'socket': {
-    'key': 'socket',
-    'label': 'Socket插座',
-    'list': [],
-    'baseObject': DeviceConfig("socket")
-  },
-  'switch': {
-    'key': 'switch',
-    'label': 'Switch开关',
-    'list': [],
-    'baseObject': DeviceConfig("switch")
-  },
+  // 'socket': {
+  //   'key': 'socket',
+  //   'label': 'Socket插座',
+  //   'list': [],
+  //   'baseObject': DeviceConfig("socket")
+  // },
+  // 'switch': {
+  //   'key': 'switch',
+  //   'label': 'Switch开关',
+  //   'list': [],
+  //   'baseObject': DeviceConfig("switch")
+  // },
   'sensor': {
     'key': 'sensor',
     'label': 'Sensor传感器',
     'list': [],
     'baseObject': DeviceConfig("sensor")
+  },
+  'customizedDevice': {
+    'key': 'customizedDevice',
+    'label': '自定义串口设备',
+    'list': [],
+    'baseObject': DeviceConfig("customizedDevice")
   }
 };
 var deviceTypeList = deviceTypeListBase;

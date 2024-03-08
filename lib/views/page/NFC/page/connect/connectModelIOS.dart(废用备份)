@@ -1,0 +1,710 @@
+import 'dart:async';
+import 'dart:convert';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import '../../nfcConfig/nfcConfigForm.dart';
+import 'com/sending.dart';
+import 'package:flutter_nfc_kit/flutter_nfc_kit.dart';
+import './connect.dart';
+import 'connectModel.dart';
+import 'unit.dart';
+
+/// 数组合并方法
+_memcpy(toArry, toArryStart, fromArry, fromStart, length) {
+  for (var i = 0; i < length; i++) {
+    toArry[toArryStart + i] = fromArry[fromStart + i];
+  }
+}
+
+/**
+ * -----------------------  NFC 读取 / 下发  -----------------------
+ */
+
+/// NFC读取JSON
+Future<Uint8List> _Ultra_ReadAll() async {
+  int startTime = DateTime.now().millisecondsSinceEpoch;
+  Uint8List send_buff = Uint8List(2);
+  int blocknum = 222;
+  int maxNum = (blocknum.toInt() * 16).toInt();
+  Uint8List back = Uint8List(888);
+  int k = 0;
+  int Address = 4;
+  // try {
+  //   //获取头部信息
+  //   send_buff[0] = 0x30;
+  //   send_buff[1] = 0;
+  //   Uint8List BACKAWAIT = await FlutterNfcKit.transceive(send_buff,
+  //       timeout: const Duration(milliseconds: 150));
+  //   String datLenHex = '';
+  //   if (BACKAWAIT[1] == 0xff) {
+  //     Uint8List datLen = Uint8List(1);
+  //     datLen[0] = BACKAWAIT[3] == 0xff ? BACKAWAIT[4] : BACKAWAIT[3];
+  //     blocknum = datLen[0];
+  //   } else {
+  //     Uint8List datLen = Uint8List(1);
+  //     datLen[0] = BACKAWAIT[1];
+  //     blocknum = datLen[0];
+  //   }
+  // } catch (e) {}
+  // String result = "";
+  try {
+    int finishBlock = 0;
+    for (int i = 0; i < 220; i += 4) {
+      send_buff[0] = 0x30;
+      send_buff[1] = Address;
+      int startTimekid = DateTime.now().millisecondsSinceEpoch;
+      //[3, 255, 2, 193, 193, 1, 0, 0, 2, 186, 84, 2, 99, 110, 123, 34]
+      // 0   1   2  3    4
+      Uint8List BACKAWAIT = await FlutterNfcKit.transceive(send_buff,
+          timeout: const Duration(milliseconds: 150));
+      // print('开始读取Address: ${Address} 返回:${BACKAWAIT.length} 返回:${BACKAWAIT}');
+      String s = new String.fromCharCodes(BACKAWAIT.sublist(0, 4));
+      // print("Address:${Address}    ${BACKAWAIT}   ${s}");
+      // result = result + s;
+      // print(
+      //     '开始读取Address: ${Address} 完成  耗时（${(DateTime.now().millisecondsSinceEpoch - startTimekid)}）');
+      finishBlock++;
+      sendingPresent.changePresent(((i / 220) * 100).toInt());
+      for (int start = 0; start < 16; start++) {
+        back[i * 4 + start] = BACKAWAIT[start];
+      }
+      Address += 4;
+    }
+  } catch (e) {
+    ErrorTime++;
+    print('_Ultra_ReadAll $e');
+    throw 'NFC read error $e';
+  }
+  print(
+      '耗时统计 NFC读取JSON ErrorTime:${ErrorTime}:  耗时（${(DateTime.now().millisecondsSinceEpoch - startTime) / 1000}）s');
+  return Uint8List.fromList(back);
+}
+
+/// NFC读取单条指令
+Future<List<int>> _Ultra_Read(int blockAddress, int length) async {
+  print('NFC读取单条指令 blockAddress:${blockAddress}');
+  Uint8List send_buff = Uint8List(2);
+  double blocknum = (length + 15) / 16;
+  int maxNum = (blocknum.toInt() * 16).toInt();
+  List<int> back = [];
+  int k = 0;
+  int Address = blockAddress;
+  try {
+    for (int i = 0; i < blocknum.toInt(); i++) {
+      // print("Address:${Address}");
+      send_buff[0] = 0x30;
+      send_buff[1] = Address;
+      Uint8List BACKAWAIT = await FlutterNfcKit.transceive(send_buff);
+      back = [...back, ...BACKAWAIT];
+      Address += 0x04;
+    }
+  } catch (e) {
+    print('NFC读取单条指令失败：${e}');
+    await FlutterNfcKit.finish(iosErrorMessage: "读取失败，请重新尝试");
+    NFCConnectPageState.connectStatus.value = 1;
+  }
+  return back;
+}
+
+/// NFC读取解析
+String _NFC_data_read(Uint8List arry) {
+  // print('NFC读取解析');
+  Uint8List nfc_header = arry.sublist(0, 16);
+  print('nfc_header : ${nfc_header}');
+  int i = 0;
+  int dataLength = 0;
+  int payload_len = 0;
+  int payload = 0;
+  int ID = 0;
+  if (nfc_header[i++] == 0x003) {
+    if (nfc_header[i] == 0xff) {
+      Uint8List datLen = Uint8List(2);
+      i++;
+      datLen[0] = nfc_header[i++];
+      datLen[1] = nfc_header[i++];
+      String datLenHex = HexUtils.uint8ToHex(datLen);
+      dataLength = HexUtils.hexToInt(datLenHex);
+      // print("datLenHex(${datLenHex}):${HexUtils.hexToInt(datLenHex)}");
+    } else {
+      Uint8List datLen = Uint8List(1);
+      datLen[0] = nfc_header[i++];
+      String datLenHex = HexUtils.uint8ToHex(datLen);
+      dataLength = HexUtils.hexToInt(datLenHex);
+    }
+    int TNF = nfc_header[i++];
+    String TNFbinary = TNF.toRadixString(2);
+    if (TNFbinary[3] == "0") {
+      payload_len = 4;
+    } else {
+      payload_len = 1;
+    }
+    // print(
+    //     "TNF(${TNF})(${TNFbinary}): sr:${TNFbinary[3]} -------> payload_len:${payload_len}");
+
+    Uint8List Record_type_len = Uint8List(1);
+    Record_type_len[0] = nfc_header[i++];
+    // print("Record_type_len:${Record_type_len}");
+
+    Uint8List payloadUint8 = Uint8List(payload_len);
+    for (int payload_bty = 0; payload_bty < payload_len; payload_bty++) {
+      payloadUint8[payload_bty] = nfc_header[i++];
+    }
+    String payloadHex = HexUtils.uint8ToHex(payloadUint8);
+    payload = HexUtils.hexToInt(payloadHex);
+    // print("payload:${payload}");
+
+    Uint8List ID_len = Uint8List(1);
+    ID_len[0] = nfc_header[i++];
+    String IDHex = HexUtils.uint8ToHex(ID_len);
+    ID = HexUtils.hexToInt(IDHex);
+    // print("ID_len:${ID_len}  ID:${ID}");
+  }
+  String jsonString = "";
+  try {
+    print(
+        "i: ${i}  arry:${arry.length}  dataLength: ${dataLength} ~   payload:${payload}");
+    Uint8List payloadData = arry.sublist(i + 3, i + payload);
+    int randomByte = payloadData[0];
+    // 遍历数组并将数组元素和随机字节进行异或运算
+    for (int i = 1; i < payloadData.length; i++) {
+      payloadData[i] = payloadData[i] ^ randomByte;
+    }
+    Uint8List allArrybuff = Uint8List.fromList(payloadData.sublist(1));
+    jsonString = String.fromCharCodes(allArrybuff).trim();
+    print('_NFC_data_read success ${jsonString}');
+  } catch (e) {
+    print('_NFC_data_read error ${e}');
+  }
+  return jsonString;
+}
+
+/// NFC写入编辑头部信息
+Uint8List _NFC_data_write(Uint8List arr) {
+  // print('NFC写入编辑头部信息');
+  Uint8List buf = Uint8List(16);
+  int i = 0;
+  buf[i++] = 0x03;
+  int payload_lenBytes = arr.length + 3;
+  print("payload:${payload_lenBytes}");
+
+  /** 头部各参数长度参数 */
+  int datLenAll = payload_lenBytes > 254 ? 3 : 1; //datlen
+  int TNFLen = 1;
+  int Record_type_len = 1;
+  int payload_len = payload_lenBytes > 254 ? 4 : 1;
+  int all_data_len =
+      TNFLen + Record_type_len + payload_len + 1 + payload_lenBytes;
+  print('all_data_len: ${all_data_len}');
+
+  int sr = arr.length > 254 ? 1 : 0;
+  if (arr.length > 254) {
+    Uint8List datLen = Uint8List(2);
+    buf[i++] = 0xff;
+    datLen[0] = buf[i++] = (all_data_len >> 8) & 0xff;
+    datLen[1] = buf[i++] = all_data_len & 0xff;
+
+    String datLenHex = HexUtils.uint8ToHex(datLen);
+    // print(
+    //     "_NFC_data_write datLenHex(${datLenHex}):${HexUtils.hexToInt(datLenHex)}");
+  } else {
+    buf[i++] = all_data_len & 0xff;
+  }
+
+  String srString = payload_lenBytes > 254 ? "0" : "1";
+  String TNFString = "110" + srString + "0001";
+  buf[i] = int.parse(TNFString);
+
+  i++;
+  buf[i++] = 1;
+  if (sr != 1) {
+    buf[i++] = payload_lenBytes & 0x00ff;
+  } else {
+    buf[i++] = (payload_lenBytes >> 24) & 0x00ff;
+    buf[i++] = (payload_lenBytes >> 16) & 0x00ff;
+    buf[i++] = (payload_lenBytes >> 8) & 0x00ff;
+    buf[i++] = payload_lenBytes & 0x00ff;
+  }
+  buf[i++] = 'T'.codeUnits[0]; /*0x54*/
+
+  buf[i++] = 2; //lang_len
+  buf[i++] = 'c'.codeUnits[0];
+  buf[i++] = 'n'.codeUnits[0];
+  print('_NFC_data_write header: ${buf}');
+  return buf.sublist(0, i);
+}
+
+/// NFC写入单条指令
+Future<List<int>> _Ultra_Write(
+    int blockAddress, int length, Uint8List buff) async {
+  print('NFC写入单条指令');
+  Uint8List sendBuff = Uint8List(450);
+  List<int> receBitlen = [];
+  int k = 0, i, j = 0;
+  double blocknum = (length + 3) / 4;
+  if (blockAddress < 0x04 || blockAddress > 0xFF) return receBitlen;
+  try {
+    for (i = 0; i < blocknum.toInt(); i++) {
+      sendBuff[k++] = 0xA2;
+      sendBuff[k++] = blockAddress++;
+      int one_1 = j++;
+      int one_2 = j++;
+      int one_3 = j++;
+      int one_4 = j++;
+      sendBuff[k++] = buff.length <= one_1 ? 0x00 : buff[one_1];
+      sendBuff[k++] = buff.length <= one_2 ? 0x00 : buff[one_2];
+      sendBuff[k++] = buff.length <= one_3 ? 0x00 : buff[one_3];
+      sendBuff[k++] = buff.length <= one_4 ? 0x00 : buff[one_4];
+      Uint8List receBuff = await FlutterNfcKit.transceive(
+          sendBuff.sublist(0, 6),
+          timeout: const Duration(milliseconds: 150));
+      receBitlen = [...receBitlen, ...receBuff];
+    }
+  } catch (e) {
+    print(
+        '---------------- Ultra_Write blockAddress: ${blockAddress} error ----------------');
+    print(receBitlen);
+  }
+  return receBitlen;
+}
+
+/// 通用校验token方法
+/// PWD：通用密码
+Uint8List PWD = Uint8List.fromList([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+Uint8List retPWD = Uint8List.fromList([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+void clear() {}
+
+Future<void> _finish() async {
+  // print('释放NFC资源');
+  // try {
+  //   await FlutterNfcKit.finish();
+  //   // iOS only: show alert/error message on finish
+  //   await FlutterNfcKit.finish(iosAlertMessage: "Success");
+  //   // or
+  //   await FlutterNfcKit.finish(iosErrorMessage: "Failed");
+  // } catch (e) {
+  //   print('释放NFC资源失败：${e}');
+  // }
+  isInAppUseingNFC = false;
+}
+
+_checkPromission() async {
+  return true;
+}
+
+initNFCScan() async {
+  // try {
+  //   var availability = await FlutterNfcKit.nfcAvailability;
+  //   if (availability != NFCAvailability.available) {
+  //     // oh-no
+  //   }
+  // } catch (e) {
+  //   throw 'nfcAvailability error : ${e}';
+  // }
+  try {
+    await FlutterNfcKit.poll(
+        timeout: const Duration(seconds: 120),
+        iosMultipleTagMessage: "请将手机靠近设备",
+        iosAlertMessage: "开始扫描",
+        androidCheckNDEF: false);
+    
+  } catch (e) {
+    print('FlutterNfcKit.poll error ${e}');
+    throw e;
+  }
+}
+
+checkPromission(context) async {
+  int startTime = DateTime.now().millisecondsSinceEpoch;
+  print(
+      '获取NFC资源：  startTime:${startTime}  isInAppUseingNFC:${isInAppUseingNFC}');
+  if (!isInAppUseingNFC) {
+    isInAppUseingNFC = true;
+    await initNFCScan();
+  }
+  bool isPass = await _checkPromission();
+  if (!isPass) {
+    // if (!isInAppUseingNFC) {
+    //   try {
+    //     var availability = await FlutterNfcKit.nfcAvailability;
+    //     if (availability != NFCAvailability.available) {
+    //       // oh-no
+    //     }
+    //   } catch (e) {
+    //     throw 'nfcAvailability error : ${e}';
+    //   }
+
+    //   try {
+    //     await FlutterNfcKit.poll(
+    //         timeout: Duration(seconds: 120),
+    //         iosMultipleTagMessage: "Multiple tags found!",
+    //         iosAlertMessage: "Scan your tag");
+    //   } catch (e) {
+    //     throw e;
+    //   }
+    // }
+    isPass = await _checkPromission();
+  }
+  if (!isPass) {
+    NFCConnectPageState.reset();
+    _finish();
+  }
+  return isPass;
+}
+
+/**
+ * -----------------------  NFC 读取 / 下发  -----------------------
+ */
+/// 交互流程方法
+_toCompletedWriteTheJSON(jsonString, context) async {
+  bool isCompleted = false;
+  try {
+    /**
+   * 写入配置
+   */
+    FlutterNfcKit.setIosAlertMessage('开始写入配置');
+    List<int> result =
+        await Ultra_WriteAll(Uint8List.fromList(jsonString.codeUnits));
+    print('_toCompletedWriteTheJSON back : ${result}');
+    if (result.length > 0) {
+      isCompleted = true;
+      return isCompleted;
+    }
+    ;
+  } catch (e) {}
+  return isCompleted;
+}
+
+/** @detail  获取NFC芯片权限-》读取配置文件-》解析配置JSON并且返回 -------   IOS操作流程 */
+Future<void> iosErrorHandle() async {
+  try {
+    await FlutterNfcKit.finish();
+    // iOS only: show alert/error message on finish
+    // await FlutterNfcKit.finish(iosAlertMessage: "Success");
+    // or
+    // await FlutterNfcKit.finish(iosErrorMessage: "Failed");
+  } catch (e) {
+    print('释放NFC资源失败：${e}');
+  }
+  NFCConnectPageState.reset();
+}
+
+Future<String> toConfigEditIOS(context, isAutoComply) async {
+  // 先释放资源，确保开始读取的正确性
+  try {
+    await FlutterNfcKit.finish();
+    // iOS only: show alert/error message on finish
+    // await FlutterNfcKit.finish(iosAlertMessage: "Success");
+    // or
+    // await FlutterNfcKit.finish(iosErrorMessage: "Failed");
+  } catch (e) {
+    print('释放NFC资源失败：${e}');
+  }
+  await initNFCScan();
+  String jsonString = "";
+  // 1.芯片解密
+  print('1.芯片解密');
+  bool isPass = await _checkPromission();
+  if (isPass) {
+    await Future.delayed(const Duration(seconds: 1), () {});
+    // 2.芯片解密后先读取一次配置文件
+    try {
+      Uint8List result = await Ultra_ReadAll();
+      jsonString = _NFC_data_read(result);
+    } catch (e) {
+      print(e);
+      await FlutterNfcKit.finish(iosErrorMessage: "读取配置失败，请重新尝试");
+      NFCConnectPageState.connectStatus.value = 1;
+    }
+
+    if (jsonString != '') {
+      try {
+        json.decode(jsonString);
+      } catch (e) {
+        print(e);
+        await FlutterNfcKit.finish(iosErrorMessage: "数据解析失败，请将设备重新上电再尝试");
+        NFCConnectPageState.connectStatus.value = 1;
+        NFCConnectPageState.reset();
+        _finish();
+      }
+      var data = json.decode(jsonString);
+      /**添加JSON类型分流  主体继续下一步   其他跳转到 toReadTheSensor */
+      try {
+        String model = data['model'] ?? '';
+        const toReadTheSensorType = [
+          'MKS-TH-NK2W1',
+          'MKS-TH-FK2W1-180-B',
+          'MK0011-P1-FM',
+          'MK4511-P1',
+        ];
+        if (toReadTheSensorType.contains(model)) {
+          toReadTheSensorios(context, jsonString: jsonString);
+          return jsonString;
+        }
+      } catch (e) {}
+
+      if (isAutoComply) {
+        var data = json.decode(jsonString);
+        data['eth']['dhcp'] = 0;
+        data['wifi']['on'] = 1;
+        data['wifi']['ap']['authmode'] = 0; //修改WiFi加密模式
+
+        // 获取当前时间对象
+        DateTime now = DateTime.now();
+        //获取当前时间的年
+        int year = now.year;
+        //获取当前时间的月
+        String month = TimeCheck(now.month);
+        //获取当前时间的日
+        String day = TimeCheck(now.day);
+        //获取当前时间的时
+        String hour = TimeCheck(now.hour);
+        //获取当前时间的分
+        String minute = TimeCheck(now.minute);
+        //获取当前时间的秒
+        String millisecond = TimeCheck(now.millisecond);
+        data['uptime'] = "$year$month$day$hour$minute$millisecond";
+        String send = json.encode(data);
+        dataBack = send;
+        iosConfig = jsonString;
+        bool isWriteFinsh = await _toCompletedWriteTheJSON(send, context);
+        if (!isWriteFinsh) {
+          try {
+            await FlutterNfcKit.finish(iosErrorMessage: "写入配置失败，请重新尝试");
+            NFCConnectPageState.connectStatus.value = 7;
+          } catch (e) {
+            print('释放NFC资源失败：${e}');
+          }
+          await Future.delayed(const Duration(seconds: 2));
+        } else {
+          ErrorTime = 0;
+          await FlutterNfcKit.finish(iosAlertMessage: "更新配置成功");
+          Navigator.of(context).pop();
+        }
+      } else {
+        await FlutterNfcKit.finish(iosAlertMessage: "获取配置成功");
+        NFCConnectPageState.reset();
+        dataBack = await Get.to(nfcConfigEditForm(JsonString: jsonString));
+        if (dataBack != null) {
+          ErrorTime = 0;
+          iosConfig = dataBack;
+          await FlutterNfcKit.poll(
+              timeout: const Duration(seconds: 120),
+              iosMultipleTagMessage: "请将手机靠近设备",
+              iosAlertMessage: "开始写入配置",
+              androidCheckNDEF: false);
+          NFCConnectPageState.connectStatus.value = 7;
+          tryToWirteJson(context);
+        }
+      }
+    }
+  }
+  return jsonString;
+}
+
+String iosConfig = '';
+String sendUptime = "";
+int upflag = 0;
+Future<void> toReadTheSensorios(context, {jsonString = ""}) async {
+  String getFirstString = jsonString;
+  iosConfig = jsonString;
+  sendUptime = "";
+  upflag = 0;
+  String getSetAfterString = "";
+  String send = "";
+  bool isWriteFinsh = false;
+  var finallyData;
+  try {
+    var data = json.decode(getFirstString);
+  } catch (e) {
+    sendingPresent.changeTip("json解析失败：${e}");
+    await iosErrorHandle();
+    return;
+  }
+  var data = json.decode(getFirstString);
+  // 获取当前时间对象
+  DateTime now = DateTime.now();
+  //获取当前时间的年
+  int year = now.year;
+  //获取当前时间的月
+  String month = TimeCheck(now.month);
+  //获取当前时间的日
+  String day = TimeCheck(now.day);
+  //获取当前时间的时
+  String hour = TimeCheck(now.hour);
+  //获取当前时间的分
+  String minute = TimeCheck(now.minute);
+  //获取当前时间的秒
+  String millisecond = TimeCheck(now.millisecond);
+  data['uptime'] = "$year$month$day$hour$minute$millisecond";
+  sendUptime = "$year$month$day$hour$minute$millisecond";
+  // data['upflag'] = int.parse(data['upflag']) + 1;
+
+  // 保存下次读取需要判断的 upflag
+  data['WR'] = 0;
+  upflag = data['upflag'];
+  send = json.encode(data);
+  iosConfig = jsonString;
+  isWriteFinsh = await _toCompletedWriteTheJSON(send, context);
+  if (!isWriteFinsh) {
+    try {
+      await FlutterNfcKit.finish(iosErrorMessage: "写入配置失败，请重新尝试");
+      NFCConnectPageState.connectStatus.value = 5;
+      return;
+    } catch (e) {
+      print('释放NFC资源失败：${e}');
+    }
+    await Future.delayed(const Duration(seconds: 2));
+  } else {
+    // FlutterNfcKit.setIosAlertMessage('开始读取实时环境值');
+    ErrorTime = 0;
+    // await FlutterNfcKit.finish(iosAlertMessage: "等待设备读取环境值，请稍后");
+    final now = DateTime.now().microsecondsSinceEpoch;
+    Future.delayed(const Duration(seconds: 3),(){
+      print('tryToCheckJsonIsUpdata  in after ${DateTime.now().microsecondsSinceEpoch- now}');
+      tryToCheckJsonIsUpdata(context);
+    });
+    // await FlutterNfcKit.poll(
+    //         timeout: const Duration(seconds: 120),
+    //         iosMultipleTagMessage: "请将手机靠近设备",
+    //         iosAlertMessage: "开始读取实时环境值",
+    //         androidCheckNDEF: false);
+    // tryToCheckJsonIsUpdata(context);
+  }
+}
+
+tryToCheckJsonIsUpdata(context) async {
+  NFCConnectPageState.connectStatus.value = 6;
+  sendingPresent.changePresent(0);
+  sendingPresent.changeTip("尝试获取实时环境值");
+  FlutterNfcKit.setIosAlertMessage("尝试获取实时环境值,第$ErrorTime次");
+  await Future.delayed(const Duration(seconds: 2), () {});
+  try {
+    Uint8List result = await Ultra_ReadAll();
+    String getSetAfterString = _NFC_data_read(result);
+    var finallyData = json.decode(getSetAfterString);
+    if (ErrorTime > 10) {
+      NFCConnectPageState.connectStatus.value = 1;
+      ErrorTime = 0;
+      // await FlutterNfcKit.finish(iosErrorMessage: "获取实时环境值失败");
+      NFCConnectPageState.reset();
+      finallyData['WR'] = 1;
+      dataBack =
+          await Get.to(nfcConfigEditForm(JsonString: json.encode(finallyData)));
+      if (dataBack != null) {
+        iosConfig = dataBack;
+        await FlutterNfcKit.poll(
+            timeout: const Duration(seconds: 120),
+            iosMultipleTagMessage: "请将手机靠近设备",
+            iosAlertMessage: "开始写入配置",
+            androidCheckNDEF: false);
+        NFCConnectPageState.connectStatus.value = 7;
+        tryToWirteJson(context);
+      }
+      return;
+    }
+    // if (finallyData['uptime'] == sendUptime &&
+    //     finallyData['upflag'] != upflag) {
+    //   await FlutterNfcKit.finish(iosAlertMessage: "获取实时环境值成功");
+    //   NFCConnectPageState.reset();
+    //   finallyData['WR'] = 1;
+    //   dataBack =
+    //       await Get.to(nfcConfigEditForm(JsonString: json.encode(finallyData)));
+    //   if (dataBack != null) {
+    //     iosConfig = dataBack;
+    //     await FlutterNfcKit.poll(
+    //         timeout: const Duration(seconds: 120),
+    //         iosMultipleTagMessage: "请将手机靠近设备",
+    //         iosAlertMessage: "开始写入配置",
+    //         androidCheckNDEF: false);
+    //     NFCConnectPageState.connectStatus.value = 7;
+    //     tryToWirteJson(context);
+    //   }
+    //   return false;
+    // } else {
+    //   ErrorTime++;
+    //   FlutterNfcKit.setIosAlertMessage("实时环境值未获取，请稍后");
+    //   await Future.delayed(const Duration(seconds: 1), () {});
+    //   tryToCheckJsonIsUpdata(context);
+    //   return false;
+    // }
+
+     await FlutterNfcKit.finish(iosAlertMessage: "获取实时环境值成功");
+      NFCConnectPageState.reset();
+      finallyData['WR'] = 1;
+      dataBack =
+          await Get.to(nfcConfigEditForm(JsonString: json.encode(finallyData)));
+      if (dataBack != null) {
+        iosConfig = dataBack;
+        await FlutterNfcKit.poll(
+            timeout: const Duration(seconds: 120),
+            iosMultipleTagMessage: "请将手机靠近设备",
+            iosAlertMessage: "开始写入配置",
+            androidCheckNDEF: false);
+        NFCConnectPageState.connectStatus.value = 7;
+        tryToWirteJson(context);
+      }
+      return false;
+  } catch (e) {
+    print('tryToCheckJsonIsUpdata error : $e');
+    if (ErrorTime < 10) {
+      // try {
+      //   await FlutterNfcKit.finish(iosErrorMessage: "重新读取配置");
+      // } catch (e) {}
+      await Future.delayed(const Duration(seconds: 3), () {});
+      
+      // await FlutterNfcKit.poll(
+      //     timeout: const Duration(seconds: 120),
+      //     iosMultipleTagMessage: "请将手机靠近设备",
+      //     iosAlertMessage: "获取实时数据",
+      //       androidCheckNDEF: false);
+      tryToCheckJsonIsUpdata(context);
+      return false;
+    } else {
+      ErrorTime = 0;
+      await FlutterNfcKit.finish(iosErrorMessage: "读取配置失败，请稍后尝试");
+      return false;
+    }
+    // await FlutterNfcKit.finish();
+    // Future.delayed(const Duration(seconds: 1), () async {
+    //   try {
+    //     await FlutterNfcKit.poll(
+    //         timeout: Duration(seconds: 120),
+    //         iosMultipleTagMessage: "请将手机靠近设备",
+    //         iosAlertMessage: "尝试获取实时环境值");
+    //     tryToCheckJsonIsUpdata(context);
+    //   } catch (e) {
+    //     print('FlutterNfcKit.poll error ${e}');
+    //     throw e;
+    //   }
+    // });
+  }
+}
+
+tryToWirteJson(context) async {
+  String send = iosConfig;
+  String getSetAfterString = '';
+  var finallyData;
+  bool isWriteFinsh = false;
+  if (send != '') {
+    isWriteFinsh = await _toCompletedWriteTheJSON(send, context);
+    if (!isWriteFinsh) {
+      try {
+        await FlutterNfcKit.finish(iosErrorMessage: "写入配置失败，请重新尝试");
+        return;
+      } catch (e) {
+        print('释放NFC资源失败：${e}');
+      }
+      await Future.delayed(const Duration(seconds: 2));
+    } else {
+      if (NFCConnectPageState.connectStatus.value == 5) {
+        ErrorTime = 0;
+        tryToCheckJsonIsUpdata(context);
+      } else {
+        await FlutterNfcKit.finish(iosAlertMessage: "更新配置成功");
+        Navigator.of(context).pop();
+      }
+    }
+  }
+}

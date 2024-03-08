@@ -2,7 +2,7 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-05-05 16:15:18
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2023-11-08 14:16:25
+ * @LastEditTime: 2024-02-17 09:31:38
  * @FilePath: /kong_matser/lib/views/page/NFC/page/ddssettting/page/deviceConfig/hardwareinfo.dart
  * @Description: 按配置信息 生成”硬件信息“ 配置页面 主要修改节点的 hwExpander / hwChannelIndex 属性
  */
@@ -20,7 +20,9 @@ import 'package:provider/provider.dart';
 import '../../../../index.dart';
 import '../../inddexModel.dart';
 import 'unit.dart';
+
 GlobalKey<_hardwareinfoState> globalKey = GlobalKey();
+
 class hardwareinfo extends StatefulWidget {
   hardwareinfo(
       {super.key,
@@ -30,14 +32,16 @@ class hardwareinfo extends StatefulWidget {
   var configBase;
   StreamController streamController;
   int editItemIndex;
-  
+
   @override
   State<hardwareinfo> createState() => _hardwareinfoState();
 }
 
 class _hardwareinfoState extends State<hardwareinfo> {
   late StreamSubscription streamSubscription;
+  // ignore: prefer_typing_uninitialized_variables
   var editingDevice; //编辑的设备对象
+  // ignore: prefer_typing_uninitialized_variables
   var flowObject;
   final _formKey = GlobalKey<FormState>();
   Map<String, dynamic> configMap = {}; //全局配置对象内的【‘config’】
@@ -46,28 +50,51 @@ class _hardwareinfoState extends State<hardwareinfo> {
   List<int> errorItem = [];
   Map<int, List<dynamic>> _hwExpanderChooseMap = {};
   List<String> _nodeList = []; //点位名称列表
-
-  _switchExpanded(key) {
-    setState(() {
-      if (activeItem.indexOf(key) == -1) {
-        activeItem.add(key);
-      } else {
-        activeItem.remove(key);
+  final List<String> _editingKey = [
+    'hwInputConvertLowLimit',
+    'hwInputConvertHightLimit',
+    'hwOutputConvertLowLimit',
+    'hwOutputConvertHightLimit',
+  ];
+  List<String> needRemove = [
+    'hwOutputMode',
+    'hwInputMode',
+    'bacnetObjectUnits'
+  ];
+  clearSetting(pageKey) {
+    print('clearSetting: $pageKey');
+    try {
+      for (var element in [..._editingKey, ...needRemove]) {
+        try {
+          if (configMap['$pageKey|$element'] != null) {
+            int removeTypeIndex =
+                int.parse(configMap['$pageKey|$element']['index'].toString());
+            editingDevice['config'].removeAt(removeTypeIndex);
+            configMap.remove('$pageKey|$pageKey');
+          }
+        } catch (e) {}
       }
-    });
+      setState(() {
+        configMap;
+        editingDevice;
+      });
+    } catch (e) {
+      print('清空 失败 $e');
+    }
   }
+
+  List<Map<String, dynamic>> unitOp = [];
 
   _allExpanded() {
     for (var i = 0; i < _isExpandedList.length; i++) {
       _isExpandedList[i] = activeItem.length != configuration.length;
     }
-    print(_isExpandedList);
     setState(() {
       _isExpandedList;
       if (activeItem.length != configuration.length) {
         activeItem = [];
         for (int i = 0; i < configuration.length; i++) {
-          if (activeItem.indexOf(configuration[i]['index']) == -1) {
+          if (!activeItem.contains(configuration[i]['index'])) {
             activeItem.add(configuration[i]['index']);
           }
         }
@@ -84,6 +111,10 @@ class _hardwareinfoState extends State<hardwareinfo> {
   @override
   void initState() {
     super.initState();
+    _initModel();
+    _initSelectOp();
+    _initTable();
+    _initTableValue();
     streamSubscription = widget.streamController.stream.listen((value) {
       var command = value.toString().split(':');
       switch (command[0]) {
@@ -93,15 +124,11 @@ class _hardwareinfoState extends State<hardwareinfo> {
         default:
       }
     });
-    _initModel();
-    _initSelectOp();
-    _initTable();
-    _initTableValue();
-
   }
 
   @override
   void didChangeDependencies() {
+    super.didChangeDependencies();
     _hwExpanderChooseMap = {};
   }
 
@@ -160,55 +187,62 @@ class _hardwareinfoState extends State<hardwareinfo> {
         back.add(_modelMap[element]);
       });
     } catch (e) {
-      print("_getTheModelOp error ${e}");
+      print("_getTheModelOp error $e");
     }
     return back;
   }
 
   _handelModelChange(item, value) {
     if (value != null) {
-      if (value == -1) {
-        // 自定义
+      if (value == '-1' || value.isEmpty) {
+        // // 自定义
         setState(() {
           isDisabelModel[item['label']] = false;
         });
+        return;
       } else {
-        item['page'].forEach((key, _pageKey) {
-          int _hwExpanderIndex = configMap[_pageKey + '|hwExpander']['index'];
-          int _hwChannelIndexIndex =
-              configMap[_pageKey + '|hwChannelIndex']['index'];
+        item['page'].forEach((key, pageKey) {
+          int hwExpanderIndex = configMap['$pageKey|hwExpander']['index'];
+          int hwChannelIndexIndex =
+              configMap['$pageKey|hwChannelIndex']['index'];
 
           setState(() => {
-                editingDevice['config'][_hwExpanderIndex]['value'] =
+                editingDevice['config'][hwExpanderIndex]['value'] =
                     int.parse(value),
-                configMap[_pageKey + '|hwExpander']['value'] = int.parse(value),
+                configMap['$pageKey|hwExpander']['value'] = int.parse(value),
                 isDisabelModel[item['label']] = false,
-                pageKeyMap[_pageKey] = DateTime.now().toString() //刷新组件
+                pageKeyMap[pageKey] = DateTime.now().toString() //刷新组件
               });
 
           try {
             String targetChannel = item['function'][key];
             if (_modelMap[value.toString()]['property'] != null) {
               _modelMap[value.toString()]['property']
-                  .forEach((key, _modelMapitem) => {
-                        _modelMapitem['support'].forEach((support) => {
+                  .forEach((key, modelMapitem) => {
+                        modelMapitem['support'].forEach((support) => {
                               if (support['function'].indexOf(targetChannel) !=
                                   -1)
                                 {
-                                  setState(() => {
-                                        editingDevice['config']
-                                                [_hwChannelIndexIndex]
-                                            ['value'] = int.parse(key),
-                                        configMap[_pageKey + '|hwChannelIndex']
-                                            ['value'] = int.parse(key),
-                                        isDisabelModel[item['label']] = false,
-                                        pageKeyMap[_pageKey] =
-                                            DateTime.now().toString() //刷新组件
-                                      })
+                                  editingDevice['config'][hwChannelIndexIndex]
+                                      ['value'] = int.parse(key),
+                                  configMap['$pageKey|hwChannelIndex']
+                                      ['value'] = int.parse(key),
+                                  isDisabelModel[item['label']] = false,
+                                  pageKeyMap[pageKey] =
+                                      DateTime.now().toString() //刷新组件
                                 }
                             })
                       });
             }
+            if (configMap['$pageKey|hwChannelIndex']['value'] == -1) {
+              clearSetting(pageKey);
+            }
+            setState(() => {
+                  editingDevice,
+                  configMap,
+                  isDisabelModel[item['label']] = false,
+                  pageKeyMap[pageKey] = DateTime.now().toString() //刷新组件
+                });
           } catch (e) {
             print(e);
           }
@@ -219,41 +253,9 @@ class _hardwareinfoState extends State<hardwareinfo> {
 
   // 初始化判断是否自定义模块,添加 下属模块是否可选择操作状态 isDisabelModel 初始值
   Map<String, bool> isDisabelModel = {};
-  _checkIsDisabelModel(item) {
-    try {
-      List<int> model = [];
-      item['page'].forEach((key, _pageKey) {
-        int _hwExpanderIndex = configMap[_pageKey + '|hwExpander']['index'];
-        model.add(editingDevice['config'][_hwExpanderIndex]['value']);
-      });
-      List<int> _re = model.toSet().toList();
-      if (_re.length == 1) {
-        // 判断是否自定义 （条件 _re[0] 是否在 可选模块内 ）
-        if (addressList.indexOf(_re[0]) != -1) {
-          setState(() {
-            isDisabelModel[item['label']] = true;
-          });
-          return _re[0];
-        } else {
-          setState(() {
-            isDisabelModel[item['label']] = false;
-          });
-          return -1;
-        }
-      } else {
-        setState(() {
-          isDisabelModel[item['label']] = false;
-        });
-        return -1;
-      }
-    } catch (e) {
-      print('_checkIsDisabelModel error ${item['label']} ${e}');
-    }
-    return -1;
-  }
 
-  bool _isSelectDisabel(_pageKey) {
-    bool isDisabel = isDisabelModel[_pageKey] ?? false;
+  bool _isSelectDisabel(pageKey) {
+    bool isDisabel = isDisabelModel[pageKey] ?? false;
     return isDisabel;
   }
 
@@ -266,17 +268,15 @@ class _hardwareinfoState extends State<hardwareinfo> {
           editingDevice['json_str'] != "") {
         try {
           flowObject = editingDevice['json_str'];
-          for (var _flowObjectItem in flowObject) {
-            if (_flowObjectItem['configuration'] != null) {
-              for (int i = 0;
-                  i < _flowObjectItem['configuration'].length;
-                  i++) {
-                _flowObjectItem['configuration'][i]['index'] = i;
+          for (var flowObjectItem in flowObject) {
+            if (flowObjectItem['configuration'] != null) {
+              for (int i = 0; i < flowObjectItem['configuration'].length; i++) {
+                flowObjectItem['configuration'][i]['index'] = i;
                 _isExpandedList.add(false);
               }
               setState(() {
                 _isExpandedList;
-                configuration = _flowObjectItem['configuration'];
+                configuration = flowObjectItem['configuration'];
               });
               break;
             }
@@ -297,22 +297,27 @@ class _hardwareinfoState extends State<hardwareinfo> {
   //  "value": 10
   //} ,
   //  hwExpander 模块 / hwChannelIndex 通道
+
+  bool afterInitTableValue = false;
   _initTableValue() {
     try {
       if (editingDevice['config'] != null) {
-        Map<String, dynamic> _configMap = {};
         for (int index = 0; index < editingDevice['config'].length; index++) {
           var item = editingDevice['config'][index];
-          if (_nodeList.indexOf(item['nodeName']) == -1) {
+          if (!_nodeList.contains(item['nodeName'])) {
             _nodeList.add(item['nodeName']);
           }
-          String Key = item['nodeName'] + '|' + item['property'];
-          _configMap[Key] = {'value': item['value'], 'index': index};
+          String Key = '${item['nodeName']}|${item['property']}';
+          configMap[Key] = {'value': item['value'], 'index': index};
         }
+        print(configMap);
+        afterInitTableValue = true;
         setState(() {
           _nodeList;
-          configMap = _configMap;
+          configMap;
+          afterInitTableValue;
         });
+        _getConfigSelect();
       }
     } catch (e) {}
   }
@@ -329,10 +334,10 @@ class _hardwareinfoState extends State<hardwareinfo> {
      * 遍历内存配置对象“widget.configBase” 获取已经添加的模块，生成下拉选项
      */
     try {
-      var _productAddList =
+      var productAddList =
           json.decode(json.encode(widget.configBase['productAddList']));
-      if (_productAddList != null) {
-        for (var modelItem in _productAddList) {
+      if (productAddList != null) {
+        for (var modelItem in productAddList) {
           String nodeName = modelItem['description'] ?? modelItem['modelLabel'];
 
           _configModel.add({
@@ -340,8 +345,8 @@ class _hardwareinfoState extends State<hardwareinfo> {
             "label": nodeName,
             "value": modelItem['address']
           });
-          String _channelKey = modelItem['address'].toString();
-          String _channelType = '';
+          String channelKey = modelItem['address'].toString();
+          String channelType = '';
           if (modelItem['property'] != null && !modelItem['property'].isEmpty) {
             modelItem['property'].forEach((key, value) =>
                 {_addChannelOp(modelItem['address'], key, value)});
@@ -349,28 +354,32 @@ class _hardwareinfoState extends State<hardwareinfo> {
         }
       }
     } catch (e) {
-      print('_initSelectOp Errpr ${e}');
+      print('_initSelectOp Errpr $e');
     }
   }
 
-  _addChannelOp(address, key, value) {
+  _addChannelOp(address, _addChannelOpkey, value) {
     // address 对应模块的地址、 value 支持的channel列表
     if (value['support'] == null) {
       return false;
     }
-    for (var _value in value['support']) {
-      String _channel = '';
-      if (_value['channelType'] != null && !_value['channelType'].isEmpty) {
-        _value['channelType']
-            .forEach((i) => {_channel = _channel + '_' + i.toString()});
-        String _key = address.toString() + _channel;
-        if (allChannel[_key] == null || allChannel[_key]!.isEmpty) {
-          allChannel[_key] = [];
+    for (var value in value['support']) {
+      if (value['property'] != null && value['channelType'] == null) {
+        value['channelType'] = value['property'];
+      }
+      String channel = '';
+      if (value['channelType'] != null && !value['channelType'].isEmpty) {
+        value['channelType'].forEach((i) => {channel = '${channel}_$i'});
+        String key = address.toString() + channel;
+        // print('_addChannelOp $key');
+        if (allChannel[key] == null || allChannel[key]!.isEmpty) {
+          allChannel[key] = [];
         }
-        allChannel[_key]!.add({
-          "text": _value['label'],
-          "label": _value['label'],
-          "value": key,
+        allChannel[key]!.add({
+          "text": value['label'],
+          "label": value['label'],
+          "value": _addChannelOpkey,
+          "baseobject": value,
           'disabled': null
         });
       }
@@ -379,104 +388,157 @@ class _hardwareinfoState extends State<hardwareinfo> {
   }
 
   _getConfigSelect() {
-    allChannel.forEach((key, value) {
-      for (var element in value) {
-        element['disabled'] = null;
-      }
-    });
-    _hwExpanderChooseMap = {};
-    for (var key in _nodeList) {
-      if (configMap[key + '|hwExpander'] != null) {
-        int _hwExpanderIndex = configMap[key + '|hwExpander']['value'];
-        int _hwChannelIndexValue = configMap[key + '|hwChannelIndex']['value'];
-        if (_hwExpanderChooseMap[_hwExpanderIndex] == null) {
-          _hwExpanderChooseMap[_hwExpanderIndex] = [];
+    try {
+      allChannel.forEach((key, value) {
+        for (var element in value) {
+          element['disabled'] = null;
         }
-        _hwExpanderChooseMap[_hwExpanderIndex]!
-            .add(_hwChannelIndexValue.toString());
+      });
+      _hwExpanderChooseMap = {};
+      for (var key in _nodeList) {
+        try {
+          // _checkConfigItem(key, 'hwExpander');
+          // _checkConfigItem(key, 'hwChannelIndex');
+          if (configMap['$key|hwExpander'] != null) {
+            int hwExpanderIndex = configMap['$key|hwExpander']['value'];
+            int hwChannelIndexValue = configMap['$key|hwChannelIndex']['value'];
+            if (_hwExpanderChooseMap[hwExpanderIndex] == null) {
+              _hwExpanderChooseMap[hwExpanderIndex] = [];
+            }
+            _hwExpanderChooseMap[hwExpanderIndex]!
+                .add(hwChannelIndexValue.toString());
+          }
+        } catch (e) {}
       }
-    }
+    } catch (e) {}
   }
 
   _getChannelOp(key, mapping) {
-    int _hwExpanderIndex = configMap[key + '|hwExpander']['value'];
-    int _hwChannelIndexValue = configMap[key + '|hwChannelIndex']['value'];
+    _checkConfigItem(key, 'hwExpander');
+    _checkConfigItem(key, 'hwChannelIndex');
+    List<Map<String, dynamic>> itemChannel = [];
+    try {
+      int hwExpanderIndex = configMap['$key|hwExpander']['value'];
+      int hwChannelIndexValue = configMap['$key|hwChannelIndex']['value'] ?? -1;
 
-    var addresss = null;
+      // ignore: prefer_typing_uninitialized_variables
+      var addresss;
 
-    List<Map<String, dynamic>> _itemChannel = [];
-    if (nodeMap[key] != null) {
-      var _node = nodeMap[key];
-      addresss = configMap[key + '|' + 'hwExpander']['value'];
-      String _nodeType = _node['type'] == 'hwOutput' ? 'output' : 'input';
-      String _nodeOpType =
-          _node['type'] == 'hwOutput' ? 'hwOutputMode' : 'hwInputMode';
-      if (mapping.length == 0) {
-        var _nodeOpTypeValue = _node['_editingList']
-            .where((_fieldsItem) => _fieldsItem['name'] == _nodeOpType)
-            .toList();
-        ;
+      List<String> itemChannelONLY = [];
+      if (nodeMap[key] != null) {
+        var node = nodeMap[key];
+        addresss = configMap['$key|hwExpander']['value'];
+        String nodeType = node['type'] == 'hwOutput' ? 'output' : 'input';
+        String nodeOpType =
+            node['type'] == 'hwOutput' ? 'hwOutputMode' : 'hwInputMode';
+        if (mapping.length == 0) {
+          var nodeOpTypeValue = node['_editingList']
+              .where((fieldsItem) => fieldsItem['name'] == nodeOpType)
+              .toList();
+          ;
 
-        if (_nodeOpTypeValue[0] != null && mapping.length == 0) {
-          String _key = addresss.toString() +
-              '_' +
-              _nodeType +
-              '_' +
-              _nodeOpTypeValue[0]['options']['originalValue'].toString();
-          if (allChannel[_key] != null) {
-            for (var element in allChannel[_key]!) {
-              if (element['value'] == _hwChannelIndexValue.toString()) {
-                element['disabled'] = true;
+          if (nodeOpTypeValue[0] != null && mapping.length == 0) {
+            String key =
+                '${addresss}_${nodeType}_${nodeOpTypeValue[0]['options']['originalValue']}';
+            if (allChannel[key] != null) {
+              for (var element in allChannel[key]!) {
+                if (element['value'] == hwChannelIndexValue.toString()) {
+                  element['disabled'] = true;
+                }
+                if (_hwExpanderChooseMap[hwExpanderIndex] != null &&
+                    _hwExpanderChooseMap[hwExpanderIndex]!
+                        .contains(element['value'])) {
+                  element['disabled'] = true;
+                }
+                if (!itemChannelONLY.contains(element['value'].toString())) {
+                  itemChannel.add(element);
+                  itemChannelONLY.add(element['value'].toString());
+                }
               }
-              if (_hwExpanderChooseMap[_hwExpanderIndex] != null &&
-                  _hwExpanderChooseMap[_hwExpanderIndex]!
-                          .indexOf(element['value']) !=
-                      -1) {
-                element['disabled'] = true;
-              }
-              _itemChannel.add(element);
             }
           }
-        }
-      } else {
-        for (var _mappingElement in mapping) {
-          String _key = addresss.toString() +
-              '_' +
-              _nodeType +
-              '_' +
-              _mappingElement.toString();
-          if (allChannel[_key] != null) {
-            for (var element in allChannel[_key]!) {
-              if (_hwExpanderChooseMap[_hwExpanderIndex] != null &&
-                  _hwExpanderChooseMap[_hwExpanderIndex]!
-                          .indexOf(element['value']) !=
-                      -1) {
-                element['disabled'] = true;
+        } else {
+          for (var mappingElement in mapping) {
+            String key = '${addresss}_${nodeType}_$mappingElement';
+            if (allChannel[key] != null) {
+              for (var element in allChannel[key]!) {
+                bool isAdd = true;
+                if (_hwExpanderChooseMap[hwExpanderIndex] != null &&
+                    _hwExpanderChooseMap[hwExpanderIndex]!
+                        .contains(element['value'])) {
+                  element['disabled'] = true;
+                }
+                if (!itemChannelONLY.contains(element['value'].toString())) {
+                  itemChannel.add(element);
+                  itemChannelONLY.add(element['value'].toString());
+                }
               }
-              _itemChannel.add(element);
             }
           }
         }
       }
+      // print('itemChannel : ${itemChannel}');
+      return itemChannel;
+    } catch (e) {
+      print(e);
+      return itemChannel;
     }
-    return _itemChannel;
+  }
+
+  List<String> needValue = ["bacnetObjectUnits"];
+  getUnitOp(node) {
+    if (unitOp.isNotEmpty) {
+      return unitOp;
+    }
+    List<dynamic> _datas = nodeMap[node]['fields']
+        .where((_fieldsItem) => _fieldsItem['name'] == 'bacnetObjectUnits')
+        .toList();
+
+    if (_datas[0]['options']['options'] != null) {
+      for (var options in _datas[0]['options']['options']) {
+        String opKey = options.keys.toList()[0];
+        String opValue = options.values.toList()[0];
+        unitOp.add(
+          {'text': opValue, 'label': opValue, 'value': opKey.toString()},
+        );
+      }
+    }
+    return unitOp;
   }
 
   _checkConfigItem(node, key) {
-    if (configMap[node + '|${key}'] == null ||
-        configMap[node + '|${key}'].isEmpty) {
+    int val = 0;
+    if (_editingKey.contains(key) || needValue.contains(key)) {
+      List<dynamic> _datas = nodeMap[node]['fields']
+          .where((_fieldsItem) => _fieldsItem['name'] == key)
+          .toList();
+      try {
+        if (_datas.isNotEmpty &&
+            _datas[0]['options']['originalValue'] != null) {
+          val = _datas[0]['options']['originalValue'];
+        }
+      } catch (e) {}
+    }
+    if (key == 'hwInputConvert' || key == 'hwOutputConvert') {
+      val = 1;
+    }
+
+    if (configMap['$node|$key'] == null) {
       editingDevice['config']
-          .add({"nodeName": node, "property": key, "value": 0});
-      configMap[node + '|${key}'] = {
-        'value': 0,
+          .add({"nodeName": node, "property": key, "value": val});
+      configMap['$node|$key'] = {
+        'value': val,
         'index': editingDevice['config'].length - 1
       };
     }
   }
 
   Map<String, dynamic> pageKeyMap = {};
+  Map<String, String> modelyRefresh = {};
   //创建配置
   _buildTableRow(item) {
+    const inputNeeedExpansion = ['2', '3', '4', '10'];
+    const outputNeeedExpansion = ['2', '3', '4', '5'];
     List<TableRow> config = [];
     if (item['page'] != null) {
       List<int> pageList = []; //排序显示
@@ -490,21 +552,21 @@ class _hardwareinfoState extends State<hardwareinfo> {
             ? item['mapping'][element.toString()]
             : [];
         var key = element.toString();
-        var _pageKey = item['page'][key];
-        pageKeyMap[_pageKey] = DateTime.now().toString();
+        var pageKey = item['page'][key];
+        pageKeyMap[pageKey] = DateTime.now().toString();
         bool isRequried = item['required'].indexOf(key) != -1; //是否必填
         /**
          * 添加判断  如果config内没有对应的 hwExpander hwChannelIndex  则添加一个默认的配置项进去
          */
-        _checkConfigItem(_pageKey, 'hwExpander');
-        _checkConfigItem(_pageKey, 'hwChannelIndex');
+        _checkConfigItem(pageKey, 'hwExpander');
+        _checkConfigItem(pageKey, 'hwChannelIndex');
 
-        int _hwExpanderIndex = configMap[_pageKey + '|hwExpander']['index'];
-        int _hwChannelIndexIndex =
-            configMap[_pageKey + '|hwChannelIndex']['index'];
-
+        int hwExpanderIndex = configMap['$pageKey|hwExpander']['index'];
+        modelyRefresh[configMap['$pageKey|hwExpander']['value'].toString()] =
+            DateTime.now().microsecondsSinceEpoch.toString();
+        int hwChannelIndexIndex = configMap['$pageKey|hwChannelIndex']['index'];
         config.add(TableRow(
-            key: ValueKey(_pageKey + pageKeyMap[_pageKey]),
+            key: ValueKey(pageKey + pageKeyMap[pageKey]),
             decoration: const BoxDecoration(
                 border: Border(
                     bottom: BorderSide(
@@ -514,9 +576,10 @@ class _hardwareinfoState extends State<hardwareinfo> {
             children: [
               Padding(
                   padding: const EdgeInsets.fromLTRB(0, 10, 0, 10),
-                  child: Text(tr(_pageKey) + (isRequried ? "*" : ''))),
+                  child:
+                      Text(tr(pageKey) + (pageKey) + (isRequried ? "*" : ''))),
               inputSelect(
-                isDisable: _isSelectDisabel(item['label']),
+                // isDisable: _isSelectDisabel(item['label']),
                 isRequired: isRequried,
                 isMultiple: false,
                 isNormalStyle: false,
@@ -529,33 +592,48 @@ class _hardwareinfoState extends State<hardwareinfo> {
                   setErrorItem(item['index']);
                 },
                 initValue:
-                    editingDevice['config'][_hwExpanderIndex]['value'] == null
+                    editingDevice['config'][hwExpanderIndex]['value'] == null
                         ? []
-                        : [editingDevice['config'][_hwExpanderIndex]['value']],
+                        : [editingDevice['config'][hwExpanderIndex]['value']],
                 changeCallBack: (value) => {
                   widget.streamController.sink.add('FormEditBack:2'),
                   if (value != null)
                     {
-                      editingDevice['config'][_hwExpanderIndex]['value'] =
+                      editingDevice['config'][hwExpanderIndex]['value'] =
                           int.parse(value),
+                      configMap['$pageKey|hwExpander']['value'] =
+                          int.parse(value),
+                      handelChannelSetting(
+                          pageKey,
+                          hwChannelIndexIndex,
+                          editingDevice['config'][hwChannelIndexIndex]['value']
+                              .toString(),
+                          _getChannelOp(pageKey, mapping)),
                       setState(() => {
-                            configMap[_pageKey + '|hwExpander']['value'] =
+                            editingDevice['config'][hwExpanderIndex]['value'] =
+                                int.parse(value),
+                            configMap['$pageKey|hwExpander']['value'] =
                                 int.parse(value)
                           })
                     }
                   else
                     {
-                      editingDevice['config'][_hwExpanderIndex]['value'] = null,
-                      setState(() =>
-                          {configMap[_pageKey + '|hwExpander']['value'] = -1})
+                      editingDevice['config'][hwExpanderIndex]['value'] = null,
+                      configMap['$pageKey|hwExpander']['value'] = -1,
+                      setState(() => {
+                            editingDevice['config'][hwExpanderIndex]['value'] =
+                                null,
+                            configMap['$pageKey|hwExpander']['value'] = -1
+                          })
                     }
                 },
               ),
               inputSelect(
-                key: ValueKey(_pageKey +
-                    configMap[_pageKey + '|' + 'hwExpander']['value']
-                        .toString()),
-                isDisable: _isSelectDisabel(item['label']),
+                key: ValueKey(pageKey +
+                    configMap['$pageKey|hwExpander']['value'].toString() +
+                    modelyRefresh[
+                        configMap['$pageKey|hwExpander']['value'].toString()]),
+                // isDisable: _isSelectDisabel(item['label']),
                 isRequired: isRequried,
                 isMultiple: false,
                 isNormalStyle: false,
@@ -563,47 +641,260 @@ class _hardwareinfoState extends State<hardwareinfo> {
                 textColor: const Color.fromRGBO(51, 51, 51, 0.4),
                 showBorder: false,
                 title: '',
-                optionsList: _getChannelOp(_pageKey, mapping),
+                optionsList: _getChannelOp(pageKey, mapping),
                 onValidator: () {
                   setErrorItem(item['index']);
                 },
-                initValue: editingDevice['config'][_hwChannelIndexIndex]
+                initValue: editingDevice['config'][hwChannelIndexIndex]
                             ['value'] ==
                         null
                     ? []
-                    : [editingDevice['config'][_hwChannelIndexIndex]['value']],
+                    : [
+                        editingDevice['config'][hwChannelIndexIndex]['value']
+                            .toString()
+                      ],
                 changeCallBack: (value) => {
-                  widget.streamController.sink.add('FormEditBack:2'),
-                  if (value != null)
-                    {
-                      editingDevice['config'][_hwChannelIndexIndex]['value'] =
-                          int.parse(value),
-                      setState(() => {
-                            configMap[_pageKey + '|hwChannelIndex']['value'] =
-                                int.parse(value)
-                          })
-                    }
-                  else
-                    {
-                      editingDevice['config'][_hwChannelIndexIndex]['value'] =
-                          null,
-                      setState(() => {
-                            configMap[_pageKey + '|hwChannelIndex']['value'] =
-                                -1
-                          })
-                    }
+                  handelChannelSetting(pageKey, hwChannelIndexIndex, value,
+                      _getChannelOp(pageKey, mapping))
                 },
-              )
+              ),
             ]));
+
+        if (configMap['$pageKey|hwChannelIndex']['value'] != -1) {
+          if (configMap['$pageKey|hwInputMode'] != null &&
+                  inputNeeedExpansion.contains(
+                      configMap['$pageKey|hwInputMode']['value'].toString()) ||
+              configMap['$pageKey|hwOutputMode'] != null &&
+                  outputNeeedExpansion.contains(
+                      configMap['$pageKey|hwOutputMode']['value'].toString())) {
+            int type = configMap['$pageKey|hwInputMode'] != null &&
+                    inputNeeedExpansion.contains(
+                        configMap['$pageKey|hwInputMode']['value'].toString())
+                ? 1
+                : 2;
+            String minKey = type == 1
+                ? 'hwInputConvertLowLimit'
+                : 'hwOutputConvertLowLimit';
+            String maxKey = type == 1
+                ? 'hwInputConvertHightLimit'
+                : 'hwOutputConvertHightLimit';
+            if (type == 1) {
+              _checkConfigItem(pageKey, 'hwInputConvert');
+            }
+
+            _checkConfigItem(pageKey, minKey);
+            _checkConfigItem(pageKey, maxKey);
+            config.add(TableRow(
+                key: ValueKey(pageKey + pageKeyMap[pageKey] + 'Expanded_min'),
+                decoration: const BoxDecoration(
+                    border: Border(
+                        bottom: BorderSide(
+                            color: Color.fromRGBO(51, 51, 51, 0.2),
+                            width: 1,
+                            style: BorderStyle.solid))),
+                children: [
+                  TableCell(child: Text('最小值$pageKey')),
+                  TableCell(child: Container()),
+                  TableCell(
+                      child: Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 0, 15, 0),
+                    child: TextFormField(
+                        textAlign: TextAlign.start,
+                        style: const TextStyle(
+                            color: Color.fromRGBO(51, 51, 51, 0.4)),
+                        initialValue:
+                            configMap['$pageKey|$minKey']['value'].toString(),
+                        keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true), //设置键盘为数字
+                        inputFormatters: [],
+                        decoration: const InputDecoration(
+                            border: InputBorder.none,
+                            hintStyle:
+                                TextStyle(color: Colors.black, fontSize: 12.0)),
+                        validator: (v) {
+                          if (v == null || v.isEmpty) {
+                            return '输入不能为空';
+                          }
+                          return null;
+                        },
+                        onSaved: (val) {
+                          int LimitIndex =
+                              configMap['$pageKey|$minKey']['index'];
+                          double Setting = double.parse(val.toString());
+                          editingDevice['config'][LimitIndex]['value'] =
+                              double.parse(val!);
+                          configMap['$pageKey|$minKey']['value'] =
+                              double.parse(val);
+                        },
+                        onChanged: (val) {
+                          int LimitIndex =
+                              configMap['$pageKey|$minKey']['index'];
+                          double Setting = double.parse(val.toString());
+                          editingDevice['config'][LimitIndex]['value'] =
+                              double.parse(val!);
+                          configMap['$pageKey|$minKey']['value'] =
+                              double.parse(val);
+                        }),
+                  )),
+                ]));
+            config.add(TableRow(
+                key: ValueKey(pageKey + pageKeyMap[pageKey] + 'Expanded_max'),
+                decoration: const BoxDecoration(
+                    border: Border(
+                        bottom: BorderSide(
+                            color: Color.fromRGBO(51, 51, 51, 0.2),
+                            width: 1,
+                            style: BorderStyle.solid))),
+                children: [
+                  TableCell(child: Text('最大值$pageKey')),
+                  TableCell(child: Container()),
+                  TableCell(
+                      child: Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 0, 15, 0),
+                    child: TextFormField(
+                        textAlign: TextAlign.start,
+                        style: const TextStyle(
+                            color: Color.fromRGBO(51, 51, 51, 0.4)),
+                        initialValue:
+                            configMap['$pageKey|$maxKey']['value'].toString(),
+                        keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true), //设置键盘为数字
+                        inputFormatters: [],
+                        decoration: const InputDecoration(
+                            border: InputBorder.none,
+                            hintStyle:
+                                TextStyle(color: Colors.black, fontSize: 12.0)),
+                        validator: (v) {
+                          if (v == null || v.isEmpty) {
+                            return '输入不能为空';
+                          }
+                          return null;
+                        },
+                        onSaved: (val) {
+                          int LimitIndex =
+                              configMap['$pageKey|$maxKey']['index'];
+                          double Setting = double.parse(val.toString());
+                          editingDevice['config'][LimitIndex]['value'] =
+                              double.parse(val!);
+                          configMap['$pageKey|$maxKey']['value'] =
+                              double.parse(val);
+                        },
+                        onChanged: (val) {
+                          int LimitIndex =
+                              configMap['$pageKey|$maxKey']['index'];
+                          double Setting = double.parse(val.toString());
+                          editingDevice['config'][LimitIndex]['value'] =
+                              double.parse(val!);
+                          configMap['$pageKey|$maxKey']['value'] =
+                              double.parse(val);
+                        }),
+                  )),
+                ]));
+          }
+
+          if (configMap['$pageKey|hwInputMode'] != null &&
+                  !["1"].contains(
+                      configMap['$pageKey|hwInputMode']['value'].toString()) ||
+              configMap['$pageKey|hwOutputMode'] != null &&
+                  !["1", "6"].contains(
+                      configMap['$pageKey|hwOutputMode']['value'].toString())) {
+            _checkConfigItem(pageKey, 'bacnetObjectUnits');
+            int bacnetObjectUnitsIndex =
+                configMap['$pageKey|bacnetObjectUnits']['index'];
+            config.add(TableRow(
+                key: ValueKey(
+                    pageKey + pageKeyMap[pageKey] + 'bacnetObjectUnits'),
+                decoration: const BoxDecoration(
+                    border: Border(
+                        bottom: BorderSide(
+                            color: Color.fromRGBO(51, 51, 51, 0.2),
+                            width: 1,
+                            style: BorderStyle.solid))),
+                children: [
+                  TableCell(child: Text('单位$pageKey')),
+                  TableCell(child: Container()),
+                  TableCell(
+                      child: Padding(
+                    padding: const EdgeInsets.fromLTRB(0, 0, 15, 0),
+                    child: inputSelect(
+                      isMultiple: false,
+                      isNormalStyle: false,
+                      isNormalStyleTextAlign: TextAlign.start,
+                      textColor: const Color.fromRGBO(51, 51, 51, 0.4),
+                      showBorder: false,
+                      title: '',
+                      optionsList: getUnitOp(pageKey),
+                      onValidator: () {},
+                      initValue: configMap['$pageKey|bacnetObjectUnits'] == null
+                          ? []
+                          : [configMap['$pageKey|bacnetObjectUnits']['value']],
+                      changeCallBack: (value) => {
+                        editingDevice['config'][bacnetObjectUnitsIndex]
+                            ['value'] = int.parse(value!),
+                        configMap['$pageKey|bacnetObjectUnits']['value'] =
+                            int.parse(value)
+                      },
+                    ),
+                  )),
+                ]));
+          }
+        }
       });
     }
     return config;
+  }
+
+  /**
+   * 根据 Channel 获取到 channelType 生成对应的 hwOutputMode / hwInputMode  并赋值
+   */
+  handelChannelSetting(pageKey, hwChannelIndexIndex, value, allOp) {
+    var targetOp;
+
+    for (var element in allOp) {
+      if (element['value'] == value) {
+        targetOp = element['baseobject'];
+      }
+    }
+    /** 清空属性 */
+    if (targetOp == null) {
+      clearSetting(pageKey);
+      editingDevice['config'][hwChannelIndexIndex]['value'] = null;
+      setState(() => {configMap['$pageKey|hwChannelIndex']['value'] = -1});
+      return;
+    }
+    // print('editingDevice[config].length: ${editingDevice['config'].length}');
+    /** 生成对应的属性并赋值 */
+    String nodeOpType =
+        targetOp['channelType'][0] != 'input' ? 'hwOutputMode' : 'hwInputMode';
+    _checkConfigItem(pageKey, nodeOpType);
+    int nodeOpTypeIndex = int.parse(configMap['$pageKey|$nodeOpType']['index'].toString());
+    widget.streamController.sink.add('FormEditBack:2');
+    if (value != null) {
+      editingDevice['config'][hwChannelIndexIndex]['value'] = int.parse(value);
+      editingDevice['config'][nodeOpTypeIndex]['value'] =
+          int.parse(targetOp['channelType'][1]);
+      setState(() => {
+            configMap['$pageKey|hwChannelIndex']['value'] = int.parse(value),
+            configMap['$pageKey|$nodeOpType']['value'] =
+                int.parse(targetOp['channelType'][1])
+          });
+    } else {
+      configMap.remove('$pageKey|$nodeOpType');
+      editingDevice['config'][hwChannelIndexIndex]['value'] = null;
+      setState(() => {configMap['$pageKey|hwChannelIndex']['value'] = -1});
+    }
+    setState(() {
+      modelyRefresh[configMap['$pageKey|hwExpander']['value'].toString()] =
+          DateTime.now().microsecondsSinceEpoch.toString();
+    });
+    // _getConfigSelect();
   }
 
   bool isPassSetting() {
     print('isPassSetting');
     errorItem = [];
     if (_formKey.currentState!.validate()) {
+      SmartDialog.showToast(tr("formValidateSuccess"));
       return true;
     } else {
       activeItem = errorItem.toSet().toList();
@@ -626,6 +917,7 @@ class _hardwareinfoState extends State<hardwareinfo> {
         key: _formKey,
         autovalidateMode: AutovalidateMode.onUserInteraction,
         child: Column(
+          key: ValueKey(afterInitTableValue),
           children: [
             Container(
               alignment: Alignment.centerRight,
@@ -652,7 +944,7 @@ class _hardwareinfoState extends State<hardwareinfo> {
               },
               itemBuilder: (BuildContext context, int index) {
                 return Container(
-                  padding: EdgeInsets.all(5),
+                  padding: const EdgeInsets.all(5),
                   decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(10)),
@@ -681,8 +973,10 @@ class _hardwareinfoState extends State<hardwareinfo> {
                                   decoration: BoxDecoration(
                                       color: Theme.of(context).backgroundColor,
                                       borderRadius: BorderRadius.circular(8)),
-                                  padding: EdgeInsets.fromLTRB(12, 0, 0, 0),
-                                  margin: EdgeInsets.fromLTRB(0, 0, 0, 25),
+                                  padding:
+                                      const EdgeInsets.fromLTRB(12, 0, 0, 0),
+                                  margin:
+                                      const EdgeInsets.fromLTRB(0, 0, 0, 25),
                                   child: inputSelect(
                                     isMultiple: false,
                                     showBorder: false,
@@ -697,8 +991,7 @@ class _hardwareinfoState extends State<hardwareinfo> {
                                     },
                                   ),
                                 ),
-                                Container(
-                                    child: Table(
+                                Table(
                                   textDirection: TextDirection.ltr,
                                   columnWidths: {
                                     0: FixedColumnWidth(140.w),
@@ -712,40 +1005,86 @@ class _hardwareinfoState extends State<hardwareinfo> {
                                   ),
                                   defaultVerticalAlignment:
                                       TableCellVerticalAlignment.middle,
-                                  children: [
-                                    TableRow(
-                                      decoration: const BoxDecoration(
-                                          border: Border(
-                                              bottom: BorderSide(
-                                                  color: Color.fromRGBO(
-                                                      51, 51, 51, 0.2),
-                                                  width: 1,
-                                                  style: BorderStyle.solid))),
-                                      children: [
-                                        Padding(
-                                            padding: const EdgeInsets.fromLTRB(
-                                                0, 0, 0, 10),
-                                            child: Text(
-                                              'configTableTitle1',
-                                              style: tableNormal(context),
-                                            ).tr()),
-                                        Padding(
-                                            padding: const EdgeInsets.fromLTRB(
-                                                0, 0, 0, 10),
-                                            child: Text('model',
-                                                    style: tableNormal(context))
-                                                .tr()),
-                                        Padding(
-                                            padding: const EdgeInsets.fromLTRB(
-                                                0, 0, 0, 10),
-                                            child: Text('channel',
-                                                    style: tableNormal(context))
-                                                .tr()),
-                                      ],
-                                    ),
-                                    ..._buildTableRow(configuration[index]),
-                                  ],
-                                ))
+                                  children: !afterInitTableValue
+                                      ? [
+                                          TableRow(
+                                            decoration: const BoxDecoration(
+                                                border: Border(
+                                                    bottom: BorderSide(
+                                                        color: Color.fromRGBO(
+                                                            51, 51, 51, 0.2),
+                                                        width: 1,
+                                                        style: BorderStyle
+                                                            .solid))),
+                                            children: [
+                                              Padding(
+                                                  padding:
+                                                      const EdgeInsets.fromLTRB(
+                                                          0, 0, 0, 10),
+                                                  child: Text(
+                                                    'configTableTitle1',
+                                                    style: tableNormal(context),
+                                                  ).tr()),
+                                              Padding(
+                                                  padding:
+                                                      const EdgeInsets.fromLTRB(
+                                                          0, 0, 0, 10),
+                                                  child: Text('model',
+                                                          style: tableNormal(
+                                                              context))
+                                                      .tr()),
+                                              Padding(
+                                                  padding:
+                                                      const EdgeInsets.fromLTRB(
+                                                          0, 0, 0, 10),
+                                                  child: Text('channel',
+                                                          style: tableNormal(
+                                                              context))
+                                                      .tr()),
+                                            ],
+                                          ),
+                                        ]
+                                      : [
+                                          TableRow(
+                                            decoration: const BoxDecoration(
+                                                border: Border(
+                                                    bottom: BorderSide(
+                                                        color: Color.fromRGBO(
+                                                            51, 51, 51, 0.2),
+                                                        width: 1,
+                                                        style: BorderStyle
+                                                            .solid))),
+                                            children: [
+                                              Padding(
+                                                  padding:
+                                                      const EdgeInsets.fromLTRB(
+                                                          0, 0, 0, 10),
+                                                  child: Text(
+                                                    'configTableTitle1',
+                                                    style: tableNormal(context),
+                                                  ).tr()),
+                                              Padding(
+                                                  padding:
+                                                      const EdgeInsets.fromLTRB(
+                                                          0, 0, 0, 10),
+                                                  child: Text('model',
+                                                          style: tableNormal(
+                                                              context))
+                                                      .tr()),
+                                              Padding(
+                                                  padding:
+                                                      const EdgeInsets.fromLTRB(
+                                                          0, 0, 0, 10),
+                                                  child: Text('channel',
+                                                          style: tableNormal(
+                                                              context))
+                                                      .tr()),
+                                            ],
+                                          ),
+                                          ..._buildTableRow(
+                                              configuration[index]),
+                                        ],
+                                )
                               ],
                             )),
                       ),

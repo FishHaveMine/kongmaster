@@ -1,3 +1,11 @@
+/*
+ * @Author: FishHaveMine 751174479@qq.com
+ * @Date: 2022-09-06 15:49:31
+ * @LastEditors: FishHaveMine 751174479@qq.com
+ * @LastEditTime: 2024-03-07 14:32:34
+ * @FilePath: /kong_matser/lib/GetxController/index.dart
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
 import 'dart:convert';
 
 import 'package:get/get.dart';
@@ -27,12 +35,17 @@ class deviceConfigController extends GetxController {
     print('deviceConfigController onClose');
   }
 
+  void clearTheConfig() {
+    deviceConfig = {};
+    update();
+  }
+
   Map<String, dynamic> getConfigBase() {
     return new Map.from(deviceConfigBase);
   }
 
   void saveTheConfigBase(Map<String, dynamic> config) {
-    deviceConfigBase = jsonDecode(jsonEncode(config));
+    deviceConfigBase = json.decode(json.encode(config));
     update();
   }
 

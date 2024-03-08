@@ -12,6 +12,7 @@ import 'package:kong/views/page/Bluetooth/wukong/devicePage/devicePage.dart';
 import 'package:kong/views/page/Bluetooth/wukong/devicePage/page/model/conditionsCard_viewModel.dart';
 import 'package:kong/views/page/Bluetooth/wukong/devicePage/page/model/sceneCard_viewModel.dart';
 import 'package:kong/views/page/Class/deviceTypeList.dart';
+import 'package:share_extend/share_extend.dart';
 
 import 'model/deviceConfig_viewModel.dart';
 import 'modelPage.dart';
@@ -49,7 +50,7 @@ class Validation {
     } else if (maxLength != null && value.length > maxLength) {
       return "输入最长$maxLength个字符";
     } else if (cannotContainSpace != null && cannotContainSpace != false) {
-      RegExp spaceReg = new RegExp(r'\s');
+      RegExp spaceReg = RegExp(r'\s');
       if (spaceReg.hasMatch(value)) {
         return "输入不能出现空格";
       }
@@ -70,58 +71,37 @@ class _RegisterFormGetxState extends State<RegisterFormGetx> {
   var KeyID = "";
   var currentIndex = 0.obs; //展示的模块
   late Map<String, dynamic> configBase; // 对应的DDC配置JSON
-  List<BottomNavigationBarItem> _barItem = [
+  final List<BottomNavigationBarItem> _barItem = [
     //底部选项列表
-    BottomNavigationBarItem(icon: Icon(Icons.home), label: '模块'),
-    BottomNavigationBarItem(icon: Icon(Icons.list), label: '配置'),
-    BottomNavigationBarItem(icon: Icon(Icons.people), label: '系统'),
-    BottomNavigationBarItem(icon: Icon(Icons.phone), label: '帮助'),
+    const BottomNavigationBarItem(icon: Icon(Icons.home), label: '模块'),
+    const BottomNavigationBarItem(icon: Icon(Icons.list), label: '配置'),
+    const BottomNavigationBarItem(icon: Icon(Icons.people), label: '系统'),
+    const BottomNavigationBarItem(icon: Icon(Icons.phone), label: '帮助'),
   ];
   final _deviceConfig = Get.put(deviceConfigController());
 
+  final ScrollController _scrollController = ScrollController();
+  bool _showTip = false;
+  bool _atBottom = false;
+  bool configJsonIsNull = true;
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
+    _scrollController.addListener(_scrollListener);
     clearHistory();
+    configJson = {};
     try {
       configBase = _deviceConfig.deviceConfig;
-      configJson = new Map.from(configBase);
+      configJson = Map.from(configBase);
+      setState(() {
+        configJsonIsNull = configJson.isNotEmpty;
+        KeyID = DateTime.now().toString();
+      });
     } catch (e) {
       print(e);
     }
-    KeyID = DateTime.now().toString();
-  }
 
-  void refreshKey() {
-    setState(() {
-      KeyID = DateTime.now().toString();
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    print('----------- build -----------');
-    var start = DateTime.now();
-    if (configJson.isEmpty) {
-      return Scaffold(
-          appBar: AppBar(
-              title: Text('配置信息'),
-              flexibleSpace: Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Color.fromRGBO(29, 94, 141, 1),
-                      Color.fromRGBO(31, 100, 144, 1),
-                    ],
-                  ),
-                ),
-              ),
-              actions: []),
-          body: Text('暂无配置信息'));
-    }
     /** [ deviceTypeListSetting ]
      * 遍历 output ，将JSON内的设备信息分类保存到 deviceTypeList 内;
      * print(configJson['output'].runtimeType);  //List<List<Object>>
@@ -131,9 +111,104 @@ class _RegisterFormGetxState extends State<RegisterFormGetx> {
       var deviceItem = outputItem[1];
       deviceItem['id'] = outputItem[0];
       deviceItem.removeWhere((key, value) => key == 'comments');
-      configJson['deviceTypeList'][outputItem[1]['type']]['list']
-          .add(deviceItem);
+      if (configJson['deviceTypeList'][deviceItem['type']] != null) {
+        configJson['deviceTypeList'][deviceItem['type']]['list']
+            .add(deviceItem);
+      }
     }
+    setState(() {
+      KeyID = DateTime.now().toString();
+    });
+  }
+
+  void refreshKey() {
+    // clearHistory();
+    setState(() {
+      KeyID = DateTime.now().toString();
+    });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_scrollListener);
+    super.dispose();
+    print('RegisterFormGetx dispose');
+  }
+
+  void _scrollListener() {
+    if (currentIndex.value == 1) {
+      setState(() {
+        _atBottom = false;
+        _showTip = false;
+      });
+      return;
+    } 
+    if (currentIndex.value == 0 ){
+if (_scrollController.position.atEdge) {
+      if (_scrollController.position.pixels == 0) {
+        // 在顶部
+        if(_atBottom) {
+          setState(() {
+          _atBottom = false;
+        });
+        }
+      } else {
+        // 在底部
+        if(!_atBottom) {
+          setState(() {
+          _atBottom = true;
+        });
+        }
+      }
+    } else {
+      if(!_atBottom) {
+        setState(() {
+        _atBottom = false;
+      });
+      }
+    }
+
+    if (_scrollController.position.maxScrollExtent > 0 && !_showTip) {
+      if(_showTip) {
+        setState(() {
+        _showTip = true;
+      });
+      }
+    } else if (_scrollController.position.maxScrollExtent == 0 && _showTip) {
+      if(!_showTip) {
+        setState(() {
+        _showTip = false;
+      });
+      }
+    }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!configJsonIsNull) {
+      return Scaffold(
+        appBar: AppBar(
+            title: const Text('配置信息'),
+            flexibleSpace: Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color.fromRGBO(29, 94, 141, 1),
+                    Color.fromRGBO(31, 100, 144, 1),
+                  ],
+                ),
+              ),
+            ),
+            actions: []),
+        body: const SizedBox(
+          child: Center(child: Text('暂无配置信息')),
+        ),
+      );
+    } else {
+
     /**
      * 初始化处理 场景、条件、iftt 这些不规则数组
      */
@@ -142,19 +217,23 @@ class _RegisterFormGetxState extends State<RegisterFormGetx> {
     if (configJson['sanitize'] == null) {
       configJson['sanitize'] = [];
     }
-    Widget ioWidget = IO_page(configJson, context);
+    Widget ioWidget = IO_page(
+      configJson: configJson,
+    );
     Widget ModbusWidget = Modbus_page(configJson, context);
     Widget systemWidget = system_page(configJson, context);
     Widget bacnetWidget = bacnet_page(configJson, context);
-    Widget wifiWidget = wifi_page();
-    Widget sanitizeWidget = sanitize_page();
+    Widget meetingRoomConfigWidget =
+        meetingRoomConfig_page(configJson, context);
+    Widget wifiWidget = const wifi_page();
+    Widget sanitizeWidget = const sanitize_page();
     Widget deviceWidget = device_page(context);
 
     // 将配置分类组成对应的模块
     final FromBase = <Widget>[
       TextFormField(
           initialValue: configJson['model'],
-          decoration: InputDecoration(
+          decoration: const InputDecoration(
               labelText: 'model',
               hintText: "请输入model",
               prefixIcon: Icon(Icons.person)),
@@ -186,10 +265,10 @@ class _RegisterFormGetxState extends State<RegisterFormGetx> {
                   borderOnForeground: false, // 是否在 child 前绘制 border，默认为 true
                   margin: const EdgeInsets.fromLTRB(0, 0, 0, 15),
                   child: Padding(
-                      padding: EdgeInsets.all(15),
+                      padding: const EdgeInsets.all(15),
                       child: TextFormField(
                           initialValue: configJson['room'],
-                          decoration: InputDecoration(
+                          decoration: const InputDecoration(
                               labelText: 'ROOM NO.', hintText: "请输入ROOM NO."),
                           onSaved: (value) {
                             configJson['room'] = value;
@@ -201,6 +280,7 @@ class _RegisterFormGetxState extends State<RegisterFormGetx> {
                 sanitizeWidget,
                 systemWidget,
                 bacnetWidget,
+                meetingRoomConfigWidget,
                 wifiWidget
               ],
               listFromLength++
@@ -218,14 +298,10 @@ class _RegisterFormGetxState extends State<RegisterFormGetx> {
               listFromLength++
             }
         });
-    var end = DateTime.now();
-    Duration duration = start.difference(end);
-    print('----------- build end  -----------' +
-        duration.inMilliseconds.toString());
     return Scaffold(
         key: ValueKey(KeyID),
         appBar: AppBar(
-            title: Text('配置信息'),
+            title: const Text('配置信息'),
             flexibleSpace: Container(
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
@@ -243,118 +319,160 @@ class _RegisterFormGetxState extends State<RegisterFormGetx> {
           floatingActionButton: Column(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
+              if (_showTip)
+                FloatingActionButton(
+                  onPressed: () {
+                    _scrollController.animateTo(
+                      !_atBottom
+                          ? _scrollController.position.maxScrollExtent
+                          : _scrollController.position.minScrollExtent,
+                      duration: Duration(milliseconds: 500),
+                      curve: Curves.easeInOut,
+                    );
+                  },
+                  child: Icon(!_atBottom
+                      ? Icons.keyboard_arrow_down
+                      : Icons.keyboard_arrow_up),
+                ),
+              const Padding(
+                padding: EdgeInsets.all(5),
+              ),
               FloatingActionButton(
                 heroTag: 'refresh',
                 onPressed: () {
                   showAlertDialog(
                       context,
                       () => {
+                            clearHistory(),
                             configJson = jsonDecode(
                                 jsonEncode(_deviceConfig.deviceConfigBase)),
                             refreshKey()
                           });
                 },
-                child: Icon(Icons.refresh),
                 backgroundColor: Theme.of(context).colorScheme.secondary,
+                child: const Icon(Icons.refresh),
               ),
-              Padding(
+              const Padding(
                 padding: EdgeInsets.all(5),
               ),
               FloatingActionButton(
                 heroTag: 'ConfirmDevice',
                 onPressed: () async {
-                  bool? back = await showConfirm(context, '是否完成编辑？');
-                  if (!back!) {
-                    return;
-                  }
-                  Map<String, dynamic> backConfig = new Map();
-                  List<String> dataLimit = [
-                    'room',
-                    'bacnet',
-                    'ethernet',
-                    'IO',
-                    'conditions', //需要特殊处理
-                    'output', //需要特殊处理
-                    'scene', //需要特殊处理
-                    'input',
-                    'Serial485',
-                    'ifttt',
-                    'sanitize' //需要特殊处理
-                  ];
-                  if (wifiEdit) {
-                    dataLimit.add('wifi');
-                  }
-                  try {
-                    // SmartDialog.showLoading(msg: "表单校验中...");
-                    /**
+                  if (_formKey.currentState!.validate()) {
+                    bool? back = await showConfirm(context, '是否完成编辑？');
+                    if (!back!) {
+                      return;
+                    }
+                    Map<String, dynamic> backConfig = Map();
+                    List<String> dataLimit = [
+                      // 'room',
+                      // 'bacnet',
+                      // 'ethernet',
+                      // 'IO',
+                      // 'conditions', //需要特殊处理
+                      // 'output', //需要特殊处理
+                      // 'scene', //需要特殊处理
+                      // 'input',
+                      // 'Serial485',
+                      // 'ifttt',
+                      // 'sanitize' //需要特殊处理
+                    ];
+                    for (var dataLimitkeys in configBase.keys) {
+                      if(!dataLimit.contains(dataLimitkeys) && dataLimitkeys != 'wifi') {
+                        dataLimit.add(dataLimitkeys);
+                      }
+                    }
+                    if (wifiEdit) {
+                      dataLimit.add('wifi');
+                    }
+                    try {
+                      // SmartDialog.showLoading(msg: "表单校验中...");
+                      /**
                      * 配置表单校验拼接
                      */
 
-                    /**
+                      /**
                      * 1.校验设备配置
                      *   a.设备属性配置是否完成
                      *   b.生成配置通过的设备ID列表
                      */
-                    if (passDeviceIDs.isNotEmpty) passDeviceIDs.clear();
-                    passDeviceList = [];
-                    for (var typeItem in configJson['deviceTypeList'].values) {
-                      var typeItemPass = deviceConfigCheck(typeItem);
-                      if (typeItemPass) {
-                        currentIndex.value = 1;
-                        return;
+                      if (passDeviceIDs.isNotEmpty) passDeviceIDs.clear();
+                      passDeviceList = [];
+                      for (var typeItem
+                          in deviceTypeList.values) {
+                        var typeItemPass = deviceConfigCheck(typeItem);
+                        if (typeItemPass) {
+                          currentIndex.value = 1;
+                          return;
+                        }
                       }
-                    }
-                    backConfig['output'] = passDeviceList;
+                      backConfig['output'] = passDeviceList;
 
-                    /**
+                      
+
+                      /**
                      * 2.校验场景配置
                      *   a.查看场景内设备是否在 1.b内
                      */
-                    for (var typeItem in sceneList) {
-                      var typeItemPass = sceneListConfigCheck(typeItem);
-                      if (typeItemPass) {
-                        currentIndex.value = 1;
-                        return;
+                      for (var typeItem in sceneList) {
+                        var typeItemPass = sceneListConfigCheck(typeItem);
+                        if (typeItemPass) {
+                          currentIndex.value = 1;
+                          return;
+                        }
                       }
-                    }
 
-                    for (var element in dataLimit) {
-                      switch (element) {
-                        case 'conditions':
-                          handleArrayByID(
-                              conditionsList, backConfig, 'conditions');
-                          break;
-                        case 'scene':
-                          handleArrayByID(sceneList, backConfig, 'scene');
-                          break;
-                        case 'sanitize':
-                          handleArrayByID(
-                              configJson['sanitize'], backConfig, 'sanitize');
-                          break;
-                        default:
-                          backConfig[element] = configBase[element];
+                      for (var inputItem in configBase['input']) {
+                        var typeItemPass = inputListConfigCheck(inputItem);
+                        if (typeItemPass) {
+                          currentIndex.value = 1;
+                          return;
+                        }
                       }
+
+                      dataLimit.forEach((element) {
+                        switch (element) {
+                          case 'conditions':
+                            handleArrayByID(
+                                conditionsList, backConfig, 'conditions');
+                            break;
+                          case 'scene':
+                            handleArrayByID(sceneList, backConfig, 'scene');
+                            break;
+                          case 'sanitize':
+                            handleArrayByID(
+                                configJson['sanitize'], backConfig, 'sanitize');
+                            break;
+                          default:
+                            if(element != 'output'){
+                              backConfig[element] = configBase[element];
+                            }
+                        }
+                      });
+                    } catch (e) {
+                      sleep(const Duration(milliseconds: 200));
+                      SmartDialog.dismiss();
                     }
-                  } catch (e) {
-                    print(e);
-                    sleep(Duration(milliseconds: 200));
+                    sleep(const Duration(milliseconds: 200));
                     SmartDialog.dismiss();
-                  }
-                  sleep(Duration(milliseconds: 200));
-                  SmartDialog.dismiss();
-                  if (_formKey.currentState!.validate()) {
-                    print("验证通过！");
+
                     _formKey.currentState?.save();
+
+
+                    bool? shareback = await showConfirm(context, '是否分享配置到第三方？');
+                    if (shareback!) {
+                      ShareExtend.share(json.encode(backConfig), "text");
+                    }
+                    Get.back(result: json.encode(backConfig));
+                  } else {
+                    showDIvToast('请先配置好表单');
+                    return;
                   }
-
-                  LogUtil.d(backConfig['IO']);
-
-                  Get.back(result: jsonEncode(backConfig));
                 },
-                child: Icon(Icons.send_and_archive),
                 backgroundColor: Colors.green,
+                child: const Icon(Icons.download),
               ),
-              Padding(
+              const Padding(
                 padding: EdgeInsets.all(5),
               ),
               // FloatingActionButton(
@@ -364,10 +482,14 @@ class _RegisterFormGetxState extends State<RegisterFormGetx> {
               // )
             ],
           ),
-          bottomNavigationBar: Obx(() => new BottomNavigationBar(
+          bottomNavigationBar: Obx(() => BottomNavigationBar(
                 items: _barItem,
                 currentIndex: currentIndex.value,
                 onTap: (int index) {
+                  setState(() {
+                    _showTip = false;
+                    _atBottom = false;
+                  });
                   currentIndex.value = index;
                 },
                 selectedItemColor: Theme.of(context).colorScheme.secondary,
@@ -375,22 +497,28 @@ class _RegisterFormGetxState extends State<RegisterFormGetx> {
                 selectedFontSize: 12.0,
                 type: BottomNavigationBarType.fixed,
               )),
-          body: Obx(() => SingleChildScrollView(
-                  child: Container(
-                key: ValueKey('body' + KeyID),
-                padding: const EdgeInsets.all(25.0),
-                child: Form(
-                  key: _formKey,
-                  autovalidateMode: AutovalidateMode.onUserInteraction,
-                  child: Column(
-                    key: ValueKey(currentIndex.value),
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      ...listFrom[currentIndex.value],
-                    ],
-                  ),
-                ),
-              ))),
+          body: Obx(() => SizedBox(
+                height: 560.h - 56 - 97,
+                child: SingleChildScrollView(
+                    controller: _scrollController,
+                    child: Container(
+                      key: ValueKey('body$KeyID'),
+                      padding: const EdgeInsets.all(25.0),
+                      child: Form(
+                        key: _formKey,
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
+                        child: Column(
+                          key: ValueKey(currentIndex.value),
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            ...listFrom[currentIndex.value],
+                          ],
+                        ),
+                      ),
+                    )),
+              )),
         ));
-  }
+  
+    }
+    }
 }

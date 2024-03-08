@@ -2,17 +2,19 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-05-08 09:15:59
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2023-09-26 14:34:31
+ * @LastEditTime: 2024-02-27 11:16:00
  * @FilePath: /kong_matser/lib/views/page/NFC/page/ddssettting/page/deviceConfig/parameterinfo.dart
  * @Description: 配置设备“参数信息”  主要修改节点的 swInputDefault 属性     遍历 Product_Model 内的 objectDetail 匹配节点名称获取对应的限制属性
  */
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:kong/globalData.dart';
 import 'package:kong/unit/confirm.dart';
@@ -25,6 +27,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../inddexModel.dart';
 import '../dds_deviceCharts.dart';
+import '../unit.dart';
 
 class parameterinfo extends StatefulWidget {
   parameterinfo(
@@ -64,6 +67,7 @@ class _parameterinfoState extends State<parameterinfo> {
   List<dynamic> configuration = []; //参数信息配置项
   Map<String, properties> propertiesMap = {};
   late final WebViewController _controller;
+  late Timer _timer;
 
   @override
   void initState() {
@@ -80,6 +84,92 @@ class _parameterinfoState extends State<parameterinfo> {
     }
     _initTable();
     _initTableValue(); //初始化修改的值
+    _startDebug();
+    _initTableInfo();
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+    _endDebug();
+  }
+
+  @override
+  void deactivate() {
+    super.deactivate();
+    _endDebug();
+  }
+
+  //定时轮询数据
+  _initTableInfo() async {
+    //  print('------ parameterinfo ------');
+    try {
+      var back = await todebug();
+      if (back.data != null) {
+        var nodeList = json.decode(back.data);
+        nodeList['data'].forEach((data) => {_updataNode(data)});
+      }
+    } catch (e) {
+      _endDebug();
+      // AwesomeDialog(
+      //   context: context,
+      //   animType: AnimType.SCALE,
+      //   dialogType: DialogType.ERROR,
+      //   dismissOnTouchOutside: false,
+      //   body: const Padding(
+      //     padding: EdgeInsets.all(15),
+      //     child: Center(
+      //       child: Text('获取实时数据接口异常'),
+      //     ),
+      //   ),
+      //   title: '',
+      //   desc: '',
+      //   btnOkOnPress: () => {},
+      // ).show();
+    }
+  }
+
+  _updataNode(value) {
+    try {
+      var nodeValue = value.split('|');
+    var getValue = '';
+    double? flexvalue = double.tryParse(nodeValue[5]);
+    try {
+      getValue = flexvalue == null ? nodeValue[5] : flexvalue.toString();
+    }  catch (e) {
+        getValue = '';
+      }
+      if (getValue == '') {
+        return;
+      }
+    String? name = _nodeID[nodeValue[2]];
+    // print(configMap[nodeValue[2] + '|swInputDefault']['value']);
+    if (nodeValue.length == 6 &&
+        configMap['${name!}|swInputDefault'] != null &&
+        configMap['${name!}|swInputDefault']['value'] != null &&
+        configMap['$name|swInputDefault']['value'] != getValue) {
+      setState(() {
+        configMap['$name|swInputDefault']['value'] = getValue;
+      });
+    }
+    } catch (e) {
+      
+    }
+  }
+
+  _endDebug() {
+    try {
+       if (_timer != null && _timer.isActive) {
+        _timer.cancel();
+      }
+    } catch (e) {}
+  }
+
+  _startDebug() {
+    _endDebug();
+     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      _initTableInfo();
+    });
   }
 
   Map<String, String> _nodeID = {};
@@ -104,8 +194,10 @@ class _parameterinfoState extends State<parameterinfo> {
             //     }
             //   }
             // }
-            if (element['name'] != null)
+            if (element['name'] != null) {
               _nodeID[element['name']] = element['id'];
+              _nodeID[element['id']] = element['name'];
+            }
 
             if (element['paraConfig'] != null) {
               for (int i = 0; i < element['paraConfig'].length; i++) {
@@ -138,6 +230,9 @@ class _parameterinfoState extends State<parameterinfo> {
           var item = editingDevice['config'][index];
           String Key = item['nodeName'] + '|' + item['property'];
           _configMap[Key] = {'value': item['value'], 'index': index};
+          if (item['property'] == 'swInputDefault') {
+            _configMap['${Key}base'] = {'value': item['value'], 'index': index};
+          }
         }
       }
       setState(() {
@@ -158,15 +253,15 @@ class _parameterinfoState extends State<parameterinfo> {
         page.add(ListTile(
           title: SizedBox(
             width: 345.w - 130,
-            child:Text(
-                    element['page'][value.toString()],
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        color: Color.fromRGBO(102, 102, 102, 1),
-                        fontSize: 14,
-                        fontWeight: FontWeight.w400),
-                  ).tr(),
+            child: Text(
+              element['page'][value.toString()],
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                  color: Color.fromRGBO(102, 102, 102, 1),
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400),
+            ).tr(),
           ),
           trailing: _buildeItemValue(element['page'][value.toString()]),
         ));
@@ -226,11 +321,11 @@ class _parameterinfoState extends State<parameterinfo> {
   }
 
   _checkConfigItem(node, key) {
-    if (configMap[node + '|${key}'] == null ||
-        configMap[node + '|${key}'].isEmpty) {
+    if (configMap[node + '|$key'] == null ||
+        configMap[node + '|$key'].isEmpty) {
       editingDevice['config']
           .add({"nodeName": node, "property": key, "value": 0});
-      configMap[node + '|${key}'] = {
+      configMap[node + '|$key'] = {
         'value': 0,
         'index': editingDevice['config'].length - 1
       };
@@ -247,17 +342,19 @@ class _parameterinfoState extends State<parameterinfo> {
   // 6、read_number:只读数值
   setNodeValue(nodeID, nodeName, newValue) async {
     bool isback = await divConfirmDialog(context,
-        confirmTitle: "是否下发修改",
-        confirmDescription: "${nodeID}: ${nodeName} 修改至：${newValue}");
+        confirmTitle: "是否下发修改", confirmDescription: "$nodeName 修改至：$newValue");
     if (isback) {
       var postData = {
         'devid': widget.editItemIndex,
-        'nodeid': nodeName,
+        'nodeid': _nodeID[nodeID],
         'outofs': 1,
         'value': newValue,
       };
-      await toSetDebug(postData);
-    } else {}
+      await toSetDebug(postData, context);
+    } else {
+
+    }
+    return isback;
   }
 
   Widget _buildeItemValue(key) {
@@ -270,6 +367,8 @@ class _parameterinfoState extends State<parameterinfo> {
       optionType = propertiesMap[key]?.optionType;
       options = propertiesMap[key]?.options;
     }
+
+    // print('object $key  optionType:$optionType  options:$options');
     switch (optionType) {
       case "1":
         List<String> labelsArry = [];
@@ -281,7 +380,7 @@ class _parameterinfoState extends State<parameterinfo> {
         con = ToggleSwitch(
             initialLabelIndex: configMap[key + '|swInputDefault']['value'],
             onToggle: (value) {
-               setNodeValue(key,tr(key),value);
+              setNodeValue(key, tr(key), value);
               widget.streamController.sink.add('FormEditBack:2');
               configMap[key + '|swInputDefault']['value'] = value;
             },
@@ -322,7 +421,7 @@ class _parameterinfoState extends State<parameterinfo> {
                 changeCallBack: (value) => {
                   if (value != null)
                     {
-                       setNodeValue(key,tr(key),value),
+                      setNodeValue(key, tr(key), value),
                       widget.streamController.sink.add('FormEditBack:2'),
                       configMap[key + '|swInputDefault']['value'] = value
                     }
@@ -334,32 +433,44 @@ class _parameterinfoState extends State<parameterinfo> {
         );
         break;
       case "3":
-        int minValue = 0;
-        int maxValue = 100;
+        double minValue = -10;
+        double maxValue = 100;
         int _step = 1;
+        int _rolution = 1;
         try {
           if (!options.isEmpty) {
             minValue = options['minValue'] != null
-                ? int.parse(options['minValue'])
-                : 0;
+                ? double.parse(options['minValue']) == 0
+                    ? -1
+                    : double.parse(options['minValue'])
+                : -10;
             maxValue = options['maxValue'] != null
-                ? int.parse(options['maxValue']) + 1
+                ? double.parse(options['maxValue']) > 0
+                    ? double.parse(options['maxValue'])
+                    : double.parse(options['maxValue']) + 1
                 : 0;
             _step = propertiesMap[key]?.stepLength != null &&
                     propertiesMap[key]?.stepLength != ""
                 ? int.parse(propertiesMap[key]?.stepLength as String)
                 : 1;
 
+            _rolution = propertiesMap[key]?.resolution != null &&
+                    propertiesMap[key]?.resolution != ""
+                ? int.parse(propertiesMap[key]?.resolution as String)
+                : 1;
+
             if (minValue >= maxValue) {
               maxValue = minValue + _step;
             }
-            if (configMap[key + '|swInputDefault']['value'].toInt() <
+            if (double.tryParse(
+                    configMap[key + '|swInputDefault']['value'].toString())! <
                 minValue) {
               widget.streamController.sink.add('FormEditBack:2');
               configMap[key + '|swInputDefault']['value'] = minValue;
             }
 
-            if (configMap[key + '|swInputDefault']['value'].toInt() >
+            if (double.tryParse(
+                    configMap[key + '|swInputDefault']['value'].toString())! >
                 maxValue) {
               widget.streamController.sink.add('FormEditBack:2');
               configMap[key + '|swInputDefault']['value'] = maxValue;
@@ -374,64 +485,89 @@ class _parameterinfoState extends State<parameterinfo> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                Container(
-                    width: 76,
-                    height: 48,
-                    child: Focus(
-                          onFocusChange: (hasFocus) async {
-                            if (!hasFocus) {
-                              setNodeValue(key,tr(key),editingDevice['config'][swInputDefaultIndex]
-                              ['value']);
+                SizedBox(
+                  width: 76,
+                  height: 48,
+                  child: Focus(
+                      onFocusChange: (hasFocus) async {
+                        if (!hasFocus) {
+                          double Setting = double.parse(editingDevice['config']
+                                  [swInputDefaultIndex]['value']
+                              .toString());
+                          if (maxValue >= Setting && Setting >= minValue) {
+                            setNodeValue(key, tr(key), Setting);
+                          } else {
+                            SmartDialog.showToast(
+                                tr('请输入$minValue至$maxValue范围内值'));
+                          }
+                        }
+                      },
+                      child: TextFormField(
+                          textAlign: TextAlign.end,
+                          // readOnly: editItem['modelname'] == 'mainModelv1',
+                          initialValue: configMap[key + '|swInputDefault']
+                                  ['value']
+                              .toString(),
+                          keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true), //设置键盘为数字
+                          inputFormatters: [
+                            FilteringTextInputFormatter.allow(RegExp(
+                                // ignore: prefer_interpolation_to_compose_strings
+                                r'^\d+\.?\d{0,' + _rolution.toString() + '}')),
+                            MinMaxTextInputFormatter(minValue, maxValue),
+                          ],
+                          decoration: const InputDecoration(
+                              border: InputBorder.none,
+                              hintStyle: TextStyle(
+                                  color: Colors.black, fontSize: 12.0)),
+                          validator: (v) {
+                            if (v == null || v.isEmpty) {
+                              return '输入不能为空';
+                            }
+                            // if (minValue > int.parse(v) ||
+                            //     int.parse(v) > maxValue) {
+                            //   return '请输入$minValue至$maxValue范围内值';
+                            // }
+                            return null;
+                          },
+                          onSaved: (value) {
+                            double Setting = double.parse(value.toString());
+                            if (maxValue >= Setting && Setting >= minValue) {
+                              editingDevice['config'][swInputDefaultIndex]
+                                  ['value'] = double.parse(value.toString());
+                              configMap[key + '|swInputDefault']
+                                            ['value'] =
+                                        double.parse(value.toString());
                             }
                           },
-                          child: TextFormField(
-                        textAlign: TextAlign.end,
-                        // readOnly: editItem['modelname'] == 'mainModelv1',
-                        initialValue: configMap[key + '|swInputDefault']
-                                ['value']
-                            .toString(),
-                        keyboardType: TextInputType.number, //设置键盘为数字
-                        decoration: const InputDecoration(
-                            border: InputBorder.none,
-                            hintStyle:
-                                TextStyle(color: Colors.black, fontSize: 12.0)),
-                        validator: (v) {
-                          if (v == null || v.isEmpty) {
-                            return '输入不能为空';
-                          }
-                          if (minValue < int.parse(v) ||
-                              int.parse(v) > maxValue) {
-                            return '请输入${minValue}至${maxValue}范围内值';
-                          }
-                          return null;
-                        },
-                        onSaved: (value) {
-                          // widget.streamController.sink.add('FormEditBack:2');
-                          editingDevice['config'][swInputDefaultIndex]
-                              ['value'] = int.parse(value.toString());
-                          setState(() => {
-                                configMap[key + '|swInputDefault']['value'] =
-                                    int.parse(value.toString())
-                              });
-                        },
-                        onChanged: (value) {
-                          // widget.streamController.sink.add('FormEditBack:2');
-                          editingDevice['config'][swInputDefaultIndex]
-                              ['value'] = int.parse(value.toString());
-                          setState(() => {
-                                configMap[key + '|swInputDefault']['value'] =
-                                    int.parse(value.toString())
-                              });
-                        })),
-                // const Icon(Icons.chevron_right)
-            )],
+                          onChanged: (value) {
+                            double Setting = double.parse(value.toString());
+                            if (maxValue >= Setting && Setting >= minValue) {
+                              editingDevice['config'][swInputDefaultIndex]
+                                  ['value'] = double.parse(value.toString());
+                              configMap[key + '|swInputDefault']
+                                            ['value'] =
+                                        double.parse(value.toString());
+                            }
+                          })),
+                  // const Icon(Icons.chevron_right)
+                ),
+                const Icon(Icons.chevron_right)
+              ],
             ));
         break;
       default:
-        con = Text(propertiesMap[key]!.optionType.toString()).tr();
+        String nodeValueInt =
+            propertiesMap[key]!.optionType.toString().split('.')[0];
+        con = Text(options[nodeValueInt] != null
+                ? options[nodeValueInt]['label']
+                : propertiesMap[key]!.optionType.toString())
+            .tr();
     }
     Widget back = SizedBox(
       width: 130,
+      key: ValueKey(
+          key + configMap[key + '|swInputDefault']['value'].toString()),
       child: con,
     );
     return back;

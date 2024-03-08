@@ -1,13 +1,13 @@
 /*
  * 配置“设备”页
+ * 
+ * 添加 是否配置完成 字段，1.如果全部设备配置完成才能部署， 2.设备配置页面进行校验，赋值这个是否配置完成的属性； 3.添加是否配置完成的状态
  */
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -17,13 +17,8 @@ import 'package:kong/views/page/NFC/page/ddssettting/inddexModel.dart';
 import 'package:kong/views/page/NFC/page/ddssettting/page/unit.dart';
 import 'package:kong/views/page/NFC/page/ddssettting/share.dart';
 import 'package:kong/views/public/DropdownList.dart';
-import 'package:kong/views/public/inputSelect.dart';
 import 'package:kong/views/public/myIcons.dart';
-import 'package:webview_flutter/webview_flutter.dart';
-
-import '../InheritedTestModel.dart';
 import 'deviceConfig/index.dart';
-import 'dds_model.dart';
 import 'deviceConfig/unit.dart';
 
 class ddsDevice extends StatefulWidget {
@@ -52,8 +47,14 @@ class _ddsDevicestate extends State<ddsDevice> {
     /**
      * 初始化模块数据——将全局对象的模块数据绑定到状态内
      */
+    devicesAddList = widget.configBase['devices'];
+    for (var element in devicesAddList) {
+      if (element['isCompleted'] == null) {
+        element['isCompleted'] = false;
+      }
+    }
     setState(() {
-      devicesAddList = widget.configBase['devices'];
+      devicesAddList;
       print('devicesAddList:${devicesAddList}');
     });
     _initWebView();
@@ -73,30 +74,39 @@ class _ddsDevicestate extends State<ddsDevice> {
   }
 
   _addproduct() {
+    if (devicesAddList.length >= 6) {
+      return false;
+    }
     _editItem(devicesAddList.length);
   }
 
   _editItem(item) async {
     bool isAdd = item == devicesAddList.length;
     int MaxIndex = 0;
-    devicesAddList.forEach((element) {
-      MaxIndex =
-          element['dev_idx'] >= MaxIndex ? element['dev_idx'] + 1 : MaxIndex;
-    });
+    for (int i = 0; i < devicesAddList.length; i++) {
+      devicesAddList[i]['name'] = "设备${i + 1}";
+      devicesAddList[i]['dev_idx'] = i;
+    }
+    MaxIndex = devicesAddList.length + 1;
     /**
      * dev_idx 需要按顺序
      */
     var _formKey = GlobalKey<FormState>();
     var editItem = isAdd
         ? {
-            "name": "",
+            "name": "设备$MaxIndex",
             "description": "",
-            "dev_idx": MaxIndex,
+            "dev_idx": MaxIndex - 1,
             "app_idx": "",
             "config": [],
+            "isCompleted": false,
             "json_str": ""
           }
         : json.decode(json.encode(devicesAddList[item]));
+
+    if (editItem['isCompleted'] == null) {
+      editItem['isCompleted'] = false;
+    }
 
     bool? back = await showModalBottomSheet<bool>(
       backgroundColor: const Color.fromARGB(0, 107, 107, 107),
@@ -118,7 +128,7 @@ class _ddsDevicestate extends State<ddsDevice> {
                       topRight: Radius.circular(20.0),
                     ),
                   ),
-                  height: 50+1+250+48+30,
+                  height: 50 + 1 + 250 + 48 + 30,
                   child: Column(children: [
                     SizedBox(
                       height: 50,
@@ -141,10 +151,12 @@ class _ddsDevicestate extends State<ddsDevice> {
                                 bool? isDelect = await delectConfirm(context,
                                     tip: tr('delectDeviceTip'));
                                 if (isDelect == true) {
+                                  _iscomplycontroller.switchiscomply(false);
                                   devicesAddList.removeAt(item);
                                   for (int i = 0;
                                       i < devicesAddList.length;
                                       i++) {
+                                    devicesAddList[i]['name'] = "设备${i + 1}";
                                     devicesAddList[i]['dev_idx'] = i;
                                   }
                                   setState(() {
@@ -161,7 +173,7 @@ class _ddsDevicestate extends State<ddsDevice> {
                     ),
                     const Divider(height: 1.0),
                     SizedBox(
-                        height:Platform.isAndroid ? 250  :200,
+                        height: Platform.isAndroid ? 250 : 200,
                         child: SingleChildScrollView(
                             child: Container(
                           key: const ValueKey('devicesAddList'),
@@ -176,24 +188,31 @@ class _ddsDevicestate extends State<ddsDevice> {
                                 Padding(
                                     padding:
                                         const EdgeInsets.fromLTRB(0, 0, 0, 15),
-                                    child: TextFormField(
+                                    child: Column(
+                                      crossAxisAlignment:CrossAxisAlignment.start,
+                                      children: [
+                                        Text(tr('deviceName')),
+                                        const SizedBox(height: 12,),
+                                        TextFormField(
+                                        enabled: false,
                                         initialValue:
                                             editItem['name'].toString(),
                                         keyboardType: TextInputType.text,
                                         decoration: InputDecoration(
-                                          labelText: tr('deviceName'),
+                                          // labelText: tr('deviceName'),
                                           hintText: tr("deviceNameTip"),
-                                          labelStyle: getTipContent(context),
+                                          labelStyle: getTipContent(context),filled: true,
+                                          fillColor: const Color.fromRGBO(243, 243, 243, 1),
                                           focusedBorder:
                                               const UnderlineInputBorder(
                                                   borderSide: BorderSide(
                                                       color: Color.fromRGBO(
-                                                          0, 0, 0, 0.06))),
+                                                          0, 0, 0, 0.0))),
                                           enabledBorder:
                                               const UnderlineInputBorder(
                                                   borderSide: BorderSide(
                                                       color: Color.fromRGBO(
-                                                          0, 0, 0, 0.06))),
+                                                          0, 0, 0, 0.0))),
                                         ),
                                         validator: (v) {
                                           return validateLength(v, 10);
@@ -203,28 +222,67 @@ class _ddsDevicestate extends State<ddsDevice> {
                                         },
                                         onChanged: (value) {
                                           editItem['name'] = value.toString();
-                                        })),
+                                        })])),
                                 Padding(
                                     padding:
                                         const EdgeInsets.fromLTRB(0, 0, 0, 15),
-                                    child: TextFormField(
+                                    child: Column(
+                                      crossAxisAlignment:CrossAxisAlignment.start,
+                                      children: [
+                                        Text(tr('id')),
+                                        const SizedBox(height: 12,),
+                                        TextFormField(
+                                        enabled: false,
+                                        initialValue:
+                                            editItem['dev_idx'].toString(),
+                                        keyboardType: TextInputType.text,
+                                        decoration: InputDecoration(
+                                          // labelText: tr('id'),
+                                          hintText: tr("deviceNameTip"),
+                                          labelStyle: getTipContent(context), filled: true,
+                                          fillColor: const Color.fromRGBO(243, 243, 243, 1),
+                                          focusedBorder:
+                                              const UnderlineInputBorder(
+                                                  borderSide: BorderSide(
+                                                      color: Color.fromRGBO(
+                                                          0, 0, 0, 0.0))),
+                                          enabledBorder:
+                                              const UnderlineInputBorder(
+                                                  borderSide: BorderSide(
+                                                      color: Color.fromRGBO(
+                                                          0, 0, 0, 0.0))),
+                                        ),
+                                        onSaved: (value) {},
+                                        onChanged: (value) {})])),
+
+                                Padding(
+                                    padding:
+                                        const EdgeInsets.fromLTRB(0, 0, 0, 15),
+                                    child: Column(
+                                      crossAxisAlignment:CrossAxisAlignment.start,
+                                      children: [
+                                        Text(tr('remarks')),
+                                        const SizedBox(height: 12,),
+                                        TextFormField(
                                         initialValue:
                                             editItem['description'].toString(),
                                         keyboardType: TextInputType.text,
                                         decoration: InputDecoration(
-                                          labelText: tr('remarks'),
+                                          // labelText: tr('remarks'),
+                                          filled: true,
+                                          fillColor: const Color.fromRGBO(243, 243, 243, 1),
                                           hintText: tr("remarksTip"),
                                           labelStyle: getTipContent(context),
                                           focusedBorder:
                                               const UnderlineInputBorder(
                                                   borderSide: BorderSide(
                                                       color: Color.fromRGBO(
-                                                          0, 0, 0, 0.06))),
+                                                          0, 0, 0, 0.0))),
                                           enabledBorder:
                                               const UnderlineInputBorder(
                                                   borderSide: BorderSide(
                                                       color: Color.fromRGBO(
-                                                          0, 0, 0, 0.06))),
+                                                          0, 0, 0, 0.0))),
                                         ),
                                         onSaved: (value) {
                                           editItem['description'] =
@@ -233,7 +291,18 @@ class _ddsDevicestate extends State<ddsDevice> {
                                         onChanged: (value) {
                                           editItem['description'] =
                                               value.toString();
-                                        })),
+                                        })
+                                      ],
+                                    )),
+
+                                 Padding(
+                                    padding:
+                                        const EdgeInsets.fromLTRB(0, 0, 0, 15),
+                                    child: Column(
+                                      crossAxisAlignment:CrossAxisAlignment.start,
+                                      children: [
+                                        Text(tr('applicationMode')),
+                                        const SizedBox(height: 12,),
                                 MyDropdownButtonFormField(
                                   optionsList: allFlowList,
                                   initValue: editItem['app_idx'].toString(),
@@ -255,8 +324,9 @@ class _ddsDevicestate extends State<ddsDevice> {
                                             editItem['json_str']),
                                       }
                                   },
-                                  title: tr('applicationMode'),
-                                ),
+                                  title: '',
+                                ),],
+                                    )),
                                 // Padding(
                                 //     padding:
                                 //         const EdgeInsets.fromLTRB(0, 0, 0, 15),
@@ -347,12 +417,16 @@ class _ddsDevicestate extends State<ddsDevice> {
                                     onPressed: () {
                                       if (_formKey.currentState!.validate()) {
                                         _formKey.currentState?.save();
+                                        if (!isAdd) {
+                                          devicesAddList[item] = editItem;
+                                        } else {
+                                          devicesAddList.add(editItem);
+                                        }
+                                        devicesAddList.sort((a, b) {
+                                          return a['dev_idx'] - b['dev_idx'];
+                                        });
                                         setState(() {
-                                          if (!isAdd) {
-                                            devicesAddList[item] = editItem;
-                                          } else {
-                                            devicesAddList.add(editItem);
-                                          }
+                                          devicesAddList;
                                         });
 
                                         _iscomplycontroller
@@ -372,7 +446,6 @@ class _ddsDevicestate extends State<ddsDevice> {
   @override
   Widget build(BuildContext context) {
     double CardWidth = 375.w - 30 - 30 - 30;
-    print('devicesAddList.length:${devicesAddList.length}');
     return ListView.builder(
         itemCount: devicesAddList.isEmpty ? 1 : devicesAddList.length,
         itemBuilder: (BuildContext context, int index) {
@@ -405,8 +478,10 @@ class _ddsDevicestate extends State<ddsDevice> {
                     Container(
                       width: double.infinity,
                       height: 90,
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
+                      decoration: BoxDecoration(
+                        color: devicesAddList[index]['isCompleted']
+                            ? Colors.white
+                            : const Color.fromARGB(255, 235, 235, 235),
                       ),
                       child: Center(
                         child: Column(
@@ -428,11 +503,23 @@ class _ddsDevicestate extends State<ddsDevice> {
                                       children: [
                                         Row(
                                           children: [
-                                            Text(
-                                                tr(devicesAddList[index]['name']
-                                                    .toString()),
-                                                style:
-                                                    deviceCardTitle(context)),
+                                            GestureDetector(
+                                                onTap: () {
+                                                  _editItem(index);
+                                                },
+                                                child: Text(
+                                                    !devicesAddList[index]
+                                                            ['isCompleted']
+                                                        ? tr(devicesAddList[
+                                                                        index]
+                                                                    ['name']
+                                                                .toString()) +
+                                                            '(待完成)'
+                                                        : tr(devicesAddList[
+                                                                index]['name']
+                                                            .toString()),
+                                                    style: deviceCardTitle(
+                                                        context))),
                                             const SizedBox(
                                               width: 10,
                                             ),
@@ -471,6 +558,10 @@ class _ddsDevicestate extends State<ddsDevice> {
                                             editItemIndex: index,
                                             configBase: widget.configBase,
                                           ));
+                                          setState(() {
+                                            devicesAddList[index] =
+                                                json.decode(dataBack);
+                                          });
                                           //返回刷新页面
                                           setState(() {
                                             KeyID = DateTime.now().toString();

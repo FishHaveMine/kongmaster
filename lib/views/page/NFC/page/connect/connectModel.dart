@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:kong/unit/confirm.dart';
+import 'package:kong/views/ddsHome.dart';
 import 'package:kong/views/page/NFC/page/ddssettting/index.dart';
 import 'package:wifi_iot/wifi_iot.dart';
 
@@ -51,27 +52,26 @@ Future<Uint8List> _Ultra_ReadAll() async {
   int startTime = DateTime.now().millisecondsSinceEpoch;
   Uint8List send_buff = Uint8List(2);
   int blocknum = 222;
-  int maxNum = (blocknum.toInt() * 16).toInt();
   Uint8List back = Uint8List(888);
   int k = 0;
   int Address = 4;
-  // try {
-  //   //获取头部信息
-  //   send_buff[0] = 0x30;
-  //   send_buff[1] = 0;
-  //   Uint8List BACKAWAIT = await FlutterNfcKit.transceive(send_buff,
-  //       timeout: const Duration(milliseconds: 150));
-  //   String datLenHex = '';
-  //   if (BACKAWAIT[1] == 0xff) {
-  //     Uint8List datLen = Uint8List(1);
-  //     datLen[0] = BACKAWAIT[3] == 0xff ? BACKAWAIT[4] : BACKAWAIT[3];
-  //     blocknum = datLen[0];
-  //   } else {
-  //     Uint8List datLen = Uint8List(1);
-  //     datLen[0] = BACKAWAIT[1];
-  //     blocknum = datLen[0];
-  //   }
-  // } catch (e) {}
+  try {
+    //获取头部信息
+    send_buff[0] = 0x30;
+    send_buff[1] = 0;
+    Uint8List BACKAWAIT = await FlutterNfcKit.transceive(send_buff,
+        timeout: const Duration(milliseconds: 150));
+    if (BACKAWAIT[1] == 0xff) {
+      Uint8List datLen = Uint8List(1);
+      datLen[0] = BACKAWAIT[3] == 0xff ? BACKAWAIT[4] : BACKAWAIT[3];
+      blocknum = BACKAWAIT[3]*256+BACKAWAIT[4];
+    } else {
+      Uint8List datLen = Uint8List(1);
+      datLen[0] = BACKAWAIT[1];
+      blocknum = datLen[0];
+    }
+    print('blocknum: $blocknum');
+  } catch (e) {}
   Future.delayed(const Duration(milliseconds: 150), () {
     print('One second has passed.'); // Prints after 1 second.
   });
@@ -197,7 +197,7 @@ String _NFC_data_read(Uint8List arry) {
   try {
     print(
         "i: ${i}  arry:${arry.length}  dataLength: ${dataLength} ~   payload:${payload}");
-    Uint8List payloadData = arry.sublist(i + 3, i + payload);
+    Uint8List payloadData = arry.sublist(i + 3 , i + payload);
     int randomByte = payloadData[0];
     // 遍历数组并将数组元素和随机字节进行异或运算
     for (int i = 1; i < payloadData.length; i++) {
@@ -579,6 +579,13 @@ checkPromission(context) async {
  */
 
 /// -----------------------  WIFI  -----------------------
+String mockJson = '{"kongbus":{"bd":9600,"py":0,"sb":1,"rD":10,"rT":100},"model":"MK4511-P1","ver":"V1.0_20231127160926","slaveAddr":1,"TR":0,"DI1":0,"DI2":0,"DI3":0,"DI4":0,"AI5":0,"AO6":0,"DO7":0,"X8":0,"X9":0,"X10":0,"X11":0,"upflag":40,"uptime":"202311291115297","forceEn":0,"forceTime":1,"mutiFunc":1,"stepMotorType":3,"stepMotorFreq":100,"stepMotorStep":0,"sn":"004A00544B31500B20363856","msgVersion":1,"WR":1}';
+
+toMockJson() async {
+  var dataBack = await Get.to(nfcConfigEditForm(JsonString: mockJson));
+  print(dataBack);
+}
+
 bool _isEnabled = false;
 bool _isConnected = false;
 int scanTime = 0; // 扫描WiFi参数
@@ -827,22 +834,12 @@ toComplectWrite(String jsonString, bool isShowConfirm, context) async {
   if (isCompleted) {
     try {
       if (isShowConfirm) {
-        if (wifiConfig['wifi']['on'] == 1) {
-          /** 配置成功 扫描连接 WiFi */
-          bool? back = await ResultConfirm.show<bool>(context, true);
-          ErrorTime = 0;
-          scanTime = 0;
-          wifiCanScarn = true;
-          startListeningToScannedResults(context, wifiConfig);
-          return true;
-        } else {
-          ErrorTime = 0;
-          NFCConnectPageState.reset();
-          _finish();
-          bool? back = await ResultConfirm.show<bool>(context, true,
-              tip_Title: '写入成功', tip_Description: '');
-          return true;
-        }
+        ErrorTime = 0;
+        NFCConnectPageState.reset();
+        _finish();
+        bool? back = await ResultConfirm.show<bool>(context, true,
+            tip_Title: '写入成功', tip_Description: '');
+        return true;
       } else {
         return true;
       }
@@ -859,11 +856,11 @@ toWriteTheJSON(String jsonString, context) async {
   int startTime = DateTime.now().millisecondsSinceEpoch;
   print('toWriteTheJSON enter : ${startTime}');
   ErrorTime = 0;
-
+  bool isFinsh = false;
   await Future.doWhile(() async {
     await Future.delayed(const Duration(seconds: 1));
     await _finish();
-    bool isFinsh = await toComplectWrite(jsonString, true, context);
+    isFinsh = await toComplectWrite(jsonString, true, context);
     if (ErrorTime > 5) {
       bool? back = await ResultConfirm.show<bool>(context, false,
           tip_Title: '写入失败', tip_Description: '');
@@ -878,6 +875,7 @@ toWriteTheJSON(String jsonString, context) async {
   });
   print(
       'toWriteTheJSON 耗时（ ${(DateTime.now().millisecondsSinceEpoch - startTime) / 1000}）');
+  return isFinsh;
 }
 
 _toConfigEdit(context, {bool neeedPromission = true}) async {
@@ -936,36 +934,9 @@ Future<String> toConfigEdit(context, isAutoComply) async {
     /**添加JSON类型分流  主体继续下一步   其他跳转到 toReadTheSensor */
     try {
       String model = data['model'] ?? '';
-      const toReadTheSensorType = [
-        'MKS-TH-NK2W1',
-        'MKS-TH-FK2W1-180-B',
-        'MK0011-P1-FM',
-        'MK4511-P1',
-      ];
+
       if (toReadTheSensorType.contains(model)) {
         toReadTheSensor(context, jsonString: jsonString);
-
-        // 获取当前时间对象
-        // DateTime now = DateTime.now();
-        // //获取当前时间的年
-        // int year = now.year;
-        // //获取当前时间的月
-        // String month = TimeCheck(now.month);
-        // //获取当前时间的日
-        // String day = TimeCheck(now.day);
-        // //获取当前时间的时
-        // String hour = TimeCheck(now.hour);
-        // //获取当前时间的分
-        // String minute = TimeCheck(now.minute);
-        // //获取当前时间的秒
-        // String millisecond = TimeCheck(now.millisecond);
-        // data['uptime'] = "$year$month$day$hour$minute$millisecond";
-
-        // String send = json.encode(data);
-        // await Future.delayed(const Duration(milliseconds: 200));
-
-        // print('toReadTheSensor 开始写入 ${send}');
-        //   bool isFinsh = await _toCompletedWriteTheJSON(send, context);
         return jsonString;
       }
     } catch (e) {}
@@ -994,20 +965,30 @@ Future<String> toConfigEdit(context, isAutoComply) async {
       dataBack = send;
       await toWriteTheJSON(send, context);
     } else {
-      bool? back = await ResultConfirm.show<bool>(context, true);
-      NFCConnectPageState.reset();
-      dataBack = await Get.to(nfcConfigEditForm(JsonString: jsonString));
-      if (dataBack != null) {
-        ErrorTime = 0;
-        NFCConnectPageState.connectStatus.value = 1;
-        toWriteTheJSON(dataBack, context);
-      }
+      await toNfcConfigEditForm(context, jsonString);
     }
   }
   return jsonString;
 }
 
-//  {model: MKS-TH-NP1W1-B, SN: 1234567890, version: 1, slaveAddr: 1, humi: 100, temp: 28.356606, upflag: 10, uptime: 2023371419423, kongbus: {baud: 9600, parity: 0, stopbit: 1, reqDelay: 10, respTimeout: 100}}
+toNfcConfigEditForm(context, jsonString) async {
+  bool? back = await ResultConfirm.show<bool>(context, true);
+  NFCConnectPageState.reset();
+  dataBack = await Get.to(nfcConfigEditForm(JsonString: jsonString));
+  print(dataBack);
+  // ignore: unnecessary_null_comparison
+  if (dataBack != 'ddsHome') {
+    ErrorTime = 0;
+    NFCConnectPageState.connectStatus.value = 1;
+    bool next = await toWriteTheJSON(dataBack, context);
+    // toNfcConfigEditForm(context, dataBack);
+    Get.back();
+  } else {
+    Get.back();
+  }
+}
+
+
 var future;
 Future<void> toReadTheSensor(context, {String jsonString = ""}) async {
   ErrorTime = 0;
@@ -1025,7 +1006,6 @@ Future<void> toReadTheSensor(context, {String jsonString = ""}) async {
         : tr("nfcwriting") + (ErrorTime + 1).toString() + tr("nfcwritingtip"));
     // bool isPass = await checkPromission(context);
     bool isFinsh = await _toCompletedWriteTheJSON(send, context);
-    print('toReadTheSensor 开始写入 isFinsh:${isFinsh}');
     if (ErrorTime > 5) {
       bool? back = await ResultConfirm.show<bool>(
         context,
@@ -1050,9 +1030,8 @@ Future<void> toReadTheSensor(context, {String jsonString = ""}) async {
   }
 
   future = await Future.doWhile(() async {
-    print('context: ${context}');
     await Future.delayed(const Duration(milliseconds: 200));
-    if (ErrorTime > 10) {
+    if (ErrorTime > 5) {
       AwesomeDialog(
         context: context,
         animType: AnimType.SCALE,
@@ -1076,7 +1055,6 @@ Future<void> toReadTheSensor(context, {String jsonString = ""}) async {
       try {
         getFirstString = await _toConfigEdit(context);
         sendingPresent.changeTip("成功读取配置信息，开始写入");
-        print('toReadTheSensor 开始第一次读取返回 ${getFirstString}');
         await Future.delayed(const Duration(seconds: 1));
       } catch (e) {
         print('toReadTheSensor error ${e}');
@@ -1113,6 +1091,8 @@ Future<void> toReadTheSensor(context, {String jsonString = ""}) async {
       String minute = TimeCheck(now.minute);
       //获取当前时间的秒
       String millisecond = TimeCheck(now.millisecond);
+      
+      data['WR'] = 0;
       data['uptime'] = "$year$month$day$hour$minute$millisecond";
       sendUptime = "$year$month$day$hour$minute$millisecond";
       // data['upflag'] = int.parse(data['upflag']) + 1;
@@ -1122,7 +1102,6 @@ Future<void> toReadTheSensor(context, {String jsonString = ""}) async {
       send = json.encode(data);
       await Future.delayed(const Duration(milliseconds: 200));
       ErrorTime = 0;
-      print('toReadTheSensor 开始写入 ${send}');
 
       isWriteFinsh = await _toWriteSensor(send);
       if (!isWriteFinsh) {
@@ -1182,16 +1161,10 @@ Future<void> toReadTheSensor(context, {String jsonString = ""}) async {
     //     .then((value) => {NFCConnectPageState.reset()});
   }
 
-  dataBack = await Get.to(nfcConfigEditForm(JsonString: getSetAfterString));
-  if (dataBack != null) {
-    NFCConnectPageState.connectStatus.value = 1;
-    ErrorTime = 0;
-    await toWriteTheJSON(dataBack, context);
-
-    SmartDialog.showToast('写入成功');
-    NFCConnectPageState.reset();
-  }
+  finallyData['WR'] = 1;
+  await toNfcConfigEditForm(context, json.encode(finallyData));
 }
+
 
 Future<void> toSensor(context) async {
   SmartDialog.dismiss();
@@ -1208,7 +1181,7 @@ Future<void> toSensor(context) async {
         builder: (BuildContext context) {
           return AlertDialog(
               title: Text('传感器数据'),
-              content: SingleChildScrollView(child: Text(jsonString)),
+              content: SingleChildScrollView(child: Text(jsonString)),elevation: 0,
               actions: <Widget>[
                 TextButton(
                   child: const Text('Approve'),

@@ -2,17 +2,14 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-03-01 16:27:06
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2023-11-02 15:33:01
+ * @LastEditTime: 2024-02-27 15:21:13
  * @FilePath: /kong_matser/lib/globalData.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'dart:convert';
-import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-String version = '1.0.3';
+String version = '1.0.6';
+String versionTime = '_0227';
 class GlobalData with ChangeNotifier, DiagnosticableTreeMixin {
   //是否已经登录
   bool _hasLogin = false;
