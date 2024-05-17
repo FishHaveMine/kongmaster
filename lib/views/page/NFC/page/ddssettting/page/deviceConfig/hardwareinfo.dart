@@ -2,7 +2,7 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-05-05 16:15:18
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-02-17 09:31:38
+ * @LastEditTime: 2024-04-19 15:00:09
  * @FilePath: /kong_matser/lib/views/page/NFC/page/ddssettting/page/deviceConfig/hardwareinfo.dart
  * @Description: 按配置信息 生成”硬件信息“ 配置页面 主要修改节点的 hwExpander / hwChannelIndex 属性
  */
@@ -50,6 +50,24 @@ class _hardwareinfoState extends State<hardwareinfo> {
   List<int> errorItem = [];
   Map<int, List<dynamic>> _hwExpanderChooseMap = {};
   List<String> _nodeList = []; //点位名称列表
+  List<Map<String, dynamic>> unitOp = [];
+  //先按照 tag 将可选择的 模块分类
+  Map<String, List<String>> _tagMap = {};
+  List<int> addressList = [];
+  Map<String, dynamic> _modelMap = {};
+  // 初始化判断是否自定义模块,添加 下属模块是否可选择操作状态 isDisabelModel 初始值
+  Map<String, bool> isDisabelModel = {};
+  List<bool> _isExpandedList = [];
+  //初始化下拉选择项数组
+  List<Map<String, dynamic>> allModel = [
+    {"text": "自定义", "label": "自定义", "value": -1}
+  ];
+  List<Map<String, dynamic>> _configModel = []; //已经添加的模块
+  Map<String, List<dynamic>> allChannel = {}; //模块包含的通道
+  List<String> needValue = ["bacnetObjectUnits"];
+  Map<String, dynamic> pageKeyMap = {};
+  Map<String, String> modelyRefresh = {};
+
   final List<String> _editingKey = [
     'hwInputConvertLowLimit',
     'hwInputConvertHightLimit',
@@ -83,8 +101,6 @@ class _hardwareinfoState extends State<hardwareinfo> {
     }
   }
 
-  List<Map<String, dynamic>> unitOp = [];
-
   _allExpanded() {
     for (var i = 0; i < _isExpandedList.length; i++) {
       _isExpandedList[i] = activeItem.length != configuration.length;
@@ -111,6 +127,7 @@ class _hardwareinfoState extends State<hardwareinfo> {
   @override
   void initState() {
     super.initState();
+    print('```` initState `````');
     _initModel();
     _initSelectOp();
     _initTable();
@@ -126,6 +143,37 @@ class _hardwareinfoState extends State<hardwareinfo> {
     });
   }
 
+  refreshForm() {
+    configMap = {}; //全局配置对象内的【‘config’】
+    configuration = []; //硬件信息配置项
+    activeItem = [];
+    errorItem = [];
+    _hwExpanderChooseMap = {};
+    _nodeList = []; //点位名称列表
+    unitOp = [];
+    //先按照 tag 将可选择的 模块分类
+    _tagMap = {};
+    addressList = [];
+    _modelMap = {};
+    // 初始化判断是否自定义模块,添加 下属模块是否可选择操作状态 isDisabelModel 初始值
+    isDisabelModel = {};
+    _isExpandedList = [];
+    //初始化下拉选择项数组
+    allModel = [
+      {"text": "自定义", "label": "自定义", "value": -1}
+    ];
+    _configModel = []; //已经添加的模块
+    allChannel = {}; //模块包含的通道
+    needValue = ["bacnetObjectUnits"];
+    pageKeyMap = {};
+    modelyRefresh = {};
+
+    _initModel();
+    _initSelectOp();
+    _initTable();
+    _initTableValue();
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -138,10 +186,6 @@ class _hardwareinfoState extends State<hardwareinfo> {
     streamSubscription.cancel();
   }
 
-  //先按照 tag 将可选择的 模块分类
-  Map<String, List<String>> _tagMap = {};
-  List<int> addressList = [];
-  Map<String, dynamic> _modelMap = {};
   _initModel() {
     for (var element in widget.configBase['productAddList']) {
       String nodeName = element['description'] ?? element['modelLabel'];
@@ -251,15 +295,11 @@ class _hardwareinfoState extends State<hardwareinfo> {
     }
   }
 
-  // 初始化判断是否自定义模块,添加 下属模块是否可选择操作状态 isDisabelModel 初始值
-  Map<String, bool> isDisabelModel = {};
-
   bool _isSelectDisabel(pageKey) {
     bool isDisabel = isDisabelModel[pageKey] ?? false;
     return isDisabel;
   }
 
-  List<bool> _isExpandedList = [];
   // 初始化硬件信息配置项
   _initTable() {
     try {
@@ -310,7 +350,6 @@ class _hardwareinfoState extends State<hardwareinfo> {
           String Key = '${item['nodeName']}|${item['property']}';
           configMap[Key] = {'value': item['value'], 'index': index};
         }
-        print(configMap);
         afterInitTableValue = true;
         setState(() {
           _nodeList;
@@ -321,13 +360,6 @@ class _hardwareinfoState extends State<hardwareinfo> {
       }
     } catch (e) {}
   }
-
-  //初始化下拉选择项数组
-  List<Map<String, dynamic>> allModel = [
-    {"text": "自定义", "label": "自定义", "value": -1}
-  ];
-  List<Map<String, dynamic>> _configModel = []; //已经添加的模块
-  Map<String, List<dynamic>> allChannel = {}; //模块包含的通道
 
   _initSelectOp() {
     /**
@@ -485,7 +517,6 @@ class _hardwareinfoState extends State<hardwareinfo> {
     }
   }
 
-  List<String> needValue = ["bacnetObjectUnits"];
   getUnitOp(node) {
     if (unitOp.isNotEmpty) {
       return unitOp;
@@ -533,8 +564,6 @@ class _hardwareinfoState extends State<hardwareinfo> {
     }
   }
 
-  Map<String, dynamic> pageKeyMap = {};
-  Map<String, String> modelyRefresh = {};
   //创建配置
   _buildTableRow(item) {
     const inputNeeedExpansion = ['2', '3', '4', '10'];
@@ -570,14 +599,18 @@ class _hardwareinfoState extends State<hardwareinfo> {
             decoration: const BoxDecoration(
                 border: Border(
                     bottom: BorderSide(
-                        color: Color.fromRGBO(51, 51, 51, 0.2),
+                        color: Color.fromRGBO(0, 0, 0, 0.06),
                         width: 1,
                         style: BorderStyle.solid))),
             children: [
               Padding(
                   padding: const EdgeInsets.fromLTRB(0, 10, 0, 10),
-                  child:
-                      Text(tr(pageKey) + (pageKey) + (isRequried ? "*" : ''))),
+                  child: Text(
+                    tr(pageKey) + (isRequried ? "*" : ''),
+                    style: const TextStyle(
+                      fontFamily: 'APPLE MID',
+                    ),
+                  )),
               inputSelect(
                 // isDisable: _isSelectDisabel(item['label']),
                 isRequired: isRequried,
@@ -658,6 +691,8 @@ class _hardwareinfoState extends State<hardwareinfo> {
                       _getChannelOp(pageKey, mapping))
                 },
               ),
+              const Icon(Icons.chevron_right,
+                  size: 24, color: Color.fromRGBO(153, 153, 153, 1)),
             ]));
 
         if (configMap['$pageKey|hwChannelIndex']['value'] != -1) {
@@ -689,11 +724,11 @@ class _hardwareinfoState extends State<hardwareinfo> {
                 decoration: const BoxDecoration(
                     border: Border(
                         bottom: BorderSide(
-                            color: Color.fromRGBO(51, 51, 51, 0.2),
+                            color: Color.fromRGBO(0, 0, 0, 0.06),
                             width: 1,
                             style: BorderStyle.solid))),
                 children: [
-                  TableCell(child: Text('最小值$pageKey')),
+                  const TableCell(child: Text('最小值')),
                   TableCell(child: Container()),
                   TableCell(
                       child: Padding(
@@ -736,17 +771,19 @@ class _hardwareinfoState extends State<hardwareinfo> {
                               double.parse(val);
                         }),
                   )),
+                  const Icon(Icons.chevron_right,
+                      size: 24, color: Color.fromRGBO(153, 153, 153, 1)),
                 ]));
             config.add(TableRow(
                 key: ValueKey(pageKey + pageKeyMap[pageKey] + 'Expanded_max'),
                 decoration: const BoxDecoration(
                     border: Border(
                         bottom: BorderSide(
-                            color: Color.fromRGBO(51, 51, 51, 0.2),
+                            color: Color.fromRGBO(0, 0, 0, 0.06),
                             width: 1,
                             style: BorderStyle.solid))),
                 children: [
-                  TableCell(child: Text('最大值$pageKey')),
+                  const TableCell(child: Text('最大值')),
                   TableCell(child: Container()),
                   TableCell(
                       child: Padding(
@@ -789,6 +826,8 @@ class _hardwareinfoState extends State<hardwareinfo> {
                               double.parse(val);
                         }),
                   )),
+                  const Icon(Icons.chevron_right,
+                      size: 24, color: Color.fromRGBO(153, 153, 153, 1)),
                 ]));
           }
 
@@ -807,11 +846,11 @@ class _hardwareinfoState extends State<hardwareinfo> {
                 decoration: const BoxDecoration(
                     border: Border(
                         bottom: BorderSide(
-                            color: Color.fromRGBO(51, 51, 51, 0.2),
+                            color: Color.fromRGBO(0, 0, 0, 0.06),
                             width: 1,
                             style: BorderStyle.solid))),
                 children: [
-                  TableCell(child: Text('单位$pageKey')),
+                  const TableCell(child: Text('单位')),
                   TableCell(child: Container()),
                   TableCell(
                       child: Padding(
@@ -836,6 +875,8 @@ class _hardwareinfoState extends State<hardwareinfo> {
                       },
                     ),
                   )),
+                  const Icon(Icons.chevron_right,
+                      size: 24, color: Color.fromRGBO(153, 153, 153, 1)),
                 ]));
           }
         }
@@ -867,7 +908,8 @@ class _hardwareinfoState extends State<hardwareinfo> {
     String nodeOpType =
         targetOp['channelType'][0] != 'input' ? 'hwOutputMode' : 'hwInputMode';
     _checkConfigItem(pageKey, nodeOpType);
-    int nodeOpTypeIndex = int.parse(configMap['$pageKey|$nodeOpType']['index'].toString());
+    int nodeOpTypeIndex =
+        int.parse(configMap['$pageKey|$nodeOpType']['index'].toString());
     widget.streamController.sink.add('FormEditBack:2');
     if (value != null) {
       editingDevice['config'][hwChannelIndexIndex]['value'] = int.parse(value);
@@ -881,13 +923,15 @@ class _hardwareinfoState extends State<hardwareinfo> {
     } else {
       configMap.remove('$pageKey|$nodeOpType');
       editingDevice['config'][hwChannelIndexIndex]['value'] = null;
+      int hwExpanderIndex = configMap['$pageKey|hwExpander']['value'];
+      _hwExpanderChooseMap.remove(hwExpanderIndex);
       setState(() => {configMap['$pageKey|hwChannelIndex']['value'] = -1});
     }
     setState(() {
       modelyRefresh[configMap['$pageKey|hwExpander']['value'].toString()] =
           DateTime.now().microsecondsSinceEpoch.toString();
     });
-    // _getConfigSelect();
+    _getConfigSelect();
   }
 
   bool isPassSetting() {
@@ -960,7 +1004,12 @@ class _hardwareinfoState extends State<hardwareinfo> {
                         isExpanded: _isExpandedList[index],
                         headerBuilder: (BuildContext context, bool isExpanded) {
                           return ListTile(
-                            title: Text(configuration[index]['label']).tr(),
+                            title: Text(
+                              configuration[index]['label'],
+                              style: const TextStyle(
+                                fontFamily: 'APPLE MID',
+                              ),
+                            ).tr(),
                           );
                         },
                         body: Container(
@@ -994,9 +1043,10 @@ class _hardwareinfoState extends State<hardwareinfo> {
                                 Table(
                                   textDirection: TextDirection.ltr,
                                   columnWidths: {
-                                    0: FixedColumnWidth(140.w),
+                                    0: FixedColumnWidth(140.w - 24),
                                     1: FixedColumnWidth(80.w),
                                     2: FixedColumnWidth(80.w),
+                                    3: const FixedColumnWidth(24),
                                   },
                                   border: TableBorder.all(
                                     color: Colors.transparent,
@@ -1012,7 +1062,7 @@ class _hardwareinfoState extends State<hardwareinfo> {
                                                 border: Border(
                                                     bottom: BorderSide(
                                                         color: Color.fromRGBO(
-                                                            51, 51, 51, 0.2),
+                                                            0, 0, 0, 0.06),
                                                         width: 1,
                                                         style: BorderStyle
                                                             .solid))),
@@ -1028,7 +1078,7 @@ class _hardwareinfoState extends State<hardwareinfo> {
                                               Padding(
                                                   padding:
                                                       const EdgeInsets.fromLTRB(
-                                                          0, 0, 0, 10),
+                                                          8, 0, 0, 10),
                                                   child: Text('model',
                                                           style: tableNormal(
                                                               context))
@@ -1036,8 +1086,16 @@ class _hardwareinfoState extends State<hardwareinfo> {
                                               Padding(
                                                   padding:
                                                       const EdgeInsets.fromLTRB(
-                                                          0, 0, 0, 10),
+                                                          8, 0, 0, 10),
                                                   child: Text('channel',
+                                                          style: tableNormal(
+                                                              context))
+                                                      .tr()),
+                                              Padding(
+                                                  padding:
+                                                      const EdgeInsets.fromLTRB(
+                                                          0, 0, 0, 10),
+                                                  child: Text('',
                                                           style: tableNormal(
                                                               context))
                                                       .tr()),
@@ -1050,7 +1108,7 @@ class _hardwareinfoState extends State<hardwareinfo> {
                                                 border: Border(
                                                     bottom: BorderSide(
                                                         color: Color.fromRGBO(
-                                                            51, 51, 51, 0.2),
+                                                            0, 0, 0, 0.06),
                                                         width: 1,
                                                         style: BorderStyle
                                                             .solid))),
@@ -1066,7 +1124,7 @@ class _hardwareinfoState extends State<hardwareinfo> {
                                               Padding(
                                                   padding:
                                                       const EdgeInsets.fromLTRB(
-                                                          0, 0, 0, 10),
+                                                          8, 0, 0, 10),
                                                   child: Text('model',
                                                           style: tableNormal(
                                                               context))
@@ -1074,8 +1132,16 @@ class _hardwareinfoState extends State<hardwareinfo> {
                                               Padding(
                                                   padding:
                                                       const EdgeInsets.fromLTRB(
-                                                          0, 0, 0, 10),
+                                                          8, 0, 0, 10),
                                                   child: Text('channel',
+                                                          style: tableNormal(
+                                                              context))
+                                                      .tr()),
+                                              Padding(
+                                                  padding:
+                                                      const EdgeInsets.fromLTRB(
+                                                          0, 0, 0, 10),
+                                                  child: Text('',
                                                           style: tableNormal(
                                                               context))
                                                       .tr()),

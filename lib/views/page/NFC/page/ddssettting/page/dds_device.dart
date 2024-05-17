@@ -43,7 +43,6 @@ class _ddsDevicestate extends State<ddsDevice> {
   void initState() {
     // TODO: implement initState
     super.initState();
-    print('ddsDevice : initState');
     /**
      * 初始化模块数据——将全局对象的模块数据绑定到状态内
      */
@@ -55,7 +54,6 @@ class _ddsDevicestate extends State<ddsDevice> {
     }
     setState(() {
       devicesAddList;
-      print('devicesAddList:${devicesAddList}');
     });
     _initWebView();
   }
@@ -171,7 +169,8 @@ class _ddsDevicestate extends State<ddsDevice> {
                         ],
                       ),
                     ),
-                    const Divider(height: 1.0),
+                    const Divider(height: 1.0, 
+                                  color: Color.fromARGB(46, 0, 0, 0)),
                     SizedBox(
                         height: Platform.isAndroid ? 250 : 200,
                         child: SingleChildScrollView(
@@ -189,143 +188,188 @@ class _ddsDevicestate extends State<ddsDevice> {
                                     padding:
                                         const EdgeInsets.fromLTRB(0, 0, 0, 15),
                                     child: Column(
-                                      crossAxisAlignment:CrossAxisAlignment.start,
-                                      children: [
-                                        Text(tr('deviceName')),
-                                        const SizedBox(height: 12,),
-                                        TextFormField(
-                                        enabled: false,
-                                        initialValue:
-                                            editItem['name'].toString(),
-                                        keyboardType: TextInputType.text,
-                                        decoration: InputDecoration(
-                                          // labelText: tr('deviceName'),
-                                          hintText: tr("deviceNameTip"),
-                                          labelStyle: getTipContent(context),filled: true,
-                                          fillColor: const Color.fromRGBO(243, 243, 243, 1),
-                                          focusedBorder:
-                                              const UnderlineInputBorder(
-                                                  borderSide: BorderSide(
-                                                      color: Color.fromRGBO(
-                                                          0, 0, 0, 0.0))),
-                                          enabledBorder:
-                                              const UnderlineInputBorder(
-                                                  borderSide: BorderSide(
-                                                      color: Color.fromRGBO(
-                                                          0, 0, 0, 0.0))),
-                                        ),
-                                        validator: (v) {
-                                          return validateLength(v, 10);
-                                        },
-                                        onSaved: (value) {
-                                          editItem['name'] = value.toString();
-                                        },
-                                        onChanged: (value) {
-                                          editItem['name'] = value.toString();
-                                        })])),
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(tr('deviceName')),
+                                          const SizedBox(
+                                            height: 12,
+                                          ),
+                                          TextFormField(
+                                              enabled: false,
+                                              initialValue:
+                                                  editItem['name'].toString(),
+                                              keyboardType: TextInputType.text,
+                                              decoration: InputDecoration(
+                                                // labelText: tr('deviceName'),
+                                                hintText: tr("deviceNameTip"),
+                                                labelStyle:
+                                                    getTipContent(context),
+                                                filled: true,
+                                                fillColor: const Color.fromRGBO(
+                                                    243, 243, 243, 1),
+                                                focusedBorder:
+                                                    const UnderlineInputBorder(
+                                                        borderSide: BorderSide(
+                                                            color:
+                                                                Color.fromRGBO(
+                                                                    0,
+                                                                    0,
+                                                                    0,
+                                                                    0.0))),
+                                                enabledBorder:
+                                                    const UnderlineInputBorder(
+                                                        borderSide: BorderSide(
+                                                            color:
+                                                                Color.fromRGBO(
+                                                                    0,
+                                                                    0,
+                                                                    0,
+                                                                    0.0))),
+                                              ),
+                                              validator: (v) {
+                                                return validateLength(v, 10);
+                                              },
+                                              onSaved: (value) {
+                                                editItem['name'] =
+                                                    value.toString();
+                                              },
+                                              onChanged: (value) {
+                                                editItem['name'] =
+                                                    value.toString();
+                                              })
+                                        ])),
                                 Padding(
                                     padding:
                                         const EdgeInsets.fromLTRB(0, 0, 0, 15),
                                     child: Column(
-                                      crossAxisAlignment:CrossAxisAlignment.start,
-                                      children: [
-                                        Text(tr('id')),
-                                        const SizedBox(height: 12,),
-                                        TextFormField(
-                                        enabled: false,
-                                        initialValue:
-                                            editItem['dev_idx'].toString(),
-                                        keyboardType: TextInputType.text,
-                                        decoration: InputDecoration(
-                                          // labelText: tr('id'),
-                                          hintText: tr("deviceNameTip"),
-                                          labelStyle: getTipContent(context), filled: true,
-                                          fillColor: const Color.fromRGBO(243, 243, 243, 1),
-                                          focusedBorder:
-                                              const UnderlineInputBorder(
-                                                  borderSide: BorderSide(
-                                                      color: Color.fromRGBO(
-                                                          0, 0, 0, 0.0))),
-                                          enabledBorder:
-                                              const UnderlineInputBorder(
-                                                  borderSide: BorderSide(
-                                                      color: Color.fromRGBO(
-                                                          0, 0, 0, 0.0))),
-                                        ),
-                                        onSaved: (value) {},
-                                        onChanged: (value) {})])),
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(tr('id')),
+                                          const SizedBox(
+                                            height: 12,
+                                          ),
+                                          TextFormField(
+                                              enabled: false,
+                                              initialValue: editItem['dev_idx']
+                                                  .toString(),
+                                              keyboardType: TextInputType.text,
+                                              decoration: InputDecoration(
+                                                // labelText: tr('id'),
+                                                hintText: tr("deviceNameTip"),
+                                                labelStyle:
+                                                    getTipContent(context),
+                                                filled: true,
+                                                fillColor: const Color.fromRGBO(
+                                                    243, 243, 243, 1),
+                                                focusedBorder:
+                                                    const UnderlineInputBorder(
+                                                        borderSide: BorderSide(
+                                                            color:
+                                                                Color.fromRGBO(
+                                                                    0,
+                                                                    0,
+                                                                    0,
+                                                                    0.0))),
+                                                enabledBorder:
+                                                    const UnderlineInputBorder(
+                                                        borderSide: BorderSide(
+                                                            color:
+                                                                Color.fromRGBO(
+                                                                    0,
+                                                                    0,
+                                                                    0,
+                                                                    0.0))),
+                                              ),
+                                              onSaved: (value) {},
+                                              onChanged: (value) {})
+                                        ])),
 
                                 Padding(
                                     padding:
                                         const EdgeInsets.fromLTRB(0, 0, 0, 15),
                                     child: Column(
-                                      crossAxisAlignment:CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(tr('remarks')),
-                                        const SizedBox(height: 12,),
-                                        TextFormField(
-                                        initialValue:
-                                            editItem['description'].toString(),
-                                        keyboardType: TextInputType.text,
-                                        decoration: InputDecoration(
-                                          // labelText: tr('remarks'),
-                                          filled: true,
-                                          fillColor: const Color.fromRGBO(243, 243, 243, 1),
-                                          hintText: tr("remarksTip"),
-                                          labelStyle: getTipContent(context),
-                                          focusedBorder:
-                                              const UnderlineInputBorder(
-                                                  borderSide: BorderSide(
-                                                      color: Color.fromRGBO(
-                                                          0, 0, 0, 0.0))),
-                                          enabledBorder:
-                                              const UnderlineInputBorder(
-                                                  borderSide: BorderSide(
-                                                      color: Color.fromRGBO(
-                                                          0, 0, 0, 0.0))),
+                                        const SizedBox(
+                                          height: 12,
                                         ),
-                                        onSaved: (value) {
-                                          editItem['description'] =
-                                              value.toString();
-                                        },
-                                        onChanged: (value) {
-                                          editItem['description'] =
-                                              value.toString();
-                                        })
+                                        TextFormField(
+                                            initialValue:
+                                                editItem['description']
+                                                    .toString(),
+                                            keyboardType: TextInputType.text,
+                                            decoration: InputDecoration(
+                                              // labelText: tr('remarks'),
+                                              filled: true,
+                                              fillColor: const Color.fromRGBO(
+                                                  243, 243, 243, 1),
+                                              hintText: tr("remarksTip"),
+                                              labelStyle:
+                                                  getTipContent(context),
+                                              focusedBorder:
+                                                  const UnderlineInputBorder(
+                                                      borderSide: BorderSide(
+                                                          color: Color.fromRGBO(
+                                                              0, 0, 0, 0.0))),
+                                              enabledBorder:
+                                                  const UnderlineInputBorder(
+                                                      borderSide: BorderSide(
+                                                          color: Color.fromRGBO(
+                                                              0, 0, 0, 0.0))),
+                                            ),
+                                            onSaved: (value) {
+                                              editItem['description'] =
+                                                  value.toString();
+                                            },
+                                            onChanged: (value) {
+                                              editItem['description'] =
+                                                  value.toString();
+                                            })
                                       ],
                                     )),
 
-                                 Padding(
+                                Padding(
                                     padding:
                                         const EdgeInsets.fromLTRB(0, 0, 0, 15),
                                     child: Column(
-                                      crossAxisAlignment:CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(tr('applicationMode')),
-                                        const SizedBox(height: 12,),
-                                MyDropdownButtonFormField(
-                                  optionsList: allFlowList,
-                                  initValue: editItem['app_idx'].toString(),
-                                  changeCallBack: (value) => {
-                                    if (value != null)
-                                      {
-                                        editItem['app_idx'] = value,
-                                        editItem['config'] = {},
-                                        allFlowList.forEach((element) {
-                                          if (element['id'].toString() ==
-                                              value.toString()) {
-                                            editItem['json_str'] =
-                                                element['json_str'];
-                                            editItem['flowName'] =
-                                                element['name'];
-                                          }
-                                        }),
-                                        editItem['config'] = initDeviceConifg(
-                                            editItem['json_str']),
-                                      }
-                                  },
-                                  title: '',
-                                ),],
+                                        const SizedBox(
+                                          height: 12,
+                                        ),
+                                        MyDropdownButtonFormField(
+                                          optionsList: allFlowList,
+                                          initValue:
+                                              editItem['app_idx'].toString(),
+                                          changeCallBack: (value) => {
+                                            if (value != null)
+                                              {
+                                                editItem['app_idx'] = value,
+                                                editItem['config'] = {},
+                                                allFlowList.forEach((element) {
+                                                  if (element['id']
+                                                          .toString() ==
+                                                      value.toString()) {
+                                                    editItem['json_str'] =
+                                                        element['json_str'];
+                                                    editItem['flowName'] =
+                                                        element['name'];
+                                                  }
+                                                }),
+                                                editItem['config'] =
+                                                    initDeviceConifg(
+                                                        editItem['json_str']),
+                                              }
+                                          },
+                                          title: '',
+                                        ),
+                                      ],
                                     )),
                                 // Padding(
                                 //     padding:
@@ -478,16 +522,12 @@ class _ddsDevicestate extends State<ddsDevice> {
                     Container(
                       width: double.infinity,
                       height: 90,
-                      decoration: BoxDecoration(
-                        color: devicesAddList[index]['isCompleted']
-                            ? Colors.white
-                            : const Color.fromARGB(255, 235, 235, 235),
-                      ),
+                      decoration: const BoxDecoration(color: Colors.white),
                       child: Center(
                         child: Column(
                           children: [
                             SizedBox(
-                              width: 258.w,
+                              width: 270.w,
                               height: 89,
                               child: Flex(
                                 direction: Axis.horizontal,
@@ -507,19 +547,47 @@ class _ddsDevicestate extends State<ddsDevice> {
                                                 onTap: () {
                                                   _editItem(index);
                                                 },
-                                                child: Text(
+                                                child: Row(
+                                                  children: [
+                                                    Text(
+                                                        tr(devicesAddList[index]
+                                                                ['name']
+                                                            .toString()),
+                                                        style: deviceCardTitle(
+                                                            context)),
                                                     !devicesAddList[index]
                                                             ['isCompleted']
-                                                        ? tr(devicesAddList[
-                                                                        index]
-                                                                    ['name']
-                                                                .toString()) +
-                                                            '(待完成)'
-                                                        : tr(devicesAddList[
-                                                                index]['name']
-                                                            .toString()),
-                                                    style: deviceCardTitle(
-                                                        context))),
+                                                        ? Container(
+                                                            margin:
+                                                                const EdgeInsets
+                                                                        .fromLTRB(
+                                                                    5, 0, 0, 0),
+                                                            width: 42,
+                                                            height: 18,
+                                                            color: const Color
+                                                                    .fromRGBO(
+                                                                255,
+                                                                133,
+                                                                25,
+                                                                0.1),
+                                                            child: const Center(
+                                                              child: Text(
+                                                                '待完成',
+                                                                style: TextStyle(
+                                                                    fontSize:
+                                                                        12,
+                                                                    color: Color
+                                                                        .fromRGBO(
+                                                                            255,
+                                                                            133,
+                                                                            25,
+                                                                            1)),
+                                                              ),
+                                                            ),
+                                                          )
+                                                        : Container()
+                                                  ],
+                                                )),
                                             const SizedBox(
                                               width: 10,
                                             ),
@@ -528,7 +596,8 @@ class _ddsDevicestate extends State<ddsDevice> {
                                                 _editItem(index);
                                               },
                                               child: const Icon(
-                                                Icons.edit_rounded,
+                                                MyIcons.icon_edit,
+                                                // ignore: unnecessary_const
                                                 color: const Color.fromRGBO(
                                                     143, 143, 143, 1),
                                                 size: 14,
@@ -536,9 +605,7 @@ class _ddsDevicestate extends State<ddsDevice> {
                                             )
                                           ],
                                         ),
-                                        const SizedBox(
-                                          height: 10,
-                                        ),
+                                        const Padding(padding: EdgeInsets.all(8),),
                                         Text(
                                             tr(devicesAddList[index]
                                                     ['description']
@@ -549,6 +616,8 @@ class _ddsDevicestate extends State<ddsDevice> {
                                     ),
                                   ),
                                   IconButton(
+                                    padding :const EdgeInsets.all(0),
+                                    alignment:Alignment.centerRight,
                                       onPressed: () async {
                                         if (widget.configBase['devices']
                                                 [index] !=
@@ -570,13 +639,15 @@ class _ddsDevicestate extends State<ddsDevice> {
                                       },
                                       icon: const Icon(
                                         Icons.chevron_right_sharp,
-                                        color: Color.fromRGBO(102, 102, 102, 1),
+                                        size: 24,
+                                        color: Color.fromRGBO(153, 153, 153, 1),
                                       ))
                                 ],
                               ),
                             ),
                             SizedBox(
-                                width: 258.w, child: const Divider(height: 1))
+                                width: 258.w, child: const Divider(height: 1,
+                                  color: Color.fromARGB(46, 0, 0, 0)))
                           ],
                         ),
                       ),

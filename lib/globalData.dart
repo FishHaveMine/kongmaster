@@ -2,14 +2,14 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-03-01 16:27:06
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-02-27 15:21:13
+ * @LastEditTime: 2024-04-19 09:40:00
  * @FilePath: /kong_matser/lib/globalData.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-String version = '1.0.6';
-String versionTime = '_0227';
+String version = '1.0.12';
+String versionTime = '_0424';
 class GlobalData with ChangeNotifier, DiagnosticableTreeMixin {
   //是否已经登录
   bool _hasLogin = false;
@@ -50,4 +50,34 @@ class GlobalData with ChangeNotifier, DiagnosticableTreeMixin {
     _ddsDeviceConfigMap = config;
   }
   Map<String, dynamic> get deviceConfig => this._deviceConfig;
+
+
+  var vrf_common = [];
+  var vrf_devices = [];
+  var vrf_scenes = [];
+  var vrf_schedule = [];
+  List get vrfCommon => this.vrf_common;
+  List get vrfDevices => this.vrf_devices;
+  List get vrfScenes => this.vrf_scenes;
+  List get vrfSchedule => this.vrf_schedule;
+
+  void setCommon(val) {
+    vrf_common = val;
+    notifyListeners();
+  }
+
+  void setDevices(val) {
+    vrf_devices = val;
+    notifyListeners();
+  }
+
+  void setScenes(val) {
+    vrf_scenes = val;
+    notifyListeners();
+  }
+
+  void setSchedules(val) {
+    vrf_schedule = val;
+    notifyListeners();
+  }
 }

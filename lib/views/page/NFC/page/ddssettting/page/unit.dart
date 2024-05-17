@@ -128,7 +128,6 @@ Future<bool?> delectConfirm(
   return bakc;
 }
 
-
 class MinMaxTextInputFormatter extends TextInputFormatter {
   final double min;
   final double max;
@@ -147,8 +146,9 @@ class MinMaxTextInputFormatter extends TextInputFormatter {
     }
     if (value < min) {
       return TextEditingValue(
-        text: oldvalue.toString(),
-        selection: TextSelection.collapsed(offset: oldvalue.toString().length),
+        text: oldvalue == null ? min.toString() : oldvalue.toString(),
+        selection: TextSelection.collapsed(
+            offset: oldvalue == null ? 1 : oldvalue.toString().length),
       );
     } else if (value > max) {
       return TextEditingValue(
@@ -173,13 +173,16 @@ class MinMaxTextInputIntFormatter extends TextInputFormatter {
     final int? oldvalue = int.tryParse(oldValue.text);
     if (value == null) {
       return TextEditingValue(
-        text: '',
+        text: newValue.text == '-' ? newValue.text : '',
+        selection: TextSelection.collapsed(offset:newValue.text == '-' ? newValue.text.length : 0)
       );
     }
+    
     if (value < min) {
       return TextEditingValue(
-        text: oldvalue.toString(),
-        selection: TextSelection.collapsed(offset: oldvalue.toString().length),
+        text: oldvalue == null ? min.toString() : oldvalue.toString(),
+        selection: TextSelection.collapsed(
+            offset: oldvalue == null ? 1 : oldvalue.toString().length),
       );
     } else if (value > max) {
       return TextEditingValue(

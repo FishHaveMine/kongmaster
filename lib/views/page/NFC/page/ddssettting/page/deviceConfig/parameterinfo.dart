@@ -2,7 +2,7 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-05-08 09:15:59
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-02-27 11:16:00
+ * @LastEditTime: 2024-04-19 10:13:06
  * @FilePath: /kong_matser/lib/views/page/NFC/page/ddssettting/page/deviceConfig/parameterinfo.dart
  * @Description: 配置设备“参数信息”  主要修改节点的 swInputDefault 属性     遍历 Product_Model 内的 objectDetail 匹配节点名称获取对应的限制属性
  */
@@ -85,7 +85,6 @@ class _parameterinfoState extends State<parameterinfo> {
     _initTable();
     _initTableValue(); //初始化修改的值
     _startDebug();
-    _initTableInfo();
   }
 
   @override
@@ -144,7 +143,8 @@ class _parameterinfoState extends State<parameterinfo> {
       }
     String? name = _nodeID[nodeValue[2]];
     // print(configMap[nodeValue[2] + '|swInputDefault']['value']);
-    if (nodeValue.length == 6 &&
+     
+    if (nodeValue.length == 6 && editingDevice['dev_idx'].toString() == nodeValue[0].toString() &&
         configMap['${name!}|swInputDefault'] != null &&
         configMap['${name!}|swInputDefault']['value'] != null &&
         configMap['$name|swInputDefault']['value'] != getValue) {
@@ -167,7 +167,7 @@ class _parameterinfoState extends State<parameterinfo> {
 
   _startDebug() {
     _endDebug();
-     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+     _timer = Timer.periodic(const Duration(seconds: 3), (timer) {
       _initTableInfo();
     });
   }
@@ -258,6 +258,7 @@ class _parameterinfoState extends State<parameterinfo> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
+                fontFamily: 'APPLE MID',
                   color: Color.fromRGBO(102, 102, 102, 1),
                   fontSize: 14,
                   fontWeight: FontWeight.w400),
@@ -300,7 +301,7 @@ class _parameterinfoState extends State<parameterinfo> {
                     isExpanded: _isExpandedList[index],
                     headerBuilder: (BuildContext context, bool isExpanded) {
                       return ListTile(
-                        title: Text(configuration[index]['label']).tr(),
+                        title: Text(configuration[index]['label'],style: TextStyle(fontFamily: 'APPLE MID',),).tr(),
                       );
                     },
                     body: Container(
@@ -552,7 +553,8 @@ class _parameterinfoState extends State<parameterinfo> {
                           })),
                   // const Icon(Icons.chevron_right)
                 ),
-                const Icon(Icons.chevron_right)
+                const Icon(Icons.chevron_right,size: 24,
+                                        color: Color.fromRGBO(153, 153, 153, 1))
               ],
             ));
         break;

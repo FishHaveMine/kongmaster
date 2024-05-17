@@ -10,12 +10,14 @@ import 'package:kong/unit/style.dart';
 import 'package:kong/views/api/Api.dart';
 import 'package:kong/views/api/custom_Interceptors.dart';
 import 'package:kong/views/login.dart';
+import 'package:kong/views/page/VRF/unit/udpUnit.dart';
 import 'package:kong/views/public/bottomSelectSheet.dart';
 import 'package:kong/views/resetPw.dart';
+import 'package:kong/views/welcomeHome.dart';
 import 'package:kong/views/wukongHome.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../ddsHome.dart';
+import '../NFC/ddsHome.dart';
 import 'aboutUs.dart';
 
 // ignore: camel_case_types
@@ -52,20 +54,24 @@ class _userPageState extends State<userPage> {
   }
 
   Future<void> tolagout() async {
+    final prefs = await SharedPreferences.getInstance();
+    String? access_token = prefs.getString('token');
     bool isback = await divConfirmDialog(context,
         confirmTitle: '', confirmDescription: tr('layoutWarn'));
     if (isback) {
       SmartDialog.showLoading(msg: tr("layoutTip"));
       final prefs = await SharedPreferences.getInstance();
       try {
-        final response = await HttpUtildio.get(Api.LOGINOUT);
+        final response = await HttpUtildio.post(Api.LOGINOUT,parameters:{
+          token:access_token
+        });
         await prefs.remove('token');
         await prefs.remove('otaToken');
 
         SmartDialog.dismiss();
         SmartDialog.showToast(tr('layoutTip'));
         // ignore: use_build_context_synchronously
-        Navigator.pop(context);
+        Get.off(const welcomePgae());
       } catch (e) {
         await prefs.remove('token');
         await prefs.remove('otaToken');
@@ -73,7 +79,7 @@ class _userPageState extends State<userPage> {
         SmartDialog.dismiss();
         SmartDialog.showToast(tr('layoutTip'));
         // ignore: use_build_context_synchronously
-        Navigator.pop(context);
+        Get.off(const welcomePgae());
       }
     }
   }
@@ -108,7 +114,7 @@ class _userPageState extends State<userPage> {
         ),
         Positioned(
             left: 15.w,
-            top: 60.h,
+            top: 60.h - 20,
             child: Container(
                 width: 345.w,
                 height: contentHeight - 102.h,
@@ -122,7 +128,7 @@ class _userPageState extends State<userPage> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(0, 24, 0, 24),
+                        padding: const EdgeInsets.fromLTRB(0, 24, 0, 12),
                         child: Wrap(
                           children: [
                             Container(
@@ -164,7 +170,7 @@ class _userPageState extends State<userPage> {
                               onTap: () {
                                 changeDeviceType(context);
                               },
-                              horizontalTitleGap: 12,
+                              horizontalTitleGap: 2,
                               leading: Padding(
                                 padding:
                                     const EdgeInsets.fromLTRB(10, 10, 0, 10),
@@ -181,7 +187,7 @@ class _userPageState extends State<userPage> {
                                 children: [
                                   Text('DDS系列',
                                       style: getSelectConStyle(context)),
-                                  Icon(Icons.chevron_right)
+                                  const Icon(Icons.chevron_right,size: 24,color: Color.fromRGBO(153, 153, 153, 1))
                                   // const SizedBox(
                                   //   width: 24,
                                   // )
@@ -192,7 +198,7 @@ class _userPageState extends State<userPage> {
                               onTap: () {
                                 // changeLocale(context);
                               },
-                              horizontalTitleGap: 12,
+                              horizontalTitleGap: 2,
                               leading: Padding(
                                 padding:
                                     const EdgeInsets.fromLTRB(10, 10, 0, 10),
@@ -217,7 +223,7 @@ class _userPageState extends State<userPage> {
                               ),
                             ),
                             ListTile(
-                              horizontalTitleGap: 12,
+                              horizontalTitleGap: 2,
                               leading: Padding(
                                 padding:
                                     const EdgeInsets.fromLTRB(10, 10, 0, 10),
@@ -241,13 +247,13 @@ class _userPageState extends State<userPage> {
                               ),
                             ),
                              ListTile(
-                              horizontalTitleGap: 12,
+                              horizontalTitleGap: 2,
                               onTap: () {
                                 Get.to(const resetPw());
                               },
                               leading:  Padding(
                                 padding:
-                                    EdgeInsets.fromLTRB(10, 10, 0, 10),
+                                    const EdgeInsets.fromLTRB(10, 10, 0, 10),
                                 child: Icon(Icons.password,color: Theme.of(context).toggleableActiveColor,size: 16,),
                               ),
                               title:
@@ -257,14 +263,14 @@ class _userPageState extends State<userPage> {
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
                                   Text('', style: getSelectConStyle(context)),
-                                  const Icon(Icons.chevron_right,size: 18,color: Color.fromRGBO(0, 0, 0, 1))
+                                  const Icon(Icons.chevron_right,size: 24,color: Color.fromRGBO(153, 153, 153, 1))
                                 ],
                               ),
                             ),
                             
                             
                             ListTile(
-                              horizontalTitleGap: 12,
+                              horizontalTitleGap: 2,
                               onTap: () {
                                 Get.to(const aboutUs());
                               },
@@ -283,7 +289,7 @@ class _userPageState extends State<userPage> {
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
                                   Text('', style: getSelectConStyle(context)),
-                                  const Icon(Icons.chevron_right,size: 18,color: Color.fromRGBO(0, 0, 0, 1))
+                                  const Icon(Icons.chevron_right,size: 24,color: Color.fromRGBO(153, 153, 153, 1))
                                 ],
                               ),
                             ),
@@ -297,7 +303,7 @@ class _userPageState extends State<userPage> {
                               color: Theme.of(context).backgroundColor, // 分割线颜色
                             ),
                             ListTile(
-                              horizontalTitleGap: 12,
+                              horizontalTitleGap: 2,
                               onTap: () {
                                 tolagout();
                               },
@@ -316,7 +322,7 @@ class _userPageState extends State<userPage> {
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
                                   Text('', style: getSelectConStyle(context)),
-                                  const Icon(Icons.chevron_right,size: 18,color: Color.fromRGBO(0, 0, 0, 1),)
+                                  const Icon(Icons.chevron_right,size: 24,color: Color.fromRGBO(153, 153, 153, 1))
                                 ],
                               ),
                             ),

@@ -10,7 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:kong/unit/confirm.dart';
-import 'package:kong/views/ddsHome.dart';
+import 'package:kong/views/page/NFC/ddsHome.dart';
 import 'package:kong/views/page/NFC/page/ddssettting/index.dart';
 import 'package:wifi_iot/wifi_iot.dart';
 
@@ -70,10 +70,9 @@ Future<Uint8List> _Ultra_ReadAll() async {
       datLen[0] = BACKAWAIT[1];
       blocknum = datLen[0];
     }
-    print('blocknum: $blocknum');
   } catch (e) {}
   Future.delayed(const Duration(milliseconds: 150), () {
-    print('One second has passed.'); // Prints after 1 second.
+   
   });
   // String result = "";
   try {
@@ -86,12 +85,9 @@ Future<Uint8List> _Ultra_ReadAll() async {
       // 0   1   2  3    4
       Uint8List BACKAWAIT = await FlutterNfcKit.transceive(send_buff,
           timeout: const Duration(milliseconds: 150));
-      print('开始读取Address: ${Address} 返回:${BACKAWAIT.length} 返回:${BACKAWAIT}');
       String s = new String.fromCharCodes(BACKAWAIT.sublist(0, 4));
       // print("Address:${Address}    ${BACKAWAIT}   ${s}");
       // result = result + s;
-      print(
-          '开始读取Address: ${Address} 完成  耗时（${(DateTime.now().millisecondsSinceEpoch - startTimekid)}）');
       finishBlock++;
       sendingPresent.changePresent(((i / 220) * 100).toInt());
       for (int start = 0; start < 16; start++) {
@@ -103,13 +99,10 @@ Future<Uint8List> _Ultra_ReadAll() async {
     ErrorTime++;
     throw 'NFC read error';
   }
-  print(
-      '耗时统计 NFC读取JSON ErrorTime:${ErrorTime}:  耗时（${(DateTime.now().millisecondsSinceEpoch - startTime) / 1000}）s');
   return Uint8List.fromList(back);
 }
 
 Future<Uint8List> Ultra_ReadAll() async {
-  print('NFC读取JSON');
   Uint8List back = await _Ultra_ReadAll();
   return Uint8List.fromList(back);
 }
@@ -144,7 +137,6 @@ Future<List<int>> _Ultra_Read(int blockAddress, int length) async {
 String _NFC_data_read(Uint8List arry) {
   // print('NFC读取解析');
   Uint8List nfc_header = arry.sublist(0, 16);
-  print('nfc_header : ${nfc_header}');
   int i = 0;
   int dataLength = 0;
   int payload_len = 0;
@@ -195,8 +187,6 @@ String _NFC_data_read(Uint8List arry) {
   }
   String jsonString = "";
   try {
-    print(
-        "i: ${i}  arry:${arry.length}  dataLength: ${dataLength} ~   payload:${payload}");
     Uint8List payloadData = arry.sublist(i + 3 , i + payload);
     int randomByte = payloadData[0];
     // 遍历数组并将数组元素和随机字节进行异或运算
@@ -205,7 +195,6 @@ String _NFC_data_read(Uint8List arry) {
     }
     Uint8List allArrybuff = Uint8List.fromList(payloadData.sublist(1));
     jsonString = String.fromCharCodes(allArrybuff).trim();
-    print('_NFC_data_read （${jsonString.length}） success ${jsonString}');
   } catch (e) {
     print('_NFC_data_read error ${e}');
   }
@@ -219,7 +208,6 @@ Uint8List _NFC_data_write(Uint8List arr) {
   int i = 0;
   buf[i++] = 0x03;
   int payload_lenBytes = arr.length + 3;
-  print("payload:${payload_lenBytes}");
 
   /** 头部各参数长度参数 */
   int datLenAll = payload_lenBytes > 254 ? 3 : 1; //datlen
@@ -228,7 +216,6 @@ Uint8List _NFC_data_write(Uint8List arr) {
   int payload_len = payload_lenBytes > 254 ? 4 : 1;
   int all_data_len =
       TNFLen + Record_type_len + payload_len + 1 + payload_lenBytes;
-  print('all_data_len: ${all_data_len}');
 
   int sr = arr.length > 254 ? 1 : 0;
   if (arr.length > 254) {
@@ -263,19 +250,16 @@ Uint8List _NFC_data_write(Uint8List arr) {
   buf[i++] = 2; //lang_len
   buf[i++] = 'c'.codeUnits[0];
   buf[i++] = 'n'.codeUnits[0];
-  print('_NFC_data_write header: ${buf}');
   return buf.sublist(0, i);
 }
 
 /// NFC写入JSON
 Future<List<int>> Ultra_WriteAll(Uint8List arrybuff) async {
   int startTime = DateTime.now().millisecondsSinceEpoch;
-  print('NFC写入JSON ：${startTime}');
   Uint8List send_buff = Uint8List(6);
   //添加混淆
   // print(arrybuff.length.toString() + '添加混淆: $arrybuff');
   List<int> i = arrybuff;
-  print(i.toString());
   int randomByte = 18;
   // 遍历数组并将数组元素和随机字节进行异或运算
   for (int i = 0; i < arrybuff.length; i++) {
@@ -284,7 +268,6 @@ Future<List<int>> Ultra_WriteAll(Uint8List arrybuff) async {
   Uint8List allArrybuff = Uint8List.fromList([randomByte, ...arrybuff]);
   // print('添加混淆后: $allArrybuff');
   List<int> ia = allArrybuff;
-  print(ia.toString());
   /**
    * 组装NFC——heard
    */
@@ -582,7 +565,7 @@ checkPromission(context) async {
 String mockJson = '{"kongbus":{"bd":9600,"py":0,"sb":1,"rD":10,"rT":100},"model":"MK4511-P1","ver":"V1.0_20231127160926","slaveAddr":1,"TR":0,"DI1":0,"DI2":0,"DI3":0,"DI4":0,"AI5":0,"AO6":0,"DO7":0,"X8":0,"X9":0,"X10":0,"X11":0,"upflag":40,"uptime":"202311291115297","forceEn":0,"forceTime":1,"mutiFunc":1,"stepMotorType":3,"stepMotorFreq":100,"stepMotorStep":0,"sn":"004A00544B31500B20363856","msgVersion":1,"WR":1}';
 
 toMockJson() async {
-  var dataBack = await Get.to(nfcConfigEditForm(JsonString: mockJson));
+  var dataBack = await Get.to(nfcConfigEditForm(JsonString: mockJson,isOnLine: true,));
   print(dataBack);
 }
 
@@ -693,15 +676,9 @@ Future<void> _createUDP(context, Setting) async {
       /**接收UDP */
       socket.listen((RawSocketEvent e) {
         Datagram? d = socket.receive();
-        if (kDebugMode) {
-          print("UDP返回${d}");
-        }
         if (d == null) return;
         String message = Utf8Decoder().convert(d.data);
-        if (kDebugMode) {
-          print(
-              'Datagram from ${d.address.address}:${d.port}: ${message} : ${'http://' + d.address.address.toString()}');
-        }
+       
 
         var messagaJson = json.decode(message);
         if (messagaJson['SN'] == Setting['sn'] && isUdpBack == false) {
@@ -800,7 +777,6 @@ _doNext(context, needScan, wifiConfig) async {
     scanTime = 0;
     // 跳转到配置页面
     String? ssid = await WiFiForIoTPlugin.getBSSID();
-    print('ssid:${ssid}');
     _createUDP(context, wifiConfig);
   }
 }
@@ -814,7 +790,6 @@ _toCompletedWriteTheJSON(jsonString, context) async {
    */
     List<int> result =
         await Ultra_WriteAll(Uint8List.fromList(jsonString.codeUnits));
-    print('_toCompletedWriteTheJSON back : ${result}');
     if (result.isNotEmpty) {
       isCompleted = true;
       return isCompleted;
@@ -854,7 +829,6 @@ toComplectWrite(String jsonString, bool isShowConfirm, context) async {
 
 toWriteTheJSON(String jsonString, context) async {
   int startTime = DateTime.now().millisecondsSinceEpoch;
-  print('toWriteTheJSON enter : ${startTime}');
   ErrorTime = 0;
   bool isFinsh = false;
   await Future.doWhile(() async {
@@ -873,8 +847,6 @@ toWriteTheJSON(String jsonString, context) async {
     }
     return true;
   });
-  print(
-      'toWriteTheJSON 耗时（ ${(DateTime.now().millisecondsSinceEpoch - startTime) / 1000}）');
   return isFinsh;
 }
 
@@ -898,7 +870,6 @@ Future<String> toConfigEdit(context, isAutoComply) async {
   String jsonString = "";
   dataBack = "";
   await Future.doWhile(() async {
-    print('toConfigEdit 开始读取配置 ErrorTime:${ErrorTime}');
     // await Future.delayed(const Duration(seconds: 1));
     try {
       jsonString = await _toConfigEdit(context, neeedPromission: ErrorTime > 2);
@@ -923,14 +894,13 @@ Future<String> toConfigEdit(context, isAutoComply) async {
     try {
       json.decode(jsonString);
     } catch (e) {
-      print(e);
       NFCConnectPageState.reset();
       _finish();
       bool? back = await ResultConfirm.show<bool>(context, false,
           tip_Title: '数据解析失败', tip_Description: '');
     }
     var data = json.decode(jsonString);
-    print('数据解析 第一次读取:${data}');
+    print(data);
     /**添加JSON类型分流  主体继续下一步   其他跳转到 toReadTheSensor */
     try {
       String model = data['model'] ?? '';
@@ -974,17 +944,17 @@ Future<String> toConfigEdit(context, isAutoComply) async {
 toNfcConfigEditForm(context, jsonString) async {
   bool? back = await ResultConfirm.show<bool>(context, true);
   NFCConnectPageState.reset();
-  dataBack = await Get.to(nfcConfigEditForm(JsonString: jsonString));
-  print(dataBack);
+  dataBack = await Get.to(nfcConfigEditForm(JsonString: jsonString,isOnLine: ErrorTime < 6,));
+  // print(dataBack);
   // ignore: unnecessary_null_comparison
   if (dataBack != 'ddsHome') {
     ErrorTime = 0;
     NFCConnectPageState.connectStatus.value = 1;
     bool next = await toWriteTheJSON(dataBack, context);
     // toNfcConfigEditForm(context, dataBack);
-    Get.back();
+    Navigator.pop(context);
   } else {
-    Get.back();
+    Navigator.pop(context);
   }
 }
 
@@ -1032,21 +1002,7 @@ Future<void> toReadTheSensor(context, {String jsonString = ""}) async {
   future = await Future.doWhile(() async {
     await Future.delayed(const Duration(milliseconds: 200));
     if (ErrorTime > 5) {
-      AwesomeDialog(
-        context: context,
-        animType: AnimType.SCALE,
-        dialogType: DialogType.ERROR,
-        dismissOnTouchOutside: false,
-        body: const Padding(
-          padding: EdgeInsets.all(15),
-          child: Center(
-            child: Text('数据异常，请将设备重新上电后再尝试'),
-          ),
-        ),
-        title: '',
-        desc: '',
-        btnOkOnPress: () => {},
-      ).show();
+      // divTipConfirmDialog(context,confirmDescription:'数据异常，请将设备重新上电后再尝试');
       NFCConnectPageState.reset();
       _finish();
       return false;
@@ -1057,7 +1013,6 @@ Future<void> toReadTheSensor(context, {String jsonString = ""}) async {
         sendingPresent.changeTip("成功读取配置信息，开始写入");
         await Future.delayed(const Duration(seconds: 1));
       } catch (e) {
-        print('toReadTheSensor error ${e}');
         sendingPresent.changeTip("读取配置信息失败，重新读取");
         ErrorTime++;
         await Future.delayed(const Duration(seconds: 1));
@@ -1149,7 +1104,6 @@ Future<void> toReadTheSensor(context, {String jsonString = ""}) async {
     }
   });
 
-  print('finallyData : ${finallyData}');
   if (finallyData != null &&
       finallyData['uptime'] == sendUptime &&
       finallyData['upflag'] != upflag) {
@@ -1172,7 +1126,6 @@ Future<void> toSensor(context) async {
   try {
     Uint8List result = await Ultra_ReadAll();
     jsonString = _NFC_data_read(result);
-    print(jsonString);
 
     NFCConnectPageState.reset();
     showDialog<void>(

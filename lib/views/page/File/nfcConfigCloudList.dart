@@ -36,9 +36,7 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
   List<Map<String, dynamic>> _options = [
     {'label': tr('allProject'), 'name': tr('allProject'), 'value': 'all'},
   ];
-  List<String> chooseProject = [
-    'all'
-  ];
+  List<String> chooseProject = ['all'];
   Future<void> initProject() async {
     final prefs = await SharedPreferences.getInstance();
     final String? projectListString = prefs.getString('projectList');
@@ -58,7 +56,12 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
     }
   }
 
-  HttpUtil HttpUtildio = new HttpUtil();
+  HttpUtil HttpUtildio =
+      HttpUtil();
+
+  // HttpUtil HttpPostUtildio =
+  //     HttpUtil(addHeader: {'Content-Type': 'multipart/form-data'});
+      
   var KeyID = "";
   var configList = [];
   var chooseIndexList = [];
@@ -105,7 +108,8 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
   }
 
   void refreshList(value) {
-    List<dynamic> w = value.where((item) => item['creator']['id'] != 1).toList();
+    List<dynamic> w =
+        value.where((item) => item['creator']['id'] != 1).toList();
     setState(() {
       chooseIndexList = [];
       configList = w;
@@ -149,11 +153,12 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
           final prefs = await SharedPreferences.getInstance();
           String? userId = await prefs.getString('userId');
           for (var indexKey in chooseIndexList) {
-            final response = await HttpUtildio.post(Api.FILEDELETE,
-                parameters: {
-                  'fileId': configList[indexKey]['id'],
-                  // 'userId': userId
-                });
+            FormData formData = FormData.fromMap({
+              'fileId': int.parse(configList[indexKey]['id'].toString()),
+            });
+
+            final response = await HttpUtildio.postFormData(Api.FILEDELETE,
+                parameters: formData);
           }
           SmartDialog.dismiss();
           _dirList();
@@ -177,10 +182,11 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
         "product": 262,
         "fileClass": 5,
       };
-      if(chooseProject.isNotEmpty && chooseProject[0] != 'all') {
+      if (chooseProject.isNotEmpty && chooseProject[0] != 'all') {
         parametersSend['project'] = int.parse(chooseProject[0]);
       }
-      final response = await HttpUtildio.get(Api.USERFILELIST, parameters: parametersSend);
+      final response =
+          await HttpUtildio.get(Api.USERFILELIST, parameters: parametersSend);
       if (response.data['success'] && response.data['data'] != null) {
         list = response.data['data'];
       } else {
@@ -240,7 +246,7 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
           '${Platform.pathSeparator}NFCCONFIG${Platform.pathSeparator}${localFlieName}';
 
       final parentDir = await getApplicationSupportDirectory();
-      var file = File(path);
+      File? file = File(path);
       bool exist = file.existsSync();
       if (exist) {
         DateTime now = DateTime.now();
@@ -266,6 +272,8 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
             '${Platform.pathSeparator}NFCCONFIG${Platform.pathSeparator}${localFlieName}';
       }
       file = await File(path).create(recursive: true);
+
+      file = null;
       return localFlieName;
     } catch (e) {}
   }
@@ -276,23 +284,25 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
       documentsDirectory = await getApplicationDocumentsDirectory();
       String path = documentsDirectory.path +
           '${Platform.pathSeparator}NFCCONFIG${Platform.pathSeparator}${FileName}';
-      var file = File(path);
+      File? file = File(path);
       String sendFileData = json.encode((nfcMock));
       if (file.existsSync()) {
         file.writeAsString(sendFileData); //写入字符串
         _dirList();
       }
+      file = null;
     } catch (e) {}
   }
 
   List<Widget> _initlistdata() {
     List<Widget> tmplist = []; //创建一个存储widget的列表
-    if(configList.isEmpty) {
+    if (configList.isEmpty) {
       return tmplist;
     }
     for (var index = 0; index < configList.length; index++) {
-      String fileName =
-          configList[index]['filename'] != null ? configList[index]['filename'].replaceAll('.json', '') : '';
+      String fileName = configList[index]['filename'] != null
+          ? configList[index]['filename'].replaceAll('.json', '')
+          : '';
       bool isShowItem = false;
       if (searchFile.value == "") {
         isShowItem = true;
@@ -321,16 +331,16 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
                   ),
                   SizedBox(height: 5.w),
                   Text(fileName,
-                  textAlign: TextAlign.center,
+                      textAlign: TextAlign.center,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         // 文字颜色
                         fontSize: 14,
                         fontWeight: FontWeight.w400,
-                        color: Color.fromRGBO(51,51,51,1),
+                        color: Color.fromRGBO(51, 51, 51, 1),
                       )),
-                  if (!editing.value)SizedBox(height: 10.w),
-                  if (editing.value)SizedBox(height: 8.w),
+                  if (!editing.value) SizedBox(height: 10.w),
+                  if (editing.value) SizedBox(height: 8.w),
                   if (editing.value)
                     RoundCheckBox(
                       isChecked: chooseIndexList.contains(index),
@@ -360,9 +370,7 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
     String fileName = '';
     try {
       fileName = configList[index]['filename'].replaceAll('.json', '');
-    } catch (e) {
-      
-    }
+    } catch (e) {}
     return ListTile(
         onTap: () {
           chooseIndex(index);
@@ -477,7 +485,7 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
                                           showingType.value = 2;
                                         },
                                         child: Container(
-                                           decoration: BoxDecoration(
+                                          decoration: BoxDecoration(
                                             borderRadius:
                                                 const BorderRadius.only(
                                               topLeft: Radius.circular(8.0),
@@ -503,7 +511,7 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
                                           showingType.value = 1;
                                         },
                                         child: Container(
-                                           decoration: BoxDecoration(
+                                          decoration: BoxDecoration(
                                             borderRadius:
                                                 const BorderRadius.only(
                                               topRight: Radius.circular(8.0),
@@ -536,11 +544,12 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                  "${tr('allProject')}(" +
-                                      chooseProject.length.toString() +
-                                      "/" +
-                                      (_options.length - 1).toString() +
-                                      ")",
+                                  // "${tr('allProject')}(" +
+                                  //     chooseProject.length.toString() +
+                                  //     "/" +
+                                  //     (_options.length - 1).toString() +
+                                  //     ")",
+                                  "",
                                   style: const TextStyle(
                                     fontSize: 16,
                                     // 文字颜色
@@ -597,7 +606,8 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
                                                 .secondary,
                                           ),
                                         ).tr(),
-                                        const Padding(padding: EdgeInsets.all(2.5)),
+                                        const Padding(
+                                            padding: EdgeInsets.all(2.5)),
                                         Image.asset(
                                           'images/filtration.png',
                                           width: 16,
@@ -622,54 +632,57 @@ class nfcCloudConfigListWidgetState extends State<nfcCloudConfigListWidget> {
                     ],
                   ),
                 )),
-            if (editing.value)Positioned(
-                left: 0,
-                bottom: 0,
-                child: Container(
-                  width: 375.w,
-                  height: 90,
-                  padding: const EdgeInsets.all(15),
-                  color: Colors.white,
-                  child: Column(
-                    children: [
-                      if (editing.value)
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            SizedBox(
-                                width: 375.w-30,
-                                child: ElevatedButton.icon(
-                                  style: ElevatedButton.styleFrom(
-                                      backgroundColor: Theme.of(context)
-                                          .colorScheme
-                                          .secondary,
-                                      padding: const EdgeInsets.all(15),
-                                      shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(15))),
-                                  icon: const Icon(Icons.file_download_outlined),
-                                  label:
-                                      Text("${tr('download')}${tr('config')}"),
-                                  onPressed: () async {
-                                    if (chooseIndexList.length > 0) {
-                                      _downloadChoose();
-                                    } else {
-                                      SmartDialog.showToast(tr('downloadTip'));
-                                    }
-                                  },
-                                )),
-                          ],
-                        ),
-                    ],
-                  ),
-                ))
+            if (editing.value)
+              Positioned(
+                  left: 0,
+                  bottom: 0,
+                  child: Container(
+                    width: 375.w,
+                    height: 90,
+                    padding: const EdgeInsets.all(15),
+                    color: Colors.white,
+                    child: Column(
+                      children: [
+                        if (editing.value)
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              SizedBox(
+                                  width: 375.w - 30,
+                                  child: ElevatedButton.icon(
+                                    style: ElevatedButton.styleFrom(
+                                        backgroundColor: Theme.of(context)
+                                            .colorScheme
+                                            .secondary,
+                                        padding: const EdgeInsets.all(15),
+                                        shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(15))),
+                                    icon: const Icon(
+                                        Icons.file_download_outlined),
+                                    label: Text(
+                                        "${tr('download')}${tr('config')}"),
+                                    onPressed: () async {
+                                      if (chooseIndexList.length > 0) {
+                                        _downloadChoose();
+                                      } else {
+                                        SmartDialog.showToast(
+                                            tr('downloadTip'));
+                                      }
+                                    },
+                                  )),
+                            ],
+                          ),
+                      ],
+                    ),
+                  ))
           ],
         ));
   }
 }
 
 TextStyle getTitleStyle(context) {
-  TextStyle titleStyle = new TextStyle(
+  TextStyle titleStyle = TextStyle(
       // 文字颜色
       color: Theme.of(context).colorScheme.secondary,
       // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字

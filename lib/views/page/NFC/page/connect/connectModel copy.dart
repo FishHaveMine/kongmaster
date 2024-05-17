@@ -882,7 +882,7 @@ Future<String> toConfigEdit(context, isAutoComply) async {
       bool? back = await ResultConfirm.show<bool>(context, true);
       if (back != null) {
         NFCConnectPageState.reset();
-        dataBack = await Get.to(nfcConfigEditForm(JsonString: jsonString));
+        dataBack = await Get.to(nfcConfigEditForm(JsonString: jsonString,isOnLine: true,));
         if (dataBack != null) {
           NFCConnectPageState.connectStatus.value = 2;
           await toWriteTheJSON(dataBack, context);

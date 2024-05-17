@@ -2,13 +2,18 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2022-09-07 09:14:46
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2023-11-02 15:35:48
+ * @LastEditTime: 2024-04-19 09:32:06
  * @FilePath: /kong_matser/lib/views/themes/index.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import 'package:flutter/material.dart';
 class Themes {
   static final green = ThemeData.light().copyWith(
+    // textTheme: const TextTheme(
+    //   bodyText2: TextStyle(
+    //     fontFamily: 'PingFang'
+    //   )
+    // ),
     backgroundColor: const Color.fromRGBO(243, 243, 243, 1),
     dividerColor: const Color(0xF0F0F0),
     brightness: Brightness.light,
@@ -39,6 +44,18 @@ class Themes {
       colorScheme: ColorScheme.fromSwatch()
           .copyWith(secondary: const Color.fromARGB(255, 2, 120, 255)));
   static final white = ThemeData.light().copyWith(
+      // textTheme: const TextTheme(
+      //   bodyText2: TextStyle(
+      //     fontFamily: 'PingFang',
+      //     fontSize: 14,
+      //     color: const Color.fromRGBO(15, 17, 28, 0.75),
+      //   ),
+      //   subtitle1: TextStyle(
+      //     fontFamily: 'PingFang',
+      //     fontSize: 14,
+      //     color: const Color.fromRGBO(15, 17, 28, 0.75),
+      //   ),
+      // ),
       brightness: Brightness.light,
       indicatorColor: const Color.fromRGBO(15, 17, 28, 0.75),
       toggleableActiveColor: const Color.fromRGBO(18,80,123,1),

@@ -44,6 +44,7 @@ class ddsDeviceConfigSetting extends StatefulWidget {
 class _ddsDeviceConfigSettingState extends State<ddsDeviceConfigSetting>
     with SingleTickerProviderStateMixin {
   final iscomplyController _iscomplycontroller = Get.find();
+  bool stwitchChange = true;
   var KeyID = "";
   int _showIndex = 0;
   int _toTap = 0;
@@ -171,9 +172,9 @@ class _ddsDeviceConfigSettingState extends State<ddsDeviceConfigSetting>
         if (isbackpass != null && !isbackpass) {
           bool isback = await divConfirmDialog(context,
               confirmDescription: tr('deviceConfigleaveTip'));
-              if (isback) {
-                Get.back(result: jsonEncode(editingDevice));
-              }
+          if (isback) {
+            Get.back(result: jsonEncode(editingDevice));
+          }
           return isback;
         } else {
           Get.back(result: jsonEncode(editingDevice));
@@ -187,8 +188,10 @@ class _ddsDeviceConfigSettingState extends State<ddsDeviceConfigSetting>
               actions: [
                 TextButton(
                     onPressed: () {
-                      bool? isbackpass = globalKey.currentState?.isPassSetting();
-                      editingDevice['isCompleted'] = editingDevice['isCompleted'];
+                      bool? isbackpass =
+                          globalKey.currentState?.isPassSetting();
+                      editingDevice['isCompleted'] =
+                          editingDevice['isCompleted'];
                     },
                     child: const Text(
                       "校验",
@@ -214,6 +217,7 @@ class _ddsDeviceConfigSettingState extends State<ddsDeviceConfigSetting>
                   child: SingleChildScrollView(
                       controller: scrollmController,
                       child: Column(
+                        key: ValueKey(KeyID),
                         children: [
                           Container(
                             padding: const EdgeInsets.all(15),
@@ -223,7 +227,8 @@ class _ddsDeviceConfigSettingState extends State<ddsDeviceConfigSetting>
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Padding(
-                                  padding: const EdgeInsets.fromLTRB(0, 23, 0, 10),
+                                  padding:
+                                      const EdgeInsets.fromLTRB(0, 23, 0, 10),
                                   child: Text(
                                     "deviceName",
                                     style: getTipTitle(context),
@@ -245,7 +250,8 @@ class _ddsDeviceConfigSettingState extends State<ddsDeviceConfigSetting>
                                         labelStyle: getTipTitle(context),
                                         hintText: tr("deviceNameTip"),
                                         border: InputBorder.none,
-                                        contentPadding: const EdgeInsets.all(12),
+                                        contentPadding:
+                                            const EdgeInsets.all(12),
                                       ),
                                       validator: (v) {
                                         return validateLength(v, 10);
@@ -258,7 +264,8 @@ class _ddsDeviceConfigSettingState extends State<ddsDeviceConfigSetting>
                                       }),
                                 ),
                                 Padding(
-                                    padding: const EdgeInsets.fromLTRB(0, 23, 0, 10),
+                                    padding:
+                                        const EdgeInsets.fromLTRB(0, 23, 0, 10),
                                     child: Text(
                                       "应用模式",
                                       style: getTipTitle(context),
@@ -269,11 +276,15 @@ class _ddsDeviceConfigSettingState extends State<ddsDeviceConfigSetting>
                                         color:
                                             Theme.of(context).backgroundColor,
                                         borderRadius: BorderRadius.circular(8)),
-                                    padding: const EdgeInsets.fromLTRB(12, 0, 0, 0),
-                                    margin: const EdgeInsets.fromLTRB(0, 0, 0, 16),
+                                    padding:
+                                        const EdgeInsets.fromLTRB(12, 0, 0, 0),
+                                    margin:
+                                        const EdgeInsets.fromLTRB(0, 0, 0, 16),
                                     child: inputSelect(
                                       isMultiple: false,
                                       showBorder: false,
+                                      isDismissible: false,
+                                      // isDisable: true,
                                       title: '',
                                       borderColor: Colors.transparent,
                                       optionsList: allFlowList,
@@ -292,10 +303,12 @@ class _ddsDeviceConfigSettingState extends State<ddsDeviceConfigSetting>
                                             editingDevice['config'] =
                                                 initDeviceConifg(
                                                     editingDevice['json_str']),
+                                                     print(editingDevice),
                                             setState(() {
                                               _tabController.index = 0;
                                               _showIndex = 0;
                                               KeyID = DateTime.now().toString();
+                                              globalKey.currentState?.refreshForm();
                                             }),
                                           }
                                       },
@@ -309,12 +322,11 @@ class _ddsDeviceConfigSettingState extends State<ddsDeviceConfigSetting>
                               height: 1,
                               child: WebViewWidget(controller: _controller),
                             ),
-                          hardwareinfo(
+                            hardwareinfo(
                               key: globalKey,
                               streamController: streamController,
                               editItemIndex: widget.editItemIndex,
                               configBase: widget.configBase)
-
                           // Container(
                           //   color: Colors.white,
                           //   child: TabBar(

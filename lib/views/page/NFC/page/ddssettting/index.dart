@@ -2,7 +2,7 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-04-19 10:58:29
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-02-23 17:37:07
+ * @LastEditTime: 2024-04-18 16:50:14
  * @FilePath: /kong_matser/lib/views/page/NFC/page/DDSSettting/index.dart
  * @Description: DDS配置页面
  */
@@ -21,7 +21,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:kong/GetxController/index.dart';
 import 'package:kong/unit/confirm.dart';
-import 'package:kong/views/ddsHome.dart';
+import 'package:kong/views/page/NFC/ddsHome.dart';
 import 'package:kong/views/page/File/index.dart';
 import 'package:kong/views/page/File/nfcConfigLocalListModel.dart';
 import 'package:kong/views/page/NFC/page/connect/com/resultConfirm.dart';
@@ -53,7 +53,7 @@ class _ddssetttingState extends State<ddssettting>
   late TabController _tabController;
   int tabActiveIndex = 0;
   TextStyle activeTextStyle = const TextStyle(
-      color: Color.fromRGBO(18, 80, 123, 1),
+      color: Color.fromRGBO(18, 80, 123, 1),fontFamily: 'APPLE MID',
       fontSize: 16,
       fontWeight: FontWeight.w500);
   TextStyle unActiveTextStyle = const TextStyle(
@@ -86,6 +86,12 @@ class _ddssetttingState extends State<ddssettting>
     isMockConfig = false;
 
     _tabController.dispose();
+
+    try {
+      WiFiForIoTPlugin.forceWifiUsage(false);
+    } catch (e) {
+      print(e);
+    }
     super.dispose();
   }
 
@@ -352,27 +358,28 @@ class _ddssetttingState extends State<ddssettting>
 
       await initAllFlowList(context);
     } catch (e) {
-      AwesomeDialog(
-        context: context,
-        animType: AnimType.SCALE,
-        dialogType: DialogType.INFO,
-        dismissOnTouchOutside: false,
-        body:  Padding(
-          padding: const EdgeInsets.all(15),
-          child: Center(
-            child: Column(
-              children: const [
-                Text('官方配置加载异常'),
-                Text('请连接网络后重新获取再配置')
-              ],
-            ),
-          ),
-        ),
-        title: '',
-        desc: '',
-        btnOkText: '确认',
-        btnOkOnPress: () async => {Get.off(const welcomePgae())},
-      ).show();
+      divTipConfirmDialog(context,confirmDescription:'官方配置加载异常,请连接网络后重新获取再配置');
+      // AwesomeDialog(
+      //   context: context,
+      //   animType: AnimType.SCALE,
+      //   dialogType: DialogType.INFO,
+      //   dismissOnTouchOutside: false,
+      //   body:  Padding(
+      //     padding: const EdgeInsets.all(15),
+      //     child: Center(
+      //       child: Column(
+      //         children: const [
+      //           Text('官方配置加载异常'),
+      //           Text('请连接网络后重新获取再配置')
+      //         ],
+      //       ),
+      //     ),
+      //   ),
+      //   title: '',
+      //   desc: '',
+      //   btnOkText: '确认',
+      //   btnOkOnPress: () async => {Get.off(const welcomePgae())},
+      // ).show();
     }
   }
 
@@ -497,7 +504,7 @@ class _ddssetttingState extends State<ddssettting>
                       child: const Icon(Icons.reset_tv_sharp),
                       onPressed: () async {
                         bool isback = await divConfirmDialog(context,
-                        confirmDescription: '是否退出当前配置？');
+                        confirmDescription: '是否清空当前配置？');
                         if(isback){
                           resetConfig();
                         }
@@ -597,7 +604,8 @@ class _ddssetttingState extends State<ddssettting>
                                   Radius.circular(8.0),
                                 ),
                               ),
-                              padding: const EdgeInsets.all(17),
+                            
+                              padding:  const EdgeInsets.fromLTRB(17, 17, 17, 0),
                               child: Stack(
                                 children: [
                                   Container(
@@ -735,7 +743,7 @@ class _ddssetttingState extends State<ddssettting>
                                             Container(
                                               width: 375.w - 17 * 2,
                                               height:
-                                                  contentHeight - 100 - 80 - 45,
+                                                  contentHeight - 50 - 78 - 17,
                                               decoration: BoxDecoration(
                                                   // color: Colors.white,
                                                   border: null,
@@ -868,21 +876,22 @@ class _ddssetttingState extends State<ddssettting>
                                               }
                                             } else {
                                               isDevicesFinish = false;
-                                              AwesomeDialog(
-                                                context: context,
-                                                animType: AnimType.SCALE,
-                                                dialogType: DialogType.INFO,
-                                                dismissOnTouchOutside: false,
-                                                body: const Padding(
-                                                  padding: EdgeInsets.all(15),
-                                                  child: Center(
-                                                    child: Text('请添加设备'),
-                                                  ),
-                                                ),
-                                                title: '',
-                                                desc: '',
-                                                btnOkOnPress: () => {},
-                                              ).show();
+                                              divTipConfirmDialog(context,confirmDescription:'请添加设备');
+                                              // AwesomeDialog(
+                                              //   context: context,
+                                              //   animType: AnimType.SCALE,
+                                              //   dialogType: DialogType.INFO,
+                                              //   dismissOnTouchOutside: false,
+                                              //   body: const Padding(
+                                              //     padding: EdgeInsets.all(15),
+                                              //     child: Center(
+                                              //       child: Text('请添加设备'),
+                                              //     ),
+                                              //   ),
+                                              //   title: '',
+                                              //   desc: '',
+                                              //   btnOkOnPress: () => {},
+                                              // ).show();
                                               return;
                                             }
                                             if (isDevicesFinish) {
@@ -893,39 +902,41 @@ class _ddssetttingState extends State<ddssettting>
                                                     .switchiscomply(true);
                                               }, false);
                                             } else {
-                                              AwesomeDialog(
-                                                context: context,
-                                                animType: AnimType.SCALE,
-                                                dialogType: DialogType.INFO,
-                                                dismissOnTouchOutside: false,
-                                                body: const Padding(
-                                                  padding: EdgeInsets.all(15),
-                                                  child: Center(
-                                                    child: Text('请完成设备配置'),
-                                                  ),
-                                                ),
-                                                title: '',
-                                                desc: '',
-                                                btnOkOnPress: () => {},
-                                              ).show();
+                                              divTipConfirmDialog(context,confirmDescription:'请完成设备配置');
+                                              // AwesomeDialog(
+                                              //   context: context,
+                                              //   animType: AnimType.SCALE,
+                                              //   dialogType: DialogType.INFO,
+                                              //   dismissOnTouchOutside: false,
+                                              //   body: const Padding(
+                                              //     padding: EdgeInsets.all(15),
+                                              //     child: Center(
+                                              //       child: Text('请完成设备配置'),
+                                              //     ),
+                                              //   ),
+                                              //   title: '',
+                                              //   desc: '',
+                                              //   btnOkOnPress: () => {},
+                                              // ).show();
                                             }
                                           } catch (e) {
-                                            AwesomeDialog(
-                                              context: context,
-                                              animType: AnimType.SCALE,
-                                              dialogType: DialogType.ERROR,
-                                              dismissOnTouchOutside: false,
-                                              body: Padding(
-                                                padding:
-                                                    const EdgeInsets.all(15),
-                                                child: Center(
-                                                  child: Text('$e'),
-                                                ),
-                                              ),
-                                              title: '',
-                                              desc: '',
-                                              btnOkOnPress: () => {},
-                                            ).show();
+                                            divTipConfirmDialog(context,confirmDescription:'$e');
+                                            // AwesomeDialog(
+                                            //   context: context,
+                                            //   animType: AnimType.SCALE,
+                                            //   dialogType: DialogType.ERROR,
+                                            //   dismissOnTouchOutside: false,
+                                            //   body: Padding(
+                                            //     padding:
+                                            //         const EdgeInsets.all(15),
+                                            //     child: Center(
+                                            //       child: Text('$e'),
+                                            //     ),
+                                            //   ),
+                                            //   title: '',
+                                            //   desc: '',
+                                            //   btnOkOnPress: () => {},
+                                            // ).show();
                                           }
                                         },
                                         isSubmit: true,

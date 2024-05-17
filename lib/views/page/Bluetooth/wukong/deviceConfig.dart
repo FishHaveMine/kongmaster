@@ -84,11 +84,9 @@ class _RegisterFormGetxState extends State<RegisterFormGetx> {
   bool _showTip = false;
   bool _atBottom = false;
   bool configJsonIsNull = true;
-  @override
-  void initState() {
-    // TODO: implement initState
-    super.initState();
-    _scrollController.addListener(_scrollListener);
+
+  intAll() {
+    // _scrollController.addListener(_scrollListener);
     clearHistory();
     configJson = {};
     try {
@@ -96,7 +94,6 @@ class _RegisterFormGetxState extends State<RegisterFormGetx> {
       configJson = Map.from(configBase);
       setState(() {
         configJsonIsNull = configJson.isNotEmpty;
-        KeyID = DateTime.now().toString();
       });
     } catch (e) {
       print(e);
@@ -119,6 +116,15 @@ class _RegisterFormGetxState extends State<RegisterFormGetx> {
     setState(() {
       KeyID = DateTime.now().toString();
     });
+    currentIndex.value = 0;
+  }
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    // _scrollController.addListener(_scrollListener);
+    intAll();
   }
 
   void refreshKey() {
@@ -142,45 +148,45 @@ class _RegisterFormGetxState extends State<RegisterFormGetx> {
         _showTip = false;
       });
       return;
-    } 
-    if (currentIndex.value == 0 ){
-if (_scrollController.position.atEdge) {
-      if (_scrollController.position.pixels == 0) {
-        // 在顶部
-        if(_atBottom) {
-          setState(() {
-          _atBottom = false;
-        });
+    }
+    if (currentIndex.value == 0) {
+      if (_scrollController.position.atEdge) {
+        if (_scrollController.position.pixels == 0) {
+          // 在顶部
+          if (_atBottom) {
+            setState(() {
+              _atBottom = false;
+            });
+          }
+        } else {
+          // 在底部
+          if (!_atBottom) {
+            setState(() {
+              _atBottom = true;
+            });
+          }
         }
       } else {
-        // 在底部
-        if(!_atBottom) {
+        if (!_atBottom) {
           setState(() {
-          _atBottom = true;
-        });
+            _atBottom = false;
+          });
         }
       }
-    } else {
-      if(!_atBottom) {
-        setState(() {
-        _atBottom = false;
-      });
-      }
-    }
 
-    if (_scrollController.position.maxScrollExtent > 0 && !_showTip) {
-      if(_showTip) {
-        setState(() {
-        _showTip = true;
-      });
+      if (_scrollController.position.maxScrollExtent > 0 && !_showTip) {
+        if (_showTip) {
+          setState(() {
+            _showTip = true;
+          });
+        }
+      } else if (_scrollController.position.maxScrollExtent == 0 && _showTip) {
+        if (!_showTip) {
+          setState(() {
+            _showTip = false;
+          });
+        }
       }
-    } else if (_scrollController.position.maxScrollExtent == 0 && _showTip) {
-      if(!_showTip) {
-        setState(() {
-        _showTip = false;
-      });
-      }
-    }
     }
   }
 
@@ -208,317 +214,306 @@ if (_scrollController.position.atEdge) {
         ),
       );
     } else {
-
-    /**
+      /**
      * 初始化处理 场景、条件、iftt 这些不规则数组
      */
-    iniTheSceneList();
-    iniTheConditions();
-    if (configJson['sanitize'] == null) {
-      configJson['sanitize'] = [];
-    }
-    Widget ioWidget = IO_page(
-      configJson: configJson,
-    );
-    Widget ModbusWidget = Modbus_page(configJson, context);
-    Widget systemWidget = system_page(configJson, context);
-    Widget bacnetWidget = bacnet_page(configJson, context);
-    Widget meetingRoomConfigWidget =
-        meetingRoomConfig_page(configJson, context);
-    Widget wifiWidget = const wifi_page();
-    Widget sanitizeWidget = const sanitize_page();
-    Widget deviceWidget = device_page(context);
+      iniTheSceneList();
+      iniTheConditions();
+      if (configJson['sanitize'] == null) {
+        configJson['sanitize'] = [];
+      }
+      Widget ioWidget = IO_page(
+        configJson: configJson,
+      );
+      Widget ModbusWidget = Modbus_page(configJson, context);
+      Widget systemWidget = system_page(configJson, context);
+      Widget bacnetWidget = bacnet_page(configJson, context);
+      Widget meetingRoomConfigWidget =
+          meetingRoomConfig_page(configJson, context);
+      Widget wifiWidget = const wifi_page();
+      Widget sanitizeWidget = const sanitize_page();
+      Widget deviceWidget = device_page(context);
 
-    // 将配置分类组成对应的模块
-    final FromBase = <Widget>[
-      TextFormField(
-          initialValue: configJson['model'],
-          decoration: const InputDecoration(
-              labelText: 'model',
-              hintText: "请输入model",
-              prefixIcon: Icon(Icons.person)),
-          onSaved: (value) {
-            configJson['model'] = value;
-          },
-          validator: const Validation(required: true, cannotContainSpace: true)
-              ._validate)
-    ];
-    var listFromLength = 0;
-    var listFrom = Map<int, dynamic>();
-    _barItem.forEach((element) => {
-          if (listFromLength == 0)
-            {
-              listFrom[listFromLength] = <Widget>[ioWidget, ModbusWidget],
-              listFromLength++
-            }
-          else if (listFromLength == 1)
-            {
-              listFrom[listFromLength] = <Widget>[deviceWidget],
-              listFromLength++
-            }
-          else if (listFromLength == 2)
-            {
-              listFrom[listFromLength] = <Widget>[
-                Card(
-                  shadowColor: Theme.of(context).shadowColor, // 阴影颜色
-                  elevation: 5, // 阴影高度
-                  borderOnForeground: false, // 是否在 child 前绘制 border，默认为 true
-                  margin: const EdgeInsets.fromLTRB(0, 0, 0, 15),
-                  child: Padding(
-                      padding: const EdgeInsets.all(15),
-                      child: TextFormField(
-                          initialValue: configJson['room'],
-                          decoration: const InputDecoration(
-                              labelText: 'ROOM NO.', hintText: "请输入ROOM NO."),
-                          onSaved: (value) {
-                            configJson['room'] = value;
-                          },
-                          validator: const Validation(
-                                  required: true, cannotContainSpace: true)
-                              ._validate)),
-                ),
-                sanitizeWidget,
-                systemWidget,
-                bacnetWidget,
-                meetingRoomConfigWidget,
-                wifiWidget
-              ],
-              listFromLength++
-            }
-          else
-            {
-              listFrom[listFromLength] = <Widget>[
-                Center(
-                    child: Image.asset(
-                  'images/code.jpg',
-                  width: 200.w,
-                  height: 200.w,
-                ))
-              ],
-              listFromLength++
-            }
-        });
-    return Scaffold(
-        key: ValueKey(KeyID),
-        appBar: AppBar(
-            title: const Text('配置信息'),
-            flexibleSpace: Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Color.fromRGBO(29, 94, 141, 1),
-                    Color.fromRGBO(31, 100, 144, 1),
-                  ],
+      // 将配置分类组成对应的模块
+      final FromBase = <Widget>[
+        TextFormField(
+            initialValue: configJson['model'],
+            decoration: const InputDecoration(
+                labelText: 'model',
+                hintText: "请输入model",
+                prefixIcon: Icon(Icons.person)),
+            onSaved: (value) {
+              configJson['model'] = value;
+            },
+            validator:
+                const Validation(required: true, cannotContainSpace: true)
+                    ._validate)
+      ];
+      var listFromLength = 0;
+      var listFrom = Map<int, dynamic>();
+      _barItem.forEach((element) => {
+            if (listFromLength == 0)
+              {
+                listFrom[listFromLength] = <Widget>[ioWidget, ModbusWidget],
+                listFromLength++
+              }
+            else if (listFromLength == 1)
+              {
+                listFrom[listFromLength] = <Widget>[deviceWidget],
+                listFromLength++
+              }
+            else if (listFromLength == 2)
+              {
+                listFrom[listFromLength] = <Widget>[
+                  Card(
+                    shadowColor: Theme.of(context).shadowColor, // 阴影颜色
+                    elevation: 5, // 阴影高度
+                    borderOnForeground: false, // 是否在 child 前绘制 border，默认为 true
+                    margin: const EdgeInsets.fromLTRB(0, 0, 0, 15),
+                    child: Padding(
+                        padding: const EdgeInsets.all(15),
+                        child: TextFormField(
+                            initialValue: configJson['room'],
+                            decoration: const InputDecoration(
+                                labelText: 'ROOM NO.', hintText: "请输入ROOM NO."),
+                            onSaved: (value) {
+                              configJson['room'] = value;
+                            },
+                            validator: const Validation(
+                                    required: true, cannotContainSpace: true)
+                                ._validate)),
+                  ),
+                  sanitizeWidget,
+                  systemWidget,
+                  bacnetWidget,
+                  meetingRoomConfigWidget,
+                  wifiWidget
+                ],
+                listFromLength++
+              }
+            else
+              {
+                listFrom[listFromLength] = <Widget>[
+                  Center(
+                      child: Image.asset(
+                    'images/code.jpg',
+                    width: 200.w,
+                    height: 200.w,
+                  ))
+                ],
+                listFromLength++
+              }
+          });
+      return Scaffold(
+          key: ValueKey(KeyID),
+          appBar: AppBar(
+              title: const Text('配置信息'),
+              flexibleSpace: Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color.fromRGBO(29, 94, 141, 1),
+                      Color.fromRGBO(31, 100, 144, 1),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            actions: []),
-        body: Scaffold(
-          floatingActionButton: Column(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              if (_showTip)
+              actions: []),
+          body: Scaffold(
+            floatingActionButton: Column(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                if (_showTip)
+                  FloatingActionButton(
+                    onPressed: () {
+                      _scrollController.animateTo(
+                        !_atBottom
+                            ? _scrollController.position.maxScrollExtent
+                            : _scrollController.position.minScrollExtent,
+                        duration: Duration(milliseconds: 500),
+                        curve: Curves.easeInOut,
+                      );
+                    },
+                    child: Icon(!_atBottom
+                        ? Icons.keyboard_arrow_down
+                        : Icons.keyboard_arrow_up),
+                  ),
+                const Padding(
+                  padding: EdgeInsets.all(5),
+                ),
                 FloatingActionButton(
+                  heroTag: 'refresh',
                   onPressed: () {
-                    _scrollController.animateTo(
-                      !_atBottom
-                          ? _scrollController.position.maxScrollExtent
-                          : _scrollController.position.minScrollExtent,
-                      duration: Duration(milliseconds: 500),
-                      curve: Curves.easeInOut,
-                    );
+                    showAlertDialog(context, () => {intAll()});
                   },
-                  child: Icon(!_atBottom
-                      ? Icons.keyboard_arrow_down
-                      : Icons.keyboard_arrow_up),
+                  backgroundColor: Theme.of(context).colorScheme.secondary,
+                  child: const Icon(Icons.refresh),
                 ),
-              const Padding(
-                padding: EdgeInsets.all(5),
-              ),
-              FloatingActionButton(
-                heroTag: 'refresh',
-                onPressed: () {
-                  showAlertDialog(
-                      context,
-                      () => {
-                            clearHistory(),
-                            configJson = jsonDecode(
-                                jsonEncode(_deviceConfig.deviceConfigBase)),
-                            refreshKey()
-                          });
-                },
-                backgroundColor: Theme.of(context).colorScheme.secondary,
-                child: const Icon(Icons.refresh),
-              ),
-              const Padding(
-                padding: EdgeInsets.all(5),
-              ),
-              FloatingActionButton(
-                heroTag: 'ConfirmDevice',
-                onPressed: () async {
-                  if (_formKey.currentState!.validate()) {
-                    bool? back = await showConfirm(context, '是否完成编辑？');
-                    if (!back!) {
-                      return;
-                    }
-                    Map<String, dynamic> backConfig = Map();
-                    List<String> dataLimit = [
-                      // 'room',
-                      // 'bacnet',
-                      // 'ethernet',
-                      // 'IO',
-                      // 'conditions', //需要特殊处理
-                      // 'output', //需要特殊处理
-                      // 'scene', //需要特殊处理
-                      // 'input',
-                      // 'Serial485',
-                      // 'ifttt',
-                      // 'sanitize' //需要特殊处理
-                    ];
-                    for (var dataLimitkeys in configBase.keys) {
-                      if(!dataLimit.contains(dataLimitkeys) && dataLimitkeys != 'wifi') {
-                        dataLimit.add(dataLimitkeys);
+                const Padding(
+                  padding: EdgeInsets.all(5),
+                ),
+                FloatingActionButton(
+                  heroTag: 'ConfirmDevice',
+                  onPressed: () async {
+                    if (_formKey.currentState!.validate()) {
+                      bool? back = await showConfirm(context, '是否完成编辑？');
+                      if (!back!) {
+                        return;
                       }
-                    }
-                    if (wifiEdit) {
-                      dataLimit.add('wifi');
-                    }
-                    try {
-                      // SmartDialog.showLoading(msg: "表单校验中...");
-                      /**
+                      Map<String, dynamic> backConfig = Map();
+                      List<String> dataLimit = [
+                        // 'room',
+                        // 'bacnet',
+                        // 'ethernet',
+                        // 'IO',
+                        // 'conditions', //需要特殊处理
+                        // 'output', //需要特殊处理
+                        // 'scene', //需要特殊处理
+                        // 'input',
+                        // 'Serial485',
+                        // 'ifttt',
+                        // 'sanitize' //需要特殊处理
+                      ];
+                      for (var dataLimitkeys in configBase.keys) {
+                        if (!dataLimit.contains(dataLimitkeys) &&
+                            dataLimitkeys != 'wifi') {
+                          dataLimit.add(dataLimitkeys);
+                        }
+                      }
+                      if (wifiEdit) {
+                        dataLimit.add('wifi');
+                      }
+                      try {
+                        // SmartDialog.showLoading(msg: "表单校验中...");
+                        /**
                      * 配置表单校验拼接
                      */
 
-                      /**
+                        /**
                      * 1.校验设备配置
                      *   a.设备属性配置是否完成
                      *   b.生成配置通过的设备ID列表
                      */
-                      if (passDeviceIDs.isNotEmpty) passDeviceIDs.clear();
-                      passDeviceList = [];
-                      for (var typeItem
-                          in deviceTypeList.values) {
-                        var typeItemPass = deviceConfigCheck(typeItem);
-                        if (typeItemPass) {
-                          currentIndex.value = 1;
-                          return;
+                        if (passDeviceIDs.isNotEmpty) passDeviceIDs.clear();
+                        passDeviceList = [];
+                        for (var typeItem in deviceTypeList.values) {
+                          var typeItemPass = deviceConfigCheck(typeItem);
+                          if (typeItemPass) {
+                            currentIndex.value = 1;
+                            return;
+                          }
                         }
-                      }
-                      backConfig['output'] = passDeviceList;
+                        backConfig['output'] = passDeviceList;
 
-                      
-
-                      /**
+                        /**
                      * 2.校验场景配置
                      *   a.查看场景内设备是否在 1.b内
                      */
-                      for (var typeItem in sceneList) {
-                        var typeItemPass = sceneListConfigCheck(typeItem);
-                        if (typeItemPass) {
-                          currentIndex.value = 1;
-                          return;
+                        for (var typeItem in sceneList) {
+                          var typeItemPass = sceneListConfigCheck(typeItem);
+                          if (typeItemPass) {
+                            currentIndex.value = 1;
+                            return;
+                          }
                         }
-                      }
 
-                      for (var inputItem in configBase['input']) {
-                        var typeItemPass = inputListConfigCheck(inputItem);
-                        if (typeItemPass) {
-                          currentIndex.value = 1;
-                          return;
+                        for (var inputItem in configBase['input']) {
+                          var typeItemPass = inputListConfigCheck(inputItem);
+                          if (typeItemPass) {
+                            currentIndex.value = 1;
+                            return;
+                          }
                         }
-                      }
 
-                      dataLimit.forEach((element) {
-                        switch (element) {
-                          case 'conditions':
-                            handleArrayByID(
-                                conditionsList, backConfig, 'conditions');
-                            break;
-                          case 'scene':
-                            handleArrayByID(sceneList, backConfig, 'scene');
-                            break;
-                          case 'sanitize':
-                            handleArrayByID(
-                                configJson['sanitize'], backConfig, 'sanitize');
-                            break;
-                          default:
-                            if(element != 'output'){
-                              backConfig[element] = configBase[element];
-                            }
-                        }
-                      });
-                    } catch (e) {
+                        dataLimit.forEach((element) {
+                          switch (element) {
+                            case 'conditions':
+                              handleArrayByID(
+                                  conditionsList, backConfig, 'conditions');
+                              break;
+                            case 'scene':
+                              handleArrayByID(sceneList, backConfig, 'scene');
+                              break;
+                            case 'sanitize':
+                              handleArrayByID(configJson['sanitize'],
+                                  backConfig, 'sanitize');
+                              break;
+                            default:
+                              if (element != 'output') {
+                                backConfig[element] = configBase[element];
+                              }
+                          }
+                        });
+                      } catch (e) {
+                        sleep(const Duration(milliseconds: 200));
+                        SmartDialog.dismiss();
+                      }
                       sleep(const Duration(milliseconds: 200));
                       SmartDialog.dismiss();
+
+                      _formKey.currentState?.save();
+
+                      // bool? shareback = await showConfirm(context, '是否分享配置到第三方？');
+                      // if (shareback!) {
+                        // ShareExtend.share(json.encode(backConfig['scene']), "text");
+                      // }
+                      Get.back(result: json.encode(backConfig));
+                    } else {
+                      showDIvToast('请先配置好表单');
+                      return;
                     }
-                    sleep(const Duration(milliseconds: 200));
-                    SmartDialog.dismiss();
-
-                    _formKey.currentState?.save();
-
-
-                    bool? shareback = await showConfirm(context, '是否分享配置到第三方？');
-                    if (shareback!) {
-                      ShareExtend.share(json.encode(backConfig), "text");
-                    }
-                    Get.back(result: json.encode(backConfig));
-                  } else {
-                    showDIvToast('请先配置好表单');
-                    return;
-                  }
-                },
-                backgroundColor: Colors.green,
-                child: const Icon(Icons.download),
-              ),
-              const Padding(
-                padding: EdgeInsets.all(5),
-              ),
-              // FloatingActionButton(
-              //   onPressed: () {},
-              //   child: Icon(Icons.turn_left_outlined),
-              //   backgroundColor: Theme.of(context).colorScheme.secondary,
-              // )
-            ],
-          ),
-          bottomNavigationBar: Obx(() => BottomNavigationBar(
-                items: _barItem,
-                currentIndex: currentIndex.value,
-                onTap: (int index) {
-                  setState(() {
-                    _showTip = false;
-                    _atBottom = false;
-                  });
-                  currentIndex.value = index;
-                },
-                selectedItemColor: Theme.of(context).colorScheme.secondary,
-                unselectedItemColor: Theme.of(context).primaryColor,
-                selectedFontSize: 12.0,
-                type: BottomNavigationBarType.fixed,
-              )),
-          body: Obx(() => SizedBox(
-                height: 560.h - 56 - 97,
-                child: SingleChildScrollView(
-                    controller: _scrollController,
-                    child: Container(
-                      key: ValueKey('body$KeyID'),
-                      padding: const EdgeInsets.all(25.0),
-                      child: Form(
-                        key: _formKey,
-                        autovalidateMode: AutovalidateMode.onUserInteraction,
-                        child: Column(
-                          key: ValueKey(currentIndex.value),
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            ...listFrom[currentIndex.value],
-                          ],
+                  },
+                  backgroundColor: Colors.green,
+                  child: const Icon(Icons.download),
+                ),
+                const Padding(
+                  padding: EdgeInsets.all(5),
+                ),
+                // FloatingActionButton(
+                //   onPressed: () {},
+                //   child: Icon(Icons.turn_left_outlined),
+                //   backgroundColor: Theme.of(context).colorScheme.secondary,
+                // )
+              ],
+            ),
+            bottomNavigationBar: Obx(() => BottomNavigationBar(
+                  items: _barItem,
+                  currentIndex: currentIndex.value,
+                  onTap: (int index) {
+                    setState(() {
+                      _showTip = false;
+                      _atBottom = false;
+                    });
+                    currentIndex.value = index;
+                  },
+                  selectedItemColor: Theme.of(context).colorScheme.secondary,
+                  unselectedItemColor: Theme.of(context).primaryColor,
+                  selectedFontSize: 12.0,
+                  type: BottomNavigationBarType.fixed,
+                )),
+            body: Obx(() => SizedBox(
+                  height: 560.h - 56 - 97,
+                  child: SingleChildScrollView(
+                      controller: _scrollController,
+                      child: Container(
+                        key: ValueKey('body$KeyID'),
+                        padding: const EdgeInsets.all(25.0),
+                        child: Form(
+                          key: _formKey,
+                          autovalidateMode: AutovalidateMode.onUserInteraction,
+                          child: Column(
+                            key: ValueKey(currentIndex.value),
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              ...listFrom[currentIndex.value],
+                            ],
+                          ),
                         ),
-                      ),
-                    )),
-              )),
-        ));
-  
+                      )),
+                )),
+          ));
     }
-    }
+  }
 }

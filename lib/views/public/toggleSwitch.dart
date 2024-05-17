@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 typedef OnToggle = void Function(int index);
 class ToggleSwitch extends StatefulWidget {
@@ -78,8 +79,8 @@ class _ToggleSwitchState extends State<ToggleSwitch>
                       alignment: Alignment.center,
                       color: bgColor,
                       child: widget.icons == null || widget.icons.length == 0
-                          ? Text(widget.labels[index ~/ 2],
-                              style: TextStyle(fontSize: widget.labels[index ~/ 2].length>6 ? 9: 14, color: textColor))
+                          ? Text(tr(widget.labels[index ~/ 2]),
+                              style: TextStyle(fontSize: 14, color: textColor))
                           : Row(
                               children: <Widget>[
                                 Icon(widget.icons[index ~/ 2],

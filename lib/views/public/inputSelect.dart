@@ -19,6 +19,8 @@ back() {
 
 /// 单选多选 传入/传出都统一是 List<String> 数组，
 class inputSelect extends StatefulWidget {
+  var contentPadding;
+
   inputSelect(
       {Key? key,
       required this.isMultiple,
@@ -26,21 +28,24 @@ class inputSelect extends StatefulWidget {
       required this.title,
       required this.optionsList,
       required this.initValue,
+      this.isDismissible = true,
       this.isRequired = true,
+      this.contentPadding = const EdgeInsets.fromLTRB(10, 10, 10, 0),
       this.isNormalStyle = true,
       this.showBorder = false,
-      this.textColor = Colors.black,
+      this.textColor = const Color.fromRGBO(102, 102, 102, 1),
       this.borderColor = const Color.fromRGBO(0, 0, 0, 0.06),
       this.isDisable = false,
       this.isNormalStyleTextAlign = TextAlign.end,
       this.onValidator = back})
       : super(key: key);
   VoidCallback onValidator = () {};
+  bool isDismissible = true;
   bool isRequired = true;
   bool isNormalStyle = true;
   bool showBorder = false;
   bool isDisable = false;
-  Color textColor = Colors.black;
+  Color textColor = const Color.fromRGBO(102, 102, 102, 1);
   Color borderColor = const Color.fromRGBO(0, 0, 0, 0.06);
   TextAlign isNormalStyleTextAlign = TextAlign.end;
   final bool isMultiple;
@@ -125,11 +130,13 @@ class _inputSelectState extends State<inputSelect> {
           List<Map<String, dynamic>> _options = widget.optionsList;
           Future<sheetBack?> selectedIndex = await showCustomModalBottomSheet(
               isMultiple: widget.isMultiple,
+              isDismissible:widget.isDismissible,
               context,
               _options,
               baseValue: initValueState,
               titleName: widget.title);
           int choose = 0;
+          print(selectedIndex);
           selectedIndex.then((value) => {handelBack(value, _options)});
         }
       },
@@ -137,6 +144,7 @@ class _inputSelectState extends State<inputSelect> {
       controller: myController,
       style: TextStyle(
         color: widget.textColor,
+        fontSize: 14
       ),
       decoration: isNormalStyle
           ? showBorder
@@ -161,8 +169,11 @@ class _inputSelectState extends State<inputSelect> {
                 )
           : InputDecoration(
               isDense: true,
-              contentPadding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+              contentPadding: widget.contentPadding,
               focusColor: Colors.transparent,
+              errorBorder: const OutlineInputBorder(
+                borderSide: BorderSide(width: 0,color: Color.fromRGBO(0, 0, 0, 0)),
+              ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(0.0),
                 borderSide:

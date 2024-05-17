@@ -10,6 +10,7 @@ import 'package:kong/views/login.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 late Dio dio;
+late Dio dioform;
 late Dio dioNormal;
 
 class HttpUtil {
@@ -33,7 +34,7 @@ class HttpUtil {
     return headerBack;
   }
 
-  HttpUtil({addHeader}) {
+  HttpUtil({addHeader,autodismiss=true}) {
     dio = Dio();
     dio.options
       ..baseUrl = Api.BASE_URL
@@ -55,7 +56,7 @@ class HttpUtil {
       }
       return handler.next(options);
     }, onResponse: (response, handler) {
-      SmartDialog.dismiss();
+      if(autodismiss)SmartDialog.dismiss();
       if (response.toString().contains('Not Authenticated')) {
         Get.off(const loginWeb());
       } else {
@@ -97,6 +98,75 @@ class HttpUtil {
       return handler.next(e);
     }));
 
+
+    dioform = Dio();
+    dioform.options
+      ..baseUrl = Api.BASE_URL
+      ..sendTimeout = const Duration(seconds: 60)
+      ..receiveTimeout = const Duration(seconds: 60)
+      ..validateStatus = (int? status) {
+        return status != null && status > 0;
+      }
+       ..headers = {
+        'Content-Type': 'multipart/form-data',
+        // 在此添加您需要的其他请求头
+      };
+    dioform.interceptors
+        .add(InterceptorsWrapper(onRequest: (options, handler) async {
+      /**添加token */
+      String back = await getToken();
+      if (back != '') {
+        options.headers['authorization'] = 'bearer $back';
+      }
+      if (addHeader != null) {
+        options.headers = {...options.headers, ...addHeader};
+      }
+      return handler.next(options);
+    }, onResponse: (response, handler) {
+      if(autodismiss)SmartDialog.dismiss();
+      if (response.toString().contains('Not Authenticated')) {
+        Get.off(const loginWeb());
+      } else {
+        handler.next(response);
+      }
+    }, onError: (DioError e, handler) {
+      try {
+        SmartDialog.dismiss();
+        if (e.error.toString().contains('timed out')) {
+          SmartDialog.show(
+              clickMaskDismiss: false,
+              builder: (_) {
+                return Container(
+                  height: 80,
+                  width: 180,
+                  decoration: BoxDecoration(
+                    color: Colors.black,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  alignment: Alignment.center,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(tr('timedOut'),
+                          style: const TextStyle(color: Colors.white)),
+                    ],
+                  ),
+                );
+              },
+              displayTime: const Duration(seconds: 2),
+              animationType: SmartAnimationType.fade);
+        }
+        const timeout = Duration(seconds: 2);
+        Timer(timeout, () {
+          //callback function
+          SmartDialog.dismiss();
+        });
+      } catch (e) {}
+      return handler.next(e);
+    }));
+
+
+
     dioNormal = Dio();
     dioNormal.options
       ..baseUrl = Api.BASE_URL
@@ -119,8 +189,8 @@ class HttpUtil {
       }
       return handler.next(options);
     }, onResponse: (response, handler) {
-      SmartDialog.dismiss();
       if (response.toString().contains('Not Authenticated')) {
+        SmartDialog.dismiss();
         Get.off(const loginWeb());
       } else {
         handler.next(response);
@@ -167,9 +237,9 @@ class HttpUtil {
     Response response;
     if (parameters != null && options != null) {
       response =
-          await dio.get(url, queryParameters: parameters, options: options);
+          await dio.get(url, queryParameters: parameters, data: parameters, options: options);
     } else if (parameters != null && options == null) {
-      response = await dio.get(url, queryParameters: parameters);
+      response = await dio.get(url, queryParameters: parameters, data: parameters);
     } else if (parameters == null && options != null) {
       response = await dio.get(url, options: options);
     } else {
@@ -201,10 +271,10 @@ class HttpUtil {
     Response response;
     if (parameters != null && options != null) {
       response = await dio.post(url,
-          data: parameters, queryParameters: parameters, options: options);
+          data: parameters, queryParameters: {}, options: options);
     } else if (parameters != null && options == null) {
       response =
-          await dio.post(url, data: parameters, queryParameters: parameters);
+          await dio.post(url, data: parameters, queryParameters: {});
     } else if (parameters == null && options != null) {
       response = await dio.post(url, options: options);
     } else {
@@ -218,13 +288,13 @@ class HttpUtil {
       {required FormData parameters, Options? options}) async {
     Response response;
     if (parameters != null && options != null) {
-      response = await dio.post(url, data: parameters, options: options);
+      response = await dioform.post(url, data: parameters, options: options);
     } else if (parameters != null && options == null) {
-      response = await dio.post(url, data: parameters);
+      response = await dioform.post(url, data: parameters);
     } else if (parameters == null && options != null) {
-      response = await dio.post(url, options: options);
+      response = await dioform.post(url, options: options);
     } else {
-      response = await dio.post(url);
+      response = await dioform.post(url);
     }
     return response;
   }

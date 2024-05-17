@@ -5,6 +5,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
@@ -49,7 +50,9 @@ class FlutterBlueApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<BluetoothAdapterState>(
+    return CupertinoPageScaffold(
+        
+        child: StreamBuilder<BluetoothAdapterState>(
         stream: FlutterBluePlus.adapterState,
         initialData: BluetoothAdapterState.unknown,
         builder: (c, snapshot) {
@@ -60,7 +63,7 @@ class FlutterBlueApp extends StatelessWidget {
             FlutterBluePlus.stopScan();
             return BluetoothOffScreen(adapterState: adapterState);
           }
-        });
+        }));
   }
 }
 
@@ -194,8 +197,6 @@ class _FindDevicesScreenState extends State<FindDevicesScreen> {
                                     return ElevatedButton(
                                       child: const Text('打开'),
                                       onPressed: () => {
-                                        print(
-                                            'd.isConnected : ${d.isConnected}'),
                                         Navigator.of(context).push(
                                             MaterialPageRoute(
                                                 builder: (context) =>

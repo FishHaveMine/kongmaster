@@ -69,7 +69,7 @@ class _dds_debugState extends State<dds_debug> {
       for (var editingDevice in widget.configBase['devices']) {
         // print('------------------  初始化参数信息配置项  --------------');
         String configKey =
-            editingDevice['dev_idx'].toString() + '.' + editingDevice['name'];
+            '${editingDevice['dev_idx']}.' + editingDevice['name'];
         devices[editingDevice['dev_idx'].toString()] = editingDevice;
         configuration[configKey] = [];
         if (editingDevice['json_str'] != null) {
@@ -94,9 +94,10 @@ class _dds_debugState extends State<dds_debug> {
                 }
               } else {
                 _nodeID[element['name']] = element['id'];
-                _nodeValue[element['id']] = "";
-                _nodeValue[element['id'] + 'Key'] = element['id'];
-                _nodeValue[element['id'] + 'Setting'] = "";
+                String devid = '${editingDevice['dev_idx']}_${element['id']}';
+                _nodeValue[devid] = "";
+                _nodeValue['${devid}Key'] = element['id'];
+                _nodeValue['${devid}Setting'] = "";
               }
             }
           } catch (e) {}
@@ -115,7 +116,7 @@ class _dds_debugState extends State<dds_debug> {
 
   _startDebug() {
     _endDebug();
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+    _timer = Timer.periodic(const Duration(seconds: 3), (timer) {
       _initTableInfo();
     });
   }
@@ -137,7 +138,7 @@ class _dds_debugState extends State<dds_debug> {
     }
     try {
       var back = await todebug();
-      if (back.data != null) {
+      if (back != null && back.data != null) {
         var nodeList = json.decode(back.data);
         nodeList['data'].forEach((data) => {_updataNode(data)});
       }
@@ -166,20 +167,19 @@ class _dds_debugState extends State<dds_debug> {
 
   _updataNode(value) {
     var nodeValue = value.split('|');
+    String devid = '${nodeValue[0]}_${nodeValue[2]}';
     if (nodeValue.length == 6 &&
-        _nodeValue[nodeValue[2]] != null &&
-        _nodeValue[nodeValue[2]] != nodeValue[5]) {
-     try {
-        double? flexValue = double.tryParse(nodeValue[5]);
-        String getValue = flexValue == null ? nodeValue[5] : flexValue.toString();
-      setState(() {
-        _nodeValue[nodeValue[2]] = getValue;
-        _nodeValue[nodeValue[2] + 'Key'] =
-            nodeValue[2] + DateTime.now().toString();
-      });
-     } catch (e) {
-       
-     }
+        _nodeValue[devid] != null &&
+        _nodeValue[devid] != nodeValue[5]) {
+      try {
+        double? value = double.tryParse(nodeValue[5]);
+        String getValue = value == null ? nodeValue[5] : value.toString();
+        setState(() {
+          _nodeValue[devid] = getValue;
+          _nodeValue['${devid}Key'] =
+              devid + DateTime.now().toString();
+        });
+      } catch (e) {}
     }
   }
 
@@ -199,9 +199,11 @@ class _dds_debugState extends State<dds_debug> {
           List<Widget> _page = [];
           if (element['page'] != null) {
             element['page'].forEach((key, value) {
-              String nodeIDbyName = _nodeID[value.toString()] ?? "";
-              String changeKey = '${nodeIDbyName}Setting';
-              if (nodeIDbyName != "") {
+             String nodeIDbyName = _nodeID[value.toString()] ?? "";
+              if (nodeIDbyName != "" && _nodeValue['${nodeIDbyName}Key'] != null) {
+                String nod = '${configurationkey.toString().split('.')[0]}_$nodeIDbyName';
+                nodeIDbyName = nod;
+                String changeKey = '${nodeIDbyName}Setting';
                 bool nodeCanEdit = false;
                 try {
                   var _node = nodeMap[value];
@@ -212,7 +214,7 @@ class _dds_debugState extends State<dds_debug> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(value.toString() + '', style: listInput(context))
+                      Text('$value', style: listInput(context))
                           .tr(),
                       Expanded(
                         child: !nodeCanEdit
@@ -228,7 +230,7 @@ class _dds_debugState extends State<dds_debug> {
                             : Container(
                                 height: 20,
                                 key: ValueKey(
-                                    value + _nodeValue[nodeIDbyName + 'Key']),
+                                    value + _nodeValue['${nodeIDbyName}Key']),
                                 child: Focus(
                                   onFocusChange: (hasFocus) async {
                                     if (!hasFocus &&
@@ -274,7 +276,7 @@ class _dds_debugState extends State<dds_debug> {
                                       decoration: InputDecoration(
                                           border: InputBorder.none,
                                           hintText:
-                                              '请输入' + tr(value.toString()),
+                                              '请输入${tr(value.toString())}',
                                           hintStyle: listInput(context)),
                                       validator: (String? value) {
                                         return null;
@@ -372,8 +374,8 @@ class _dds_debugState extends State<dds_debug> {
                                     _startDebug();
                                   },
                                   child: const Icon(
-                                    Icons.chevron_right,
-                                    color: Color.fromRGBO(102, 102, 102, 1),
+                                    Icons.chevron_right,size: 24,
+                                        color: Color.fromRGBO(153, 153, 153, 1),
                                   ),
                                 )
                               ]),
@@ -426,7 +428,7 @@ TextStyle listTitle(context) {
 TextStyle listInput(context) {
   TextStyle titleStyle = TextStyle(
       // 文字颜色
-      color: Color.fromRGBO(153, 153, 153, 1),
+      color: Color.fromRGBO(153, 153, 153, 1),fontFamily: 'APPLE MID',
       // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
       decoration: TextDecoration.none,
       // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线

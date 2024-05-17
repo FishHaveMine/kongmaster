@@ -43,7 +43,7 @@ class _configIndexState extends State<configIndex>
 
   @override
   Widget build(BuildContext context) {
-        MediaQueryData mediaQueryData = MediaQuery.of(context);
+    MediaQueryData mediaQueryData = MediaQuery.of(context);
 
     // Get screen height in logical pixels
     double screenHeight = mediaQueryData.size.height;
@@ -53,7 +53,7 @@ class _configIndexState extends State<configIndex>
 
     // Calculate remaining height for page content
     double contentHeight = screenHeight - appBarHeight;
-    return Column( children: [
+    return Column(children: [
       Container(
           width: 375.w - 17 * 2,
           height: 60,
@@ -75,7 +75,8 @@ class _configIndexState extends State<configIndex>
                   controller: _tabController,
                   indicator: BoxDecoration(
                     border: Border.all(
-                        width: 2, color: const Color.fromRGBO(230, 230, 230, 1)),
+                        width: 2,
+                        color: const Color.fromRGBO(230, 230, 230, 1)),
                     borderRadius: const BorderRadius.all(Radius.circular(3)),
                     color: Colors.white,
                   ),
@@ -94,13 +95,16 @@ class _configIndexState extends State<configIndex>
               ),
             ),
           )),
-        Expanded(
-            child: Container(
-          width: double.infinity,
-          height: 0,
-          color: const Color.fromRGBO(243, 243, 243, 1),
-          child: widget.configBase != null && widget.configBase['productAddList'] != null ? activeIndex == 0 ? ddsModel(configBase: widget.configBase): ddsDevice(configBase: widget.configBase) : null
-        )),
+      Expanded(
+          child: Container(
+              width: double.infinity,
+              color: const Color.fromRGBO(243, 243, 243, 1),
+              child: widget.configBase != null &&
+                      widget.configBase['productAddList'] != null
+                  ? activeIndex == 0
+                      ? ddsModel(configBase: widget.configBase)
+                      : ddsDevice(configBase: widget.configBase)
+                  : null)),
     ]);
     ;
   }

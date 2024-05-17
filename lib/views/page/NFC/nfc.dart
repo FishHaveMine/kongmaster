@@ -213,7 +213,7 @@ class _NFCcardState extends State<NFCcard> {
                         label: Text("编辑"),
                         onPressed: () async {
                           var dataBack = await Get.to(nfcConfigEditForm(
-                              JsonString: json.encode((configItem))));
+                              JsonString: json.encode((configItem)),isOnLine: true,));
                           if (dataBack != null) {
                             refreshJson(json.decode(dataBack));
                           }

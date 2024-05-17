@@ -2,7 +2,7 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-09-26 09:44:41
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2023-12-11 18:24:01
+ * @LastEditTime: 2024-05-16 17:55:23
  * @FilePath: /kong_matser/lib/main.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -12,10 +12,9 @@
 import 'dart:io';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_native_splash/flutter_native_splash.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:kong/views/public/function/index.dart';
 import 'package:kong/views/welcomeHome.dart';
 import 'package:provider/provider.dart';
 import './globalData.dart';
@@ -23,14 +22,28 @@ import './router/index.dart';
 import 'views/api/MyHttpOverrides.dart';
 import './views/themes/index.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
-import 'views/page/NFC/page/ddssettting/page/svgPrint/svgDemo.dart';
 void main() async {
   
   HttpOverrides.global = MyHttpOverrides();
-  WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
-  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
+  // WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+  // FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
+
+  SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
+  // Show splash screen for 2 seconds
+  runApp(
+    SizedBox(
+      child: Image.asset(
+        'images/public/Splash.png',
+        fit: BoxFit.cover,
+      ),
+    ),
+  );
+  await Future.delayed(const Duration(seconds: 2));
   runApp(
     EasyLocalization(
         supportedLocales: const [ Locale('zh', 'CN'),Locale('en', 'US')],
@@ -73,8 +86,8 @@ class MyAppState extends State<MyAppRe> {
   @override
   void initState() {
     super.initState();
-    FlutterNativeSplash.remove();
-    loadTheBaseMsg(context);
+    // FlutterNativeSplash.remove();
+    // loadTheBaseMsg(context);
   }
   @override
   Widget build(BuildContext context) {

@@ -37,11 +37,9 @@ class deviceCard extends StatelessWidget {
                   onPressed: () {
                     //添加新的设备
                     var targetKey = typeItem['key'];
-                    print('targetKey:$targetKey');
                     var addItem = configJson['deviceTypeList'][targetKey]
                             ['baseObject']
                         .getBase();
-                    print(addItem);
                     int max = 0;
                     if (configJson['deviceTypeList'][targetKey]['list'].length >
                         0) {

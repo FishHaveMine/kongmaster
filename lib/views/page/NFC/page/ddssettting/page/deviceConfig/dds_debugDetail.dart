@@ -2,7 +2,7 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-05-05 14:11:23
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-02-26 17:59:58
+ * @LastEditTime: 2024-04-18 17:16:09
  * @FilePath: /kong_matser/lib/views/page/NFC/page/ddssettting/page/deviceConfig/index.dart
  * @Description: 设备配置页面  首先打开硬件信息配置，硬件配置完成后才能继续下一步操作
  */
@@ -238,6 +238,7 @@ class _dds_debugDetailState extends State<dds_debugDetail>
                                                   child: Text(
                                                 _tabs[0],
                                                 style: const TextStyle(
+                                                  fontFamily: 'APPLE MID',
                                                     color: Color.fromRGBO(
                                                         51, 51, 51, 1),
                                                     fontSize: 16,
@@ -288,6 +289,7 @@ class _dds_debugDetailState extends State<dds_debugDetail>
                                                   child: Text(
                                                 _tabs[1],
                                                 style: const TextStyle(
+                                                  fontFamily: 'APPLE MID',
                                                     color: Color.fromRGBO(
                                                         51, 51, 51, 1),
                                                     fontSize: 16,

@@ -2,7 +2,7 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-04-26 11:09:27
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-03-05 16:23:07
+ * @LastEditTime: 2024-05-09 17:39:13
  * @FilePath: /kong_matser/lib/views/page/NFC/page/ddssettting/inddexModel.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  * 
@@ -95,7 +95,7 @@ initAllFlowList(context) async {
   if (projectListString != null) {
     for (var projectItem in json.decode(projectListString)) {
       if (projectItem != null &&
-          projectItem['filename'].indexOf('ddsflow_') != -1 &&
+          projectItem['filename'].indexOf('Product_Model') == -1 &&
           projectItem['filename'].indexOf('.json') != -1) {
         var ddsflow = await _readFile("${projectItem['filename']}");
         allFlowList.add(
@@ -170,6 +170,7 @@ void fetchData() {
 // 初始化配置HTTPS
 void initHttps(baseUrl) {
   hostUrl = baseUrl;
+  _dio.options.connectTimeout = const Duration(seconds: 5);
   _dio.options.sendTimeout = const Duration(seconds: 10);
   _dio.options.receiveTimeout = const Duration(seconds: 10);
   _dio.options.baseUrl = baseUrl;
@@ -284,10 +285,8 @@ toGetDeviceConfig() async {
         "iscomply": false
       });
     }
-    if (kDebugMode) {
-      print(back);
-    }
     SmartDialog.dismiss();
+    print(back);
     return back;
   } catch (e) {
     SmartDialog.dismiss();
@@ -340,22 +339,8 @@ toPostDDSConfig(List<int> bin_u8_arr, context) async {
     }
   } catch (e) {
     SmartDialog.dismiss();
-    print("toPostDDSConfig error ${e}");
-    await AwesomeDialog(
-      context: context,
-      animType: AnimType.SCALE,
-      dialogType: DialogType.ERROR,
-      dismissOnTouchOutside: false,
-      body: Padding(
-        padding: const EdgeInsets.all(15),
-        child: Center(
-          child: Text('缓存配置失败:$e'),
-        ),
-      ),
-      title: '',
-      desc: '',
-      btnOkOnPress: () => {},
-    ).show();
+    await divTipConfirmDialog(context, confirmDescription: '缓存配置失败:$e');
+
     return false;
   }
 }
@@ -418,67 +403,74 @@ toSetDebug(queryParameters, context) async {
           }));
       var status = json.decode(back.data);
       if (status['status'] == 'OK') {
-        AwesomeDialog(
-          context: context,
-          animType: AnimType.SCALE,
-          dialogType: DialogType.SUCCES,
-          dismissOnTouchOutside: false,
-          body: const Padding(
-            padding: EdgeInsets.all(15),
-            child: Center(
-              child: Text('下发指令成功'),
-            ),
-          ),
-          title: '',
-          desc: '',
-          btnOkOnPress: () => {},
-        ).show();
+        divTipConfirmDialog(context, confirmDescription: '下发指令成功');
+        //  queryParameters['outofs'] = 0;
+        //   _dio.post('/debug',
+        //     data: queryParameters,
+        //     options: Options(headers: {
+        //       "Accept": "application/json",
+        //       'Authorization': "Bearer $deviceToken"
+        //   }));
+      } else {
+        divTipConfirmDialog(context, confirmDescription: '下发指令失败');
       }
       SmartDialog.dismiss();
     } catch (e) {
-      AwesomeDialog(
-        context: context,
-        animType: AnimType.SCALE,
-        dialogType: DialogType.ERROR,
-        dismissOnTouchOutside: false,
-        body: const Padding(
-          padding: EdgeInsets.all(15),
-          child: Center(
-            child: Text('下发指令失败'),
-          ),
-        ),
-        title: '',
-        desc: '',
-        btnOkOnPress: () => {},
-      ).show();
+      divTipConfirmDialog(context, confirmDescription: '下发指令失败:$e');
+      // AwesomeDialog(
+      //   context: context,
+      //   animType: AnimType.SCALE,
+      //   dialogType: DialogType.NO_HEADER,
+      //   btnOkColor: Theme.of(context).toggleableActiveColor,
+      //   btnOkText: '确认',
+      //   buttonsBorderRadius: const BorderRadius.all(
+      //     Radius.circular(8),
+      //   ),
+      //   dismissOnTouchOutside: false,
+      //   body: const Padding(
+      //     padding: EdgeInsets.fromLTRB(15, 15, 15, 0),
+      //     child: Center(
+      //       child: Text('下发指令失败'),
+      //     ),
+      //   ),
+      //   title: '',
+      //   desc: '',
+      //   btnOkOnPress: () => {},
+      // ).show();
     }
+  } else {
+    // divTipConfirmDialog(context,confirmDescription:'下发指令成功');
   }
   return back;
 }
 
 /**根据文件名创建文件 */
-createFile(fileName, data) async {
+createFile(fileName, data, {type = ''}) async {
   print('/**根据文件名创建文件 ${fileName}*/');
-  _createDir();
+  _createDir(type: type);
   if (isMockConfig) {
     fileName = fileName + "(模拟配置)";
   }
   try {
     Directory documentsDirectory = await getApplicationDocumentsDirectory();
 
-    String filepath = '${documentsDirectory.path}${Platform.pathSeparator}NFCCONFIG';
+    String filepath =
+        '${documentsDirectory.path}${Platform.pathSeparator}NFCCONFIG$type';
+    print(filepath);
     Stream fileList = Directory(filepath).list();
     var list = [];
     await for (FileSystemEntity fileSystemEntity in fileList) {
-      String fileName = fileSystemEntity.path.split('/').last.replaceAll('.json', '');
-      if(fileName == fileName) {
+      String fileName =
+          fileSystemEntity.path.split('/').last.replaceAll('.json', '');
+      if (fileName == fileName) {
         fileName = fileName + DateTime.now().millisecondsSinceEpoch.toString();
       }
     }
 
-    String path = '${documentsDirectory.path}${Platform.pathSeparator}NFCCONFIG${Platform.pathSeparator}${fileName}.json';
+    String path =
+        '${documentsDirectory.path}${Platform.pathSeparator}NFCCONFIG$type${Platform.pathSeparator}${fileName}.json';
     var file = await File(path).create(recursive: true);
-    writeFile(fileName, data);
+    writeFile(fileName, data, type: type);
   } catch (e) {
     print(e);
   }
@@ -533,9 +525,10 @@ void dirList() async {
   }
 }
 
-_createDir() async {
+_createDir({type = ''}) async {
   Directory documentsDirectory = await getApplicationDocumentsDirectory();
-  String path = '${documentsDirectory.path}${Platform.pathSeparator}NFCCONFIG';
+  String path =
+      '${documentsDirectory.path}${Platform.pathSeparator}NFCCONFIG$type';
   var dir = Directory(path);
   var exist = dir.existsSync();
   if (exist) {
@@ -547,10 +540,11 @@ _createDir() async {
 }
 
 /**写入文件 */
-writeFile(FileName, nfcMock) async {
+writeFile(FileName, nfcMock, {type = ''}) async {
   try {
     Directory documentsDirectory = await getApplicationDocumentsDirectory();
-    String path = '${documentsDirectory.path}${Platform.pathSeparator}NFCCONFIG${Platform.pathSeparator}${FileName}.json';
+    String path =
+        '${documentsDirectory.path}${Platform.pathSeparator}NFCCONFIG$type${Platform.pathSeparator}${FileName}.json';
     var file = File(path);
     String sendFileData =
         nfcMock.runtimeType == String ? nfcMock : json.encode((nfcMock));
@@ -569,17 +563,20 @@ postConfigBin(context, configBase, WebViewController controller, doNext) async {
   try {
     //生成bin_ex数组
     List<dynamic> sendDevice = [];
-    configBase['devices'].forEach((sendDeviceItem) => {
-          sendDevice.add({
-            'name': sendDeviceItem['name'],
-            'dev_name': sendDeviceItem['name'],
-            "description": sendDeviceItem['description'],
-            "dev_idx": sendDeviceItem['dev_idx'],
-            "app_idx": sendDeviceItem['app_idx'],
-            "config": sendDeviceItem['config'],
-            "json_str": sendDeviceItem['json_str'],
-          })
-        });
+    for (var sendDeviceItem in configBase['devices']) {
+      List config = List.from(sendDeviceItem['config']);
+      sendDevice.add({
+        'name': sendDeviceItem['name'],
+        'dev_name': sendDeviceItem['name'],
+        "description": sendDeviceItem['description'],
+        "dev_idx": sendDeviceItem['dev_idx'],
+        "app_idx": sendDeviceItem['app_idx'],
+        "config": config
+            .where((item) => item['value'] != -1 && item['value'] != null)
+            .toList(),
+        "json_str": sendDeviceItem['json_str'],
+      });
+    }
     String objectString = json.encode(sendDevice);
     final expression = "getbin_ex(${objectString})";
     var message;
@@ -589,21 +586,28 @@ postConfigBin(context, configBase, WebViewController controller, doNext) async {
       var backCheck = json.decode(message);
       if (!backCheck['scuccess']) {
         SmartDialog.dismiss();
-        AwesomeDialog(
-          context: context,
-          animType: AnimType.SCALE,
-          dialogType: DialogType.ERROR,
-          dismissOnTouchOutside: false,
-          body:  Padding(
-            padding: const EdgeInsets.all(15),
-            child: Center(
-              child: Text('生成数据包失败:${backCheck['msg']}'),
-            ),
-          ),
-          title: '',
-          desc: '',
-          btnOkOnPress: () => {},
-        ).show();
+        divTipConfirmDialog(context,
+            confirmDescription: '生成数据包失败:${backCheck['msg']}');
+        // AwesomeDialog(
+        //   context: context,
+        //   animType: AnimType.SCALE,
+        //   dialogType: DialogType.NO_HEADER,
+        //   btnOkColor: Theme.of(context).toggleableActiveColor,
+        //   btnOkText: '确认',
+        //   buttonsBorderRadius: const BorderRadius.all(
+        //     Radius.circular(8),
+        //   ),
+        //   dismissOnTouchOutside: false,
+        //   body: Padding(
+        //     padding: const EdgeInsets.fromLTRB(15, 15, 15, 0),
+        //     child: Center(
+        //       child: Text('生成数据包失败:${backCheck['msg']}'),
+        //     ),
+        //   ),
+        //   title: '',
+        //   desc: '',
+        //   btnOkOnPress: () => {},
+        // ).show();
         return false;
       }
     } else {
@@ -616,21 +620,27 @@ postConfigBin(context, configBase, WebViewController controller, doNext) async {
       } catch (e) {
         message = json.encode({'scuccess': false, 'bin_ex': ''});
         SmartDialog.dismiss();
-        AwesomeDialog(
-          context: context,
-          animType: AnimType.SCALE,
-          dialogType: DialogType.ERROR,
-          dismissOnTouchOutside: false,
-          body:  const Padding(
-            padding: EdgeInsets.all(15),
-            child: Center(
-              child: Text('生成数据包失败'),
-            ),
-          ),
-          title: '',
-          desc: '',
-          btnOkOnPress: () => {},
-        ).show();
+        divTipConfirmDialog(context, confirmDescription: '生成数据包失败');
+        // AwesomeDialog(
+        //   context: context,
+        //   animType: AnimType.SCALE,
+        //   dialogType: DialogType.NO_HEADER,
+        //   btnOkColor: Theme.of(context).toggleableActiveColor,
+        //   btnOkText: '确认',
+        //   buttonsBorderRadius: const BorderRadius.all(
+        //     Radius.circular(8),
+        //   ),
+        //   dismissOnTouchOutside: false,
+        //   body: const Padding(
+        //     padding: EdgeInsets.fromLTRB(15, 15, 15, 0),
+        //     child: Center(
+        //       child: Text('生成数据包失败'),
+        //     ),
+        //   ),
+        //   title: '',
+        //   desc: '',
+        //   btnOkOnPress: () => {},
+        // ).show();
         return false;
       }
     }
@@ -664,21 +674,9 @@ postConfigBin(context, configBase, WebViewController controller, doNext) async {
         //   ).show();
         // }
         if (backPost != null) {
-          await AwesomeDialog(
-            context: context,
-            animType: AnimType.SCALE,
-            dialogType: DialogType.SUCCES,
-            dismissOnTouchOutside: false,
-            body: const Padding(
-              padding: EdgeInsets.all(15),
-              child: Center(
-                child: Text('下发Bin数据成功'),
-              ),
-            ),
-            title: '',
-            desc: '',
-            btnOkOnPress: () => {postErrorTime = 0, doNext()},
-          ).show();
+          await divTipConfirmDialog(context, confirmDescription: '下发Bin数据成功');
+          postErrorTime = 0;
+          doNext();
         } else {
           print('下发bin数组 失败: ${postErrorTime}');
           await Future.delayed(const Duration(seconds: 1));
@@ -687,21 +685,8 @@ postConfigBin(context, configBase, WebViewController controller, doNext) async {
             postConfigBin(context, configBase, controller, doNext);
           } else {
             postErrorTime = 0;
-            await AwesomeDialog(
-              context: context,
-              animType: AnimType.SCALE,
-              dialogType: DialogType.ERROR,
-              dismissOnTouchOutside: false,
-              body: const Padding(
-                padding: EdgeInsets.all(15),
-                child: Center(
-                  child: Text('下发Bin数据失败，接口异常'),
-                ),
-              ),
-              title: '',
-              desc: '',
-              btnOkOnPress: () => {},
-            ).show();
+            await divTipConfirmDialog(context,
+                confirmDescription: '下发Bin数据失败，接口异常');
           }
         }
       } else {
@@ -711,21 +696,22 @@ postConfigBin(context, configBase, WebViewController controller, doNext) async {
     }
   } catch (e) {
     SmartDialog.dismiss();
-    AwesomeDialog(
-      context: context,
-      animType: AnimType.SCALE,
-      dialogType: DialogType.ERROR,
-      dismissOnTouchOutside: false,
-      body: Padding(
-        padding: const EdgeInsets.all(15),
-        child: Center(
-          child: Text('下发Bin数据失败，请重新尝试。($e)'),
-        ),
-      ),
-      title: '',
-      desc: '',
-      btnOkOnPress: () => {},
-    ).show();
+    divTipConfirmDialog(context, confirmDescription: '下发Bin数据失败，请重新尝试。($e)');
+    // AwesomeDialog(
+    //   context: context,
+    //   animType: AnimType.SCALE,
+    //   dialogType: DialogType.ERROR,
+    //   dismissOnTouchOutside: false,
+    //   body: Padding(
+    //     padding: const EdgeInsets.all(15),
+    //     child: Center(
+    //       child: Text('下发Bin数据失败，请重新尝试。($e)'),
+    //     ),
+    //   ),
+    //   title: '',
+    //   desc: '',
+    //   btnOkOnPress: () => {},
+    // ).show();
   }
 }
 
@@ -760,10 +746,15 @@ _toFinish(context, configBase, iscomply, doNext) async {
   AwesomeDialog predia = AwesomeDialog(
     context: context,
     animType: AnimType.SCALE,
-    dialogType: DialogType.INFO,
+    dialogType: DialogType.NO_HEADER,
+    btnOkColor: Theme.of(context).toggleableActiveColor,
+    btnOkText: '确认',
+    buttonsBorderRadius: const BorderRadius.all(
+      Radius.circular(8),
+    ),
     dismissOnTouchOutside: false,
     body: Padding(
-      padding: const EdgeInsets.all(15),
+      padding: const EdgeInsets.fromLTRB(15, 15, 15, 0),
       child: Center(
         child: loadingPresent(),
       ),

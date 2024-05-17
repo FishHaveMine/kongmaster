@@ -10,8 +10,9 @@ import 'package:flutter/material.dart';
 import 'package:kong/views/login.dart';
 import 'package:kong/views/page/File/index.dart';
 import 'package:kong/views/page/NFC/page/ddssettting/index.dart';
-import '../views/ddsHome.dart';
+import '../views/page/NFC/ddsHome.dart';
 import '../views/page/NFC/page/connect/connect.dart';
+import '../views/page/VRF/index.dart';
 import '../views/wukongHome.dart';
 import '../views/page/UserCenter/userCenter.dart';
 
@@ -19,6 +20,7 @@ final routesBase = {
   '/home': (context, {arguments}) => FlutterBlueApp(),
   '/login': (context, {arguments}) => loginWeb(),
   '/ddsHome': (context, {arguments}) => ddsHome(),
+  '/vrfIndexView': (context, {arguments}) => vrfHome(),
   '/nfcConfigList': (context, {arguments}) => nfcConfigList(),
   // '/NFCConnectPage': (context, {arguments}) => NFCConnectPage(),  //NFC连接页
 

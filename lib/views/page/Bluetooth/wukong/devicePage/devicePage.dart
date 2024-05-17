@@ -2,7 +2,7 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2022-10-13 10:35:31
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-03-04 15:11:34
+ * @LastEditTime: 2024-04-11 10:24:20
  * @FilePath: /kong_matser/lib/views/page/Bluetooth/wukong/devicePage/devicePage.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -51,7 +51,7 @@ class devicePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: heighSize - 180,
+      height: heighSize - 240,
       child: DefaultTabController(
         length: tabList.length,
         child: Scaffold(

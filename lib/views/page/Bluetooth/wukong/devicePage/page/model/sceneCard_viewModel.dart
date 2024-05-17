@@ -83,7 +83,7 @@ List<dynamic> checkTheDevice() {
           }
           customizedDeviceOptionsList[element['id']] = stateTextsList;
         }
-        if (element['dimmer'] != null && element['dimmer']['enable'] == true) {
+        if (element['dimmer'] != null && ( element['dimmer']['enable'] == true || element['dimmer']['enable'] == null)) {
           dimmerDeviceIDs.add(element['id']);
         }
       }
@@ -132,7 +132,7 @@ void initTheIconList() async {
   IconList = json
       .decode(manifestJson)
       .keys
-      .where((String key) => key.startsWith('images/') && key.endsWith('svg'))
+      .where((String key) => key.startsWith('images/wukongIcon/') && key.endsWith('svg'))
       .toList();
 }
 
@@ -162,6 +162,7 @@ class _iconSelectBottomState extends State<iconSelectBottom> {
   Widget build(BuildContext context) {
     return Container(
       clipBehavior: Clip.antiAlias,
+      padding: EdgeInsets.fromLTRB(0, 0, 0, 20),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.only(
@@ -187,7 +188,8 @@ class _iconSelectBottomState extends State<iconSelectBottom> {
         ),
         Divider(height: 1.0),
         Expanded(
-          child: Wrap(
+          child: SingleChildScrollView(
+            child: Wrap(
             spacing: 2, //主轴上子控件的间距
             runSpacing: 5, //交叉轴上子控件之间的间距
             children: [
@@ -207,6 +209,7 @@ class _iconSelectBottomState extends State<iconSelectBottom> {
               })
             ], //要显示的子控件集合
           ),
+          )
         ),
       ]),
     );

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
@@ -115,6 +116,9 @@ class _loginWebState extends State<loginWeb> {
          * 缓存登录信息
          */
         SmartDialog.dismiss();
+
+        await prefs.setString(
+            'kongclubeusername', 'bearer ${response.data['data']['name']}');
         await prefs.setString(
             'otaToken', 'bearer ${response.data['data']['access_token']}');
         await prefs.setString('userId', '${response.data['data']['userId']}');
@@ -130,7 +134,7 @@ class _loginWebState extends State<loginWeb> {
                 width: 180,
                 padding: const EdgeInsets.all(15),
                 decoration: BoxDecoration(
-                  color: Color.fromRGBO(0, 0, 0, 0.6),
+                  color: const Color.fromRGBO(0, 0, 0, 0.6),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 alignment: Alignment.center,
@@ -149,7 +153,9 @@ class _loginWebState extends State<loginWeb> {
         FocusScope.of(context).unfocus();
         PhoneCode.value = '';
         countTime.value = 60;
-        isPassVerity.value = false;
+        if (!response.data['msg'].contains('验证码')) {
+          isPassVerity.value = false;
+        }
         if (_timer != null) {
           _timer.cancel();
         }
@@ -162,7 +168,7 @@ class _loginWebState extends State<loginWeb> {
                 width: 180,
                 padding: const EdgeInsets.all(15),
                 decoration: BoxDecoration(
-                  color: Color.fromRGBO(0, 0, 0, 0.6),
+                  color: const Color.fromRGBO(0, 0, 0, 0.6),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 alignment: Alignment.center,
@@ -207,7 +213,7 @@ class _loginWebState extends State<loginWeb> {
               width: 180,
               padding: const EdgeInsets.all(15),
               decoration: BoxDecoration(
-                color: Color.fromRGBO(0, 0, 0, 0.6),
+                color: const Color.fromRGBO(0, 0, 0, 0.6),
                 borderRadius: BorderRadius.circular(10),
               ),
               alignment: Alignment.center,
@@ -243,18 +249,18 @@ class _loginWebState extends State<loginWeb> {
       PhoneCode.value = '';
       SmartDialog.showLoading(msg: '请求获取验证码中，请稍后');
       await prefs.setString('userId', now.millisecondsSinceEpoch.toString());
-     Dio dio = Dio();
+      Dio dio = Dio();
       dio.options
-      ..baseUrl = Api.BASE_URL
-      ..sendTimeout = const Duration(seconds: 60)
-      ..receiveTimeout = const Duration(seconds: 60)
-      ..validateStatus = (int? status) {
-        return status != null && status > 0;
-      }
-      ..headers = {
-        'Accept': 'application/json, text/plain, */*',
-        'Content-Type': 'application/json; charset=UTF-8',
-      };
+        ..baseUrl = Api.BASE_URL
+        ..sendTimeout = const Duration(seconds: 60)
+        ..receiveTimeout = const Duration(seconds: 60)
+        ..validateStatus = (int? status) {
+          return status != null && status > 0;
+        }
+        ..headers = {
+          'Accept': 'application/json, text/plain, */*',
+          'Content-Type': 'application/json; charset=UTF-8',
+        };
       await prefs.setString('userId', now.millisecondsSinceEpoch.toString());
       final response = await dio.post(Api.PHONECODE,
           data: {...send, 'sign': digest.toString().toUpperCase()});
@@ -268,7 +274,7 @@ class _loginWebState extends State<loginWeb> {
                 width: 180,
                 padding: const EdgeInsets.all(15),
                 decoration: BoxDecoration(
-                  color: Color.fromRGBO(0, 0, 0, 0.6),
+                  color: const Color.fromRGBO(0, 0, 0, 0.6),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 alignment: Alignment.center,
@@ -301,7 +307,7 @@ class _loginWebState extends State<loginWeb> {
                 width: 180,
                 padding: const EdgeInsets.all(15),
                 decoration: BoxDecoration(
-                  color: Color.fromRGBO(0, 0, 0, 0.6),
+                  color: const Color.fromRGBO(0, 0, 0, 0.6),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 alignment: Alignment.center,
@@ -316,6 +322,7 @@ class _loginWebState extends State<loginWeb> {
         isPassVerity.value = false;
       }
     } catch (e) {
+      isPassVerity.value = false;
       SmartDialog.dismiss();
       SmartDialog.show(
           builder: (_) {
@@ -324,7 +331,7 @@ class _loginWebState extends State<loginWeb> {
               width: 180,
               padding: const EdgeInsets.all(15),
               decoration: BoxDecoration(
-                color: Color.fromRGBO(0, 0, 0, 0.6),
+                color: const Color.fromRGBO(0, 0, 0, 0.6),
                 borderRadius: BorderRadius.circular(10),
               ),
               alignment: Alignment.center,
@@ -395,6 +402,7 @@ class _loginWebState extends State<loginWeb> {
                                         const EdgeInsets.fromLTRB(25, 5, 5, 5),
                                     child: Text("appTitle",
                                             style: TextStyle(
+                                                fontFamily: 'APPLE MID',
                                                 // 文字颜色
                                                 color: Theme.of(context)
                                                     .colorScheme
@@ -435,6 +443,8 @@ class _loginWebState extends State<loginWeb> {
                                 child: Text("welcome",
                                         style: TextStyle(
                                             // 文字颜色
+
+                                            fontFamily: 'APPLE MID',
                                             color: Colors.black,
                                             // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
                                             decoration: TextDecoration.none,
@@ -470,7 +480,7 @@ class _loginWebState extends State<loginWeb> {
                                       bottom: BorderSide(
                                           width: 1,
                                           color: Theme.of(context)
-                                              .backgroundColor)),
+                                              .dividerColor)),
                                 ),
                                 child: Row(children: [
                                   SizedBox(
@@ -481,6 +491,7 @@ class _loginWebState extends State<loginWeb> {
                                             width: 55.w,
                                             child: Text(tr('loginphone'),
                                                 style: TextStyle(
+                                                    fontFamily: 'APPLE MID',
                                                     // 文字颜色
                                                     color: Theme.of(context)
                                                         .indicatorColor,
@@ -566,13 +577,13 @@ class _loginWebState extends State<loginWeb> {
                               ),
                               Container(
                                 width: 325.w,
-                                margin: const EdgeInsets.fromLTRB(0, 0, 0, 40),
+                                margin: const EdgeInsets.fromLTRB(0, 0, 0, 0),
                                 decoration: BoxDecoration(
                                   border: Border(
                                       bottom: BorderSide(
                                           width: 1,
                                           color: Theme.of(context)
-                                              .backgroundColor)),
+                                              .dividerColor)),
                                 ),
                                 child: Row(
                                   children: [
@@ -582,6 +593,7 @@ class _loginWebState extends State<loginWeb> {
                                         child: Center(
                                             child: Text(tr('logincode'),
                                                 style: TextStyle(
+                                                    fontFamily: 'APPLE MID',
                                                     // 文字颜色
                                                     color: Theme.of(context)
                                                         .indicatorColor,
@@ -625,11 +637,13 @@ class _loginWebState extends State<loginWeb> {
                                                     key: ValueKey(
                                                         'isPassVerity_${isPassVerity.value}'),
                                                     focusNode: _focusNode,
+                                                    maxLength: 6,
                                                     keyboardType:
                                                         TextInputType.number,
-                                                    enabled: isPassVerity.value,
+                                                    // enabled: isPassVerity.value,
                                                     decoration: InputDecoration(
                                                       border: InputBorder.none,
+                                                      counterText: '',
                                                       // labelText: tr('logincode'),
                                                       hintText:
                                                           "${tr('self.input')}${tr('logincode')}",
@@ -652,9 +666,13 @@ class _loginWebState extends State<loginWeb> {
                                           color: Theme.of(context).dividerColor,
                                         ))),
                                     SizedBox(
-                                      width: 125.w - 1,
+                                      width: 100,
                                       height: 65,
                                       child: Center(
+                                          child: Container(
+                                        width: double.infinity,
+                                        
+                                        alignment: Alignment.centerRight,
                                         child: TextButton(
                                           child: !isPassVerity.value
                                               ? Text(
@@ -663,8 +681,10 @@ class _loginWebState extends State<loginWeb> {
                                                       fontSize: 14,
                                                       fontWeight:
                                                           FontWeight.w400,
-                                                      color: Theme.of(context)
-                                                          .focusColor),
+                                                      color: isPassPhone.value ? Theme.of(
+                                                                      context)
+                                                                  .focusColor : Color.fromRGBO(
+                                                          15, 17, 28, 0.5)),
                                                 ).tr()
                                               : countTime.value > 0
                                                   ? Text(
@@ -682,9 +702,10 @@ class _loginWebState extends State<loginWeb> {
                                                               fontWeight:
                                                                   FontWeight
                                                                       .w400,
-                                                              color: Theme.of(
+                                                              color: isPassPhone.value ? Theme.of(
                                                                       context)
-                                                                  .focusColor))
+                                                                  .focusColor : Color.fromRGBO(
+                                                          15, 17, 28, 0.5)))
                                                       .tr(),
                                           onPressed: () async {
                                             if (isPassVerity.value) {
@@ -692,9 +713,11 @@ class _loginWebState extends State<loginWeb> {
                                                 sendTheCode();
                                               }
                                             } else {
-                                                 if (_formKey.currentState!.validate()) {
-                                        _formKey.currentState?.save();
-                                                if(!isPhoneNumber(UserName.value)) {
+                                              if (_formKey.currentState!
+                                                  .validate()) {
+                                                _formKey.currentState?.save();
+                                                if (!isPhoneNumber(
+                                                    UserName.value)) {
                                                   return;
                                                 }
                                                 bool? value = await showConfirm(
@@ -715,12 +738,9 @@ class _loginWebState extends State<loginWeb> {
                                                                   .all(15),
                                                           decoration:
                                                               BoxDecoration(
-                                                            color:
-                                                                Color.fromRGBO(
-                                                                    0,
-                                                                    0,
-                                                                    0,
-                                                                    0.6),
+                                                            color: const Color
+                                                                    .fromRGBO(
+                                                                0, 0, 0, 0.6),
                                                             borderRadius:
                                                                 BorderRadius
                                                                     .circular(
@@ -744,19 +764,18 @@ class _loginWebState extends State<loginWeb> {
                                                           SmartAnimationType
                                                               .fade);
                                                 }
-                                                 }
-                                              
+                                              }
                                             }
                                           },
                                         ),
-                                      ),
+                                      )),
                                     ),
                                   ],
                                 ),
                               ),
                               Container(
                                 width: 325.w,
-                                margin: const EdgeInsets.fromLTRB(0, 0, 0, 0),
+                                margin: const EdgeInsets.fromLTRB(0, 0, 0, 16),
                                 decoration: BoxDecoration(
                                   border: Border(
                                       bottom: BorderSide(
@@ -765,6 +784,8 @@ class _loginWebState extends State<loginWeb> {
                                               .backgroundColor)),
                                 ),
                                 child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     // SizedBox(
                                     //   width: 55.w,
@@ -783,7 +804,7 @@ class _loginWebState extends State<loginWeb> {
                                     //         ))),
                                     SizedBox(
                                       // width: 120,
-                                      height: 65,
+                                      // height: 65,
                                       child: Center(
                                         child: TextButton(
                                           child: Text(
@@ -814,28 +835,28 @@ class _loginWebState extends State<loginWeb> {
                                         ),
                                       ),
                                     ),
-                                    // SizedBox(
-                                    //   width: 125.w - 1,
-                                    //   height: 65,
-                                    //   child: Center(
-                                    //     child: TextButton(
-                                    //       child: Text(
-                                    //         "账号密码登录",
-                                    //         style: TextStyle(
-                                    //             fontSize: 14,
-                                    //             fontWeight: FontWeight.w400,
-                                    //             color: Theme.of(context)
-                                    //                 .focusColor),
-                                    //       ).tr(),
-                                    //       onPressed: () async {
-                                    //         User.value = '';
-                                    //         Pass.value = '';
-                                    //         isUsingPassWord.value =
-                                    //             !isUsingPassWord.value;
-                                    //       },
-                                    //     ),
-                                    //   ),
-                                    // ),
+                                    if (!Platform.isAndroid) SizedBox(
+                                      // width: 125.w - 1,
+                                      // height: 65,
+                                      child: Center(
+                                        child: TextButton(
+                                          child: Text(
+                                            "账号密码登录",
+                                            style: TextStyle(
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w400,
+                                                color: Theme.of(context)
+                                                    .focusColor),
+                                          ).tr(),
+                                          onPressed: () async {
+                                            User.value = '';
+                                            Pass.value = '';
+                                            isUsingPassWord.value =
+                                                !isUsingPassWord.value;
+                                          },
+                                        ),
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -845,7 +866,7 @@ class _loginWebState extends State<loginWeb> {
                                   style: ElevatedButton.styleFrom(
                                       backgroundColor:
                                           PhoneCode.value.isNotEmpty &&
-                                                  checkboxSelected.value
+                                                  checkboxSelected.value && isPassVerity.value
                                               ? Theme.of(context)
                                                   .colorScheme
                                                   .secondary
@@ -864,7 +885,7 @@ class _loginWebState extends State<loginWeb> {
                                             Pass.value.isNotEmpty &&
                                             checkboxSelected.value &&
                                             !isPassVerity.value)) {
-                                      isPassVerity.value = false;
+                                      // isPassVerity.value = false;
                                       toLogin();
                                     } else {
                                       FocusScopeNode currentFocus =
@@ -881,7 +902,7 @@ class _loginWebState extends State<loginWeb> {
                                               width: 180,
                                               padding: const EdgeInsets.all(15),
                                               decoration: BoxDecoration(
-                                                color: Color.fromRGBO(
+                                                color: const Color.fromRGBO(
                                                     0, 0, 0, 0.6),
                                                 borderRadius:
                                                     BorderRadius.circular(10),
@@ -945,7 +966,7 @@ class _loginWebState extends State<loginWeb> {
                                                 fontSize: 12),
                                             children: [
                                               TextSpan(
-                                                text: tr("loginNeed1"),
+                                                text: tr("loginNeed2"),
                                                 recognizer:
                                                     _registProtocolRecognizer
                                                       ..onTap = () async {
@@ -965,7 +986,7 @@ class _loginWebState extends State<loginWeb> {
                                                     color: Colors.black),
                                               ),
                                               TextSpan(
-                                                text: tr("loginNeed2"),
+                                                text: tr("loginNeed1"),
                                                 recognizer:
                                                     _privacyProtocolRecognizer
                                                       ..onTap = () async {
@@ -1003,6 +1024,7 @@ class _loginWebState extends State<loginWeb> {
                                         const EdgeInsets.fromLTRB(25, 5, 5, 5),
                                     child: Text("appTitle",
                                             style: TextStyle(
+                                                fontFamily: 'APPLE MID',
                                                 // 文字颜色
                                                 color: Theme.of(context)
                                                     .colorScheme
@@ -1042,6 +1064,7 @@ class _loginWebState extends State<loginWeb> {
                                     const EdgeInsets.fromLTRB(0, 40, 0, 40),
                                 child: Text("welcome",
                                         style: TextStyle(
+                                            fontFamily: 'APPLE MID',
                                             // 文字颜色
                                             color: Colors.black,
                                             // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
@@ -1078,7 +1101,7 @@ class _loginWebState extends State<loginWeb> {
                                       bottom: BorderSide(
                                           width: 1,
                                           color: Theme.of(context)
-                                              .backgroundColor)),
+                                              .dividerColor)),
                                 ),
                                 child: Row(children: [
                                   SizedBox(
@@ -1089,6 +1112,7 @@ class _loginWebState extends State<loginWeb> {
                                             width: 55.w,
                                             child: Text(tr('loginusername'),
                                                 style: TextStyle(
+                                                    fontFamily: 'APPLE MID',
                                                     // 文字颜色
                                                     color: Theme.of(context)
                                                         .indicatorColor,
@@ -1155,7 +1179,7 @@ class _loginWebState extends State<loginWeb> {
                                       bottom: BorderSide(
                                           width: 1,
                                           color: Theme.of(context)
-                                              .backgroundColor)),
+                                              .dividerColor)),
                                 ),
                                 child: Row(children: [
                                   SizedBox(
@@ -1166,6 +1190,7 @@ class _loginWebState extends State<loginWeb> {
                                             width: 55.w,
                                             child: Text(tr('loginpassword'),
                                                 style: TextStyle(
+                                                    fontFamily: 'APPLE MID',
                                                     // 文字颜色
                                                     color: Theme.of(context)
                                                         .indicatorColor,
@@ -1228,7 +1253,7 @@ class _loginWebState extends State<loginWeb> {
                               ),
                               Container(
                                 width: 325.w,
-                                margin: const EdgeInsets.fromLTRB(0, 0, 0, 0),
+                                margin: const EdgeInsets.fromLTRB(0, 0, 0, 16),
                                 decoration: BoxDecoration(
                                   border: Border(
                                       bottom: BorderSide(
@@ -1237,73 +1262,51 @@ class _loginWebState extends State<loginWeb> {
                                               .backgroundColor)),
                                 ),
                                 child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     SizedBox(
-                                      width: 55.w,
-                                      height: 65,
-                                    ),
-                                    Expanded(
-                                        child: SizedBox(
-                                            height: 65,
-                                            child: Center(
-                                              child: Padding(
-                                                padding:
-                                                    const EdgeInsets.fromLTRB(
-                                                        24, 0, 0, 0),
-                                                child: Container(),
-                                              ),
-                                            ))),
-                                    SizedBox(
-                                      width: 60,
-                                      height: 65,
-                                      child: Center(
-                                        child: TextButton(
-                                          child: Text(
-                                            "注册",
-                                            style: TextStyle(
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w400,
-                                                color: Theme.of(context)
-                                                    .focusColor),
-                                          ).tr(),
-                                          onPressed: () async {
-                                            var phoneBack =
-                                                await Get.to(registerWeb(
-                                              loginPhone: UserName.value,
-                                            ));
-                                            if (phoneBack != null) {
-                                              isPassPhone.value =
-                                                  validatePhone(phoneBack) ==
-                                                      null;
-                                              UserName.value = phoneBack;
-                                              isUsingPassWord.value = false;
-                                              setState(() {
-                                                KeyID =
-                                                    DateTime.now().toString();
-                                              });
-                                            }
-                                          },
-                                        ),
+                                      child: TextButton(
+                                        child: Text(
+                                          "userRegister",
+                                          style: TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w400,
+                                              color:
+                                                  Theme.of(context).focusColor),
+                                        ).tr(),
+                                        onPressed: () async {
+                                          var phoneBack =
+                                              await Get.to(registerWeb(
+                                            loginPhone: UserName.value,
+                                          ));
+                                          if (phoneBack != null) {
+                                            isPassPhone.value =
+                                                validatePhone(phoneBack) ==
+                                                    null;
+                                            UserName.value = phoneBack;
+                                            isUsingPassWord.value = false;
+                                            setState(() {
+                                              KeyID = DateTime.now().toString();
+                                            });
+                                          }
+                                        },
                                       ),
                                     ),
                                     SizedBox(
-                                      width: 125.w - 1,
-                                      height: 65,
-                                      child: Center(
-                                        child: TextButton(
-                                          child: Text(
-                                            "手机验证码登录",
-                                            style: TextStyle(
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w400,
-                                                color: Theme.of(context)
-                                                    .focusColor),
-                                          ).tr(),
-                                          onPressed: () async {
-                                            isUsingPassWord.value =
-                                                !isUsingPassWord.value;
-                                          },
-                                        ),
+                                      child: TextButton(
+                                        child: Text(
+                                          "手机验证码登录",
+                                          style: TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w400,
+                                              color:
+                                                  Theme.of(context).focusColor),
+                                        ).tr(),
+                                        onPressed: () async {
+                                          isUsingPassWord.value =
+                                              !isUsingPassWord.value;
+                                        },
                                       ),
                                     ),
                                   ],
@@ -1421,7 +1424,6 @@ class _loginWebState extends State<loginWeb> {
 }
 
 Future<bool?> showConfirm(context, tip) async {
-
   return await showDialog<bool>(
     context: context,
     barrierDismissible: false, // user must tap button!
@@ -1557,7 +1559,7 @@ class userProtocolPage extends StatelessWidget {
               ),
               child: Column(
                 children: [
-                  Text(showType == 0 ? 'loginNeed1' : 'loginNeed2',
+                  Text(showType == 0 ? 'loginNeed2' : 'loginNeed1',
                           style: const TextStyle(
                               fontSize: 16, fontWeight: FontWeight.bold))
                       .tr(),
@@ -1606,13 +1608,13 @@ class userProtocolPage extends StatelessWidget {
                               child: RichText(
                             //必传文本
                             text: TextSpan(
-                                text: tr("loginTip4"),
+                                text: tr("loginTip3"),
                                 style: const TextStyle(color: Colors.grey),
                                 //手势监听
                                 // recognizer: ,
                                 children: [
                                   TextSpan(
-                                    text: tr("loginNeed1"),
+                                    text: tr("loginNeed2"),
                                     style: TextStyle(
                                         fontWeight: FontWeight.w500,
                                         color: Theme.of(context).focusColor),
@@ -1622,7 +1624,7 @@ class userProtocolPage extends StatelessWidget {
                                     style: const TextStyle(color: Colors.grey),
                                   ),
                                   TextSpan(
-                                    text: tr("loginNeed2"),
+                                    text: tr("loginNeed1"),
                                     style: TextStyle(
                                         fontWeight: FontWeight.w500,
                                         color: Theme.of(context).focusColor),

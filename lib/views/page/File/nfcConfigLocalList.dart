@@ -26,8 +26,11 @@ class nfcLocalConfigListWidget extends StatefulWidget {
   nfcLocalConfigListWidget(
       {super.key,
       required this.streamController,
-      required this.isSelectImport});
+      required this.isSelectImport,
+      required this.deviceType});
   StreamController streamController;
+
+  String deviceType = ''; //设备类型  VRF DDS 等
   bool isSelectImport = false; //是否导入模式
   @override
   State<nfcLocalConfigListWidget> createState() =>
@@ -136,7 +139,7 @@ class nfcLocalConfigListWidgetState extends State<nfcLocalConfigListWidget> {
     try {
       documentsDirectory = await getApplicationDocumentsDirectory();
       String path =
-          '${documentsDirectory.path}${Platform.pathSeparator}NFCCONFIG${Platform.pathSeparator}${fileName}.json';
+          '${documentsDirectory.path}${Platform.pathSeparator}NFCCONFIG${widget.deviceType}${Platform.pathSeparator}${fileName}.json';
       var file = await File(path).create(recursive: true);
       _writeFile(fileName);
     } catch (e) {}
@@ -147,7 +150,7 @@ class nfcLocalConfigListWidgetState extends State<nfcLocalConfigListWidget> {
     try {
       documentsDirectory = await getApplicationDocumentsDirectory();
       String path =
-          '${documentsDirectory.path}${Platform.pathSeparator}NFCCONFIG${Platform.pathSeparator}${FileName}.json';
+          '${documentsDirectory.path}${Platform.pathSeparator}NFCCONFIG${widget.deviceType}${Platform.pathSeparator}${FileName}.json';
       var file = File(path);
       String sendFileData = json.encode((nfcMock));
       if (file.existsSync()) {
@@ -161,7 +164,7 @@ class nfcLocalConfigListWidgetState extends State<nfcLocalConfigListWidget> {
   _createDir() async {
     documentsDirectory = await getApplicationDocumentsDirectory();
     String path =
-        '${documentsDirectory.path}${Platform.pathSeparator}NFCCONFIG';
+        '${documentsDirectory.path}${Platform.pathSeparator}NFCCONFIG${widget.deviceType}';
     var dir = Directory(path);
     var exist = dir.existsSync();
     if (exist) {
@@ -176,7 +179,7 @@ class nfcLocalConfigListWidgetState extends State<nfcLocalConfigListWidget> {
   _dirList() async {
     documentsDirectory = await getApplicationDocumentsDirectory();
     String path =
-        '${documentsDirectory.path}${Platform.pathSeparator}NFCCONFIG';
+        '${documentsDirectory.path}${Platform.pathSeparator}NFCCONFIG${widget.deviceType}';
     Stream fileList = Directory(path).list();
     var list = [];
     await for (FileSystemEntity fileSystemEntity in fileList) {
@@ -191,7 +194,7 @@ class nfcLocalConfigListWidgetState extends State<nfcLocalConfigListWidget> {
     try {
       documentsDirectory = await getApplicationDocumentsDirectory();
       String path =
-          '${documentsDirectory.path}${Platform.pathSeparator}NFCCONFIG${Platform.pathSeparator}${FileName}';
+          '${documentsDirectory.path}${Platform.pathSeparator}NFCCONFIG${widget.deviceType}${Platform.pathSeparator}${FileName}';
       var file = File(path);
       if (file.existsSync()) {
         file.delete();
@@ -362,7 +365,7 @@ class nfcLocalConfigListWidgetState extends State<nfcLocalConfigListWidget> {
   _readFile(FileName) async {
     documentsDirectory = await getApplicationDocumentsDirectory();
     String path =
-        '${documentsDirectory.path}${Platform.pathSeparator}NFCCONFIG${Platform.pathSeparator}${FileName}';
+        '${documentsDirectory.path}${Platform.pathSeparator}NFCCONFIG${widget.deviceType}${Platform.pathSeparator}${FileName}';
     ;
     var file = File(path);
     if (file.existsSync()) {
@@ -373,7 +376,7 @@ class nfcLocalConfigListWidgetState extends State<nfcLocalConfigListWidget> {
       });
       var send = json.decode(Code);
       var dataBack =
-          await Get.to(nfcConfigEditForm(JsonString: json.encode((send))));
+          await Get.to(nfcConfigEditForm(JsonString: json.encode((send)),isOnLine: true,));
     }
   }
 
@@ -539,7 +542,7 @@ class nfcLocalConfigListWidgetState extends State<nfcLocalConfigListWidget> {
         //     filename: configList[indexKey]['fileName']);
         documentsDirectory = await getApplicationDocumentsDirectory();
         String path =
-            '${documentsDirectory.path}${Platform.pathSeparator}NFCCONFIG${Platform.pathSeparator}${configList[indexKey]['fileName']}';
+            '${documentsDirectory.path}${Platform.pathSeparator}NFCCONFIG${widget.deviceType}${Platform.pathSeparator}${configList[indexKey]['fileName']}';
         ;
         var file = File(path);
         if (file.existsSync()) {
@@ -567,7 +570,7 @@ class nfcLocalConfigListWidgetState extends State<nfcLocalConfigListWidget> {
       String fileName = result.files.single.name.contains('.text') ?  result.files.single.name.replaceAll(RegExp(r'.text'), '.json') : result.files.single.name;
       documentsDirectory = await getApplicationDocumentsDirectory();
       String path =
-              '${documentsDirectory.path}${Platform.pathSeparator}NFCCONFIG${Platform.pathSeparator}';
+              '${documentsDirectory.path}${Platform.pathSeparator}NFCCONFIG${widget.deviceType}${Platform.pathSeparator}';
       File newFile = File('${path}/$fileName');
       await newFile.writeAsBytes(file.readAsBytesSync(), flush: true);
       _dirList();

@@ -409,7 +409,7 @@ class _resetPwState extends State<resetPw> {
                                   bottom: BorderSide(
                                       width: 1,
                                       color:
-                                          Theme.of(context).backgroundColor)),
+                                          Theme.of(context).dividerColor)),
                             ),
                             child: Row(children: [
                               SizedBox(
@@ -419,7 +419,7 @@ class _resetPwState extends State<resetPw> {
                                     child: SizedBox(
                                         width: 75,
                                         child: Text(tr('loginphone'),
-                                            style: TextStyle(
+                                            style: TextStyle(fontFamily: 'APPLE MID',
                                                 // 文字颜色
                                                 color: Theme.of(context)
                                                     .indicatorColor,
@@ -489,7 +489,7 @@ class _resetPwState extends State<resetPw> {
                                   bottom: BorderSide(
                                       width: 1,
                                       color:
-                                          Theme.of(context).backgroundColor)),
+                                          Theme.of(context).dividerColor)),
                             ),
                             child: Row(children: [
                               SizedBox(
@@ -499,7 +499,7 @@ class _resetPwState extends State<resetPw> {
                                     child: SizedBox(
                                         width: 75,
                                         child: Text(tr('loginpassword'),
-                                            style: TextStyle(
+                                            style: TextStyle(fontFamily: 'APPLE MID',
                                                 // 文字颜色
                                                 color: Theme.of(context)
                                                     .indicatorColor,
@@ -570,7 +570,7 @@ class _resetPwState extends State<resetPw> {
                                   bottom: BorderSide(
                                       width: 1,
                                       color:
-                                          Theme.of(context).backgroundColor)),
+                                          Theme.of(context).dividerColor)),
                             ),
                             child: Row(children: [
                               SizedBox(
@@ -580,7 +580,7 @@ class _resetPwState extends State<resetPw> {
                                     child: SizedBox(
                                         width: 75,
                                         child: Text(tr('loginpasswordcheck'),
-                                            style: TextStyle(
+                                            style: TextStyle(fontFamily: 'APPLE MID',
                                                 // 文字颜色
                                                 color: Theme.of(context)
                                                     .indicatorColor,
@@ -643,7 +643,7 @@ class _resetPwState extends State<resetPw> {
                                   bottom: BorderSide(
                                       width: 1,
                                       color:
-                                          Theme.of(context).backgroundColor)),
+                                          Theme.of(context).dividerColor)),
                             ),
                             child: Row(
                               children: [
@@ -656,6 +656,7 @@ class _resetPwState extends State<resetPw> {
                                       child: Text(tr('logincode'),
                                           style: TextStyle(
                                               // 文字颜色
+                                              fontFamily: 'APPLE MID',
                                               color: Theme.of(context)
                                                   .indicatorColor,
                                               // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
@@ -701,6 +702,7 @@ class _resetPwState extends State<resetPw> {
                                                 decoration: InputDecoration(
                                                   border: InputBorder.none,
                                                   // labelText: tr('logincode'),
+                                                  hintStyle: const TextStyle(color: Color.fromRGBO(169, 169, 169, 1),),
                                                   hintText:
                                                       "${tr('self.input')}${tr('logincode')}",
                                                 ),
@@ -722,7 +724,7 @@ class _resetPwState extends State<resetPw> {
                                       color: Theme.of(context).dividerColor,
                                     ))),
                                 SizedBox(
-                                  width: 125.w - 1,
+                                  width: 105.w - 1,
                                   height: 65,
                                   child: Center(
                                     child: TextButton(
@@ -732,8 +734,10 @@ class _resetPwState extends State<resetPw> {
                                               style: TextStyle(
                                                   fontSize: 14,
                                                   fontWeight: FontWeight.w400,
-                                                  color: Theme.of(context)
-                                                      .focusColor),
+                                                    color: isPassPhone.value ? Theme.of(
+                                                                      context)
+                                                                  .focusColor : Color.fromRGBO(
+                                                          15, 17, 28, 0.5)),
                                             ).tr()
                                           : countTime.value > 0
                                               ? Text(

@@ -1,15 +1,16 @@
 import 'dart:convert';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_nfc_kit/flutter_nfc_kit.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:kong/views/page/NFC/page/connect/connectModel.dart';
 import 'package:kong/views/page/NFC/page/connect/unit.dart';
 
 import '../../nfcConfig/nfcConfigForm.dart';
 import 'connect.dart';
-
 
 String iosOnly_nfcBackConfig = '';
 bool iosOnly_isWriteFinsh = false;
@@ -27,8 +28,8 @@ initiosStatus() {
   NFCConnectPageState.reset();
 }
 
-Future<void> iosOnlyReadSensorios(context,isAutoComply) async {
-  if(ErrorTime == 100) {
+Future<void> iosOnlyReadSensorios(context, isAutoComply) async {
+  if (ErrorTime == 100) {
     return;
   }
   if (iosOnly_getConfigTime > 10) {
@@ -39,16 +40,18 @@ Future<void> iosOnlyReadSensorios(context,isAutoComply) async {
   try {
     String backString = '';
     if (iosOnly_nfcBackConfig == '') {
-      await FlutterNfcKit.poll(iosAlertMessage: "开始读取配置");
+      await FlutterNfcKit.poll(
+          iosAlertMessage: "开始读取配置", timeout: const Duration(seconds: 5));
       Uint8List back = await iosOnly_Ultra_ReadAll();
       backString = iosOnly_NFC_data_read(back);
       iosOnly_nfcBackConfig = backString;
-      FlutterNfcKit.finish(iosAlertMessage: '读取成功');
+
       try {
         var data = json.decode(backString);
         String model = data['model'] ?? '';
 
         if (!toReadTheSensorType.contains(model)) {
+          FlutterNfcKit.finish(iosAlertMessage: '读取成功');
           if (isAutoComply) {
             data['eth']['dhcp'] = 0;
             data['wifi']['on'] = 1;
@@ -78,7 +81,7 @@ Future<void> iosOnlyReadSensorios(context,isAutoComply) async {
                 await Future.delayed(const Duration(seconds: 1), () {
                   print('获取环境值间隔');
                 });
-                await iosOnlyReadSensorios(context,isAutoComply);
+                await iosOnlyReadSensorios(context, isAutoComply);
               } else {
                 initiosStatus();
                 await FlutterNfcKit.finish(iosErrorMessage: "写入失败");
@@ -90,26 +93,33 @@ Future<void> iosOnlyReadSensorios(context,isAutoComply) async {
           } else {
             await FlutterNfcKit.finish(iosAlertMessage: "获取配置成功");
             NFCConnectPageState.reset();
-            var dataBack = await Get.to(nfcConfigEditForm(JsonString: backString));
+            var dataBack = await Get.to(nfcConfigEditForm(
+              JsonString: backString,
+              isOnLine: true,
+            ));
             if (dataBack != null) {
               NFCConnectPageState.connectStatus.value = 7;
               iosOnlytryToWirteJsonTime = 0;
-              iosOnlytryToWirteJson(dataBack,context);
+              iosOnlytryToWirteJson(dataBack, context);
             }
           }
           return;
-        }
-      } catch (e) {
+        } else {
+          await Future.delayed(const Duration(seconds: 1), () {});
 
-      }
+          await FlutterNfcKit.finish(iosAlertMessage: '读取成功，等待获取环境值');
+          SmartDialog.showLoading(msg: tr("loading"));
+          await Future.delayed(const Duration(seconds: 4), () {
+            SmartDialog.dismiss();
+          });
+        }
+      } catch (e) {}
     } else {
       backString = iosOnly_nfcBackConfig;
     }
 
-    await Future.delayed(const Duration(seconds: 1), () {});
-
     if (!iosOnly_isWriteFinsh) {
-      await FlutterNfcKit.poll(iosAlertMessage: "开始写入配置");
+      await FlutterNfcKit.poll(iosAlertMessage: "开始更新设备配置",timeout: const Duration(seconds: 2));
       var data = json.decode(backString);
       // 获取当前时间对象
       DateTime now = DateTime.now();
@@ -133,30 +143,46 @@ Future<void> iosOnlyReadSensorios(context,isAutoComply) async {
 
       String send = json.encode(data);
       iosOnly_isWriteFinsh = await iosOnly_toCompletedWriteTheJSON(send);
-      FlutterNfcKit.finish(iosAlertMessage: '写入成功');
-      await Future.delayed(const Duration(seconds: 1), () {
+      print('iosOnly_isWriteFinsh: $iosOnly_isWriteFinsh');
+      if (iosOnly_isWriteFinsh) {
+        FlutterNfcKit.finish(iosAlertMessage: '写入成功');
+      } else {
+        iosOnly_getConfigTime++;
+        FlutterNfcKit.finish(iosAlertMessage: '写入失败');
+        SmartDialog.showLoading(msg: tr("loading"));
+        await Future.delayed(const Duration(seconds: 2), () {
+          SmartDialog.dismiss();
+        });
+        await iosOnlyReadSensorios(context, isAutoComply);
+      }
+      await Future.delayed(const Duration(seconds: 2), () {
         print('写入成功间隔');
       });
     }
 
-    await FlutterNfcKit.poll(iosAlertMessage: "开始获取环境值");
+    await FlutterNfcKit.poll(iosAlertMessage: "开始获取环境值",timeout: const Duration(seconds: 1));
     Uint8List back = await iosOnly_Ultra_ReadAll();
     String tillNowString = iosOnly_NFC_data_read(back);
     var tillNowdata = json.decode(tillNowString);
-    if (tillNowdata['uptime'].toString() != iosOnly_sendUptime || tillNowdata['upflag'].toString()  != iosOnly_upflag) {
+    if (tillNowdata['uptime'].toString() != iosOnly_sendUptime ||
+        tillNowdata['upflag'].toString() != iosOnly_upflag) {
+      await Future.delayed(const Duration(seconds: 1), () {
+       
+      });
       FlutterNfcKit.finish(iosAlertMessage: '获取环境值成功');
-      iosEditConfig(tillNowdata,context);
+      iosEditConfig(tillNowdata, context);
+      return;
     } else {
       if (iosOnly_getConfigTime < 10) {
         iosOnly_getConfigTime++;
         FlutterNfcKit.finish(iosAlertMessage: '尚未获取带环境值');
-        await Future.delayed(const Duration(seconds: 1), () {
+        await Future.delayed(const Duration(seconds: 2), () {
           print('获取环境值间隔');
         });
-        await iosOnlyReadSensorios(context,isAutoComply);
+        await iosOnlyReadSensorios(context, isAutoComply);
       } else {
         FlutterNfcKit.finish();
-        iosEditConfig(tillNowdata,context);
+        iosEditConfig(tillNowdata, context);
       }
     }
   } catch (e) {
@@ -165,36 +191,48 @@ Future<void> iosOnlyReadSensorios(context,isAutoComply) async {
     await Future.delayed(const Duration(seconds: 1), () {
       print('One second has passed.'); // Prints after 1 second.
     });
-    await iosOnlyReadSensorios(context,isAutoComply);
+    await iosOnlyReadSensorios(context, isAutoComply);
   }
 }
 
 int iosOnlytryToWirteJsonTime = 0;
 
-iosEditConfig(finallyData,context) async {
+iosEditConfig(finallyData, context) async {
+  ErrorTime = 100;
   finallyData['WR'] = 1;
-  var dataBack = await Get.to(nfcConfigEditForm(JsonString: json.encode(finallyData)));
+  var dataBack = await Get.to(nfcConfigEditForm(
+    JsonString: json.encode(finallyData),
+    isOnLine: iosOnly_getConfigTime < 10,
+  ));
   if (dataBack != null) {
     NFCConnectPageState.connectStatus.value = 7;
     iosOnlytryToWirteJsonTime = 0;
-    iosOnlytryToWirteJson(dataBack,context);
+    iosOnlytryToWirteJson(dataBack, context);
   }
 }
 
-
-iosOnlytryToWirteJson(send,context) async {
-  await FlutterNfcKit.poll(iosMultipleTagMessage: "请将手机靠近设备",iosAlertMessage: "开始写入配置");
+String needSend = '';
+iosOnlytryToWirteJsonRe(context) async {
+  iosOnlytryToWirteJson(needSend,context);
+}
+iosOnlytryToWirteJson(send, context) async {
+  needSend = send;
+  SmartDialog.showLoading(msg: tr("nfclogining"));
+  await Future.delayed(const Duration(seconds: 2), () {
+    SmartDialog.dismiss();
+  });
+  await FlutterNfcKit.poll(
+      iosMultipleTagMessage: "请将手机靠近设备", iosAlertMessage: "开始写入配置");
   bool isWriteFinsh = false;
   if (send != '') {
     isWriteFinsh = await iosOnly_toCompletedWriteTheJSON(send);
     if (!isWriteFinsh) {
       try {
-        if(iosOnlytryToWirteJsonTime < 10)
-        {
+        if (iosOnlytryToWirteJsonTime < 10) {
           iosOnlytryToWirteJsonTime++;
           FlutterNfcKit.finish();
           await Future.delayed(const Duration(seconds: 1), () {});
-          await iosOnlytryToWirteJson(send,context);
+          await iosOnlytryToWirteJson(send, context);
         } else {
           await FlutterNfcKit.finish(iosAlertMessage: "更新配置失败");
         }
@@ -209,7 +247,6 @@ iosOnlytryToWirteJson(send,context) async {
     }
   }
 }
-
 
 // ignore: non_constant_identifier_names
 String TimeCheck(value) {
@@ -299,8 +336,7 @@ Uint8List iosOnly_NFC_data_write(Uint8List arr) {
   int TNFLen = 1;
   int RecordTypeLen = 1;
   int payloadLen = payloadLenBytes > 254 ? 4 : 1;
-  int allDataLen =
-      TNFLen + RecordTypeLen + payloadLen + 1 + payloadLenBytes;
+  int allDataLen = TNFLen + RecordTypeLen + payloadLen + 1 + payloadLenBytes;
 
   int sr = arr.length > 254 ? 1 : 0;
   if (arr.length > 254) {

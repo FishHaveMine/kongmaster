@@ -99,7 +99,7 @@ class _ddsModelstate extends State<ddsModel> {
         ? {
             'modelLabel': '--',
             'modelname': '--',
-            'description': '模块' + (productAddList.length + 1).toString(),
+            'description': '模块${productAddList.length + 1}',
             'address': productAddList.length,
             'property': {},
             "tag": [],
@@ -200,12 +200,13 @@ class _ddsModelstate extends State<ddsModel> {
                         ],
                       ),
                     ),
-                    const Divider(height: 1.0),
+                    Divider(height: 1.0,
+                                  color: Color.fromARGB(46, 0, 0, 0)),
                     SizedBox(
                       height: 250,
                       child: SingleChildScrollView(
                           child: Container(
-                        key: ValueKey('productAddList' + item.toString()),
+                        key: ValueKey('productAddList$item'),
                         padding: const EdgeInsets.all(25.0),
                         child: Form(
                           key: _formKey,
@@ -213,34 +214,38 @@ class _ddsModelstate extends State<ddsModel> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
-
-                                 Padding(
-                                    padding:
-                                        const EdgeInsets.fromLTRB(0, 0, 0, 15),
-                                    child: Column(
-                                      crossAxisAlignment:CrossAxisAlignment.start,
-                                      children: [
-                                        Text(tr('ddsModelSetting')),
-                                        const SizedBox(height: 12,),
-                              MyDropdownButtonFormField(
-                                // isDisable:
-                                //     editItem['modelname'] == mainMode,
-                                optionsList: modelOp,
-                                initValue: editItem['modelname'],
-                                changeCallBack: (value) => {
-                                  if (value != null)
-                                    {
-                                      editItem['modelname'] = value,
-                                      editItem['modelLabel'] = value,
-                                      editItem['property'] =
-                                          propertyMap[value]['property'],
-                                      editItem['tag'] =
-                                          propertyMap[value]['tag']
-                                    }
-                                },
-                                title: '',
-                                ),],
-                                    )),
+                              Padding(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(0, 0, 0, 15),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(tr('ddsModelSetting')),
+                                      const SizedBox(
+                                        height: 12,
+                                      ),
+                                      MyDropdownButtonFormField(
+                                        // isDisable:
+                                        //     editItem['modelname'] == mainMode,
+                                        optionsList: modelOp,
+                                        initValue: editItem['modelname'],
+                                        changeCallBack: (value) => {
+                                          if (value != null)
+                                            {
+                                              editItem['modelname'] = value,
+                                              editItem['modelLabel'] = value,
+                                              editItem['property'] =
+                                                  propertyMap[value]
+                                                      ['property'],
+                                              editItem['tag'] =
+                                                  propertyMap[value]['tag']
+                                            }
+                                        },
+                                        title: '',
+                                      ),
+                                    ],
+                                  )),
                               // Padding(
                               //     padding:
                               //         const EdgeInsets.fromLTRB(0, 0, 0, 15),
@@ -267,87 +272,98 @@ class _ddsModelstate extends State<ddsModel> {
                                   padding:
                                       const EdgeInsets.fromLTRB(0, 0, 0, 15),
                                   child: Column(
-                                      crossAxisAlignment:CrossAxisAlignment.start,
-                                      children: [
-                                        Text(tr('address')),
-                                        const SizedBox(height: 12,),
-                                        TextFormField(
-                                      readOnly:
-                                          editItem['modelname'] == mainMode ||
-                                              item == 0,
-                                      initialValue:
-                                          editItem['address'].toString(),
-                                      keyboardType:
-                                          TextInputType.number, //设置键盘为数字
-                                      validator: (v) {
-                                        return validateAddress(v, addressList);
-                                      },
-                                      decoration: InputDecoration(
-                                        // labelText: tr('address'),
-                                        filled: true,
-                                          fillColor: const Color.fromRGBO(243, 243, 243, 1),
-                                          
-                                        hintText: tr("addressTip"),
-                                        labelStyle: getTipContent(context),
-                                        focusedBorder:
-                                            const UnderlineInputBorder(
-                                                borderSide: BorderSide(
-                                                    color: Color.fromRGBO(
-                                                        0, 0, 0, 0.06))),
-                                        enabledBorder:
-                                            const UnderlineInputBorder(
-                                                borderSide: BorderSide(
-                                                    color: Color.fromRGBO(
-                                                        0, 0, 0, 0.06))),
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(tr('address')),
+                                      const SizedBox(
+                                        height: 12,
                                       ),
-                                      onSaved: (value) {
-                                        if (!addressList.contains(value)) {
-                                          editItem['address'] = value;
-                                        }
-                                      },
-                                      onChanged: (value) {
-                                        if (!addressList.contains(value)) {
-                                          editItem['address'] = value;
-                                        }})
-                                      ],
-                                    )),
+                                      TextFormField(
+                                          readOnly: editItem['modelname'] ==
+                                                  mainMode ||
+                                              item == 0,
+                                          initialValue:
+                                              editItem['address'].toString(),
+                                          keyboardType:
+                                              TextInputType.number, //设置键盘为数字
+                                          validator: (v) {
+                                            return validateAddress(
+                                                v, addressList);
+                                          },
+                                          decoration: InputDecoration(
+                                            // labelText: tr('address'),
+                                            filled: true,
+                                            fillColor: const Color.fromRGBO(
+                                                243, 243, 243, 1),
+
+                                            hintText: tr("addressTip"),
+                                            labelStyle: getTipContent(context),
+                                            focusedBorder:
+                                                const UnderlineInputBorder(
+                                                    borderSide: BorderSide(
+                                                        color: Color.fromRGBO(
+                                                            0, 0, 0, 0.06))),
+                                            enabledBorder:
+                                                const UnderlineInputBorder(
+                                                    borderSide: BorderSide(
+                                                        color: Color.fromRGBO(
+                                                            0, 0, 0, 0.06))),
+                                          ),
+                                          onSaved: (value) {
+                                            if (!addressList.contains(value)) {
+                                              editItem['address'] = value;
+                                            }
+                                          },
+                                          onChanged: (value) {
+                                            if (!addressList.contains(value)) {
+                                              editItem['address'] = value;
+                                            }
+                                          })
+                                    ],
+                                  )),
                               Padding(
                                   padding:
                                       const EdgeInsets.fromLTRB(0, 0, 0, 15),
                                   child: Column(
-                                      crossAxisAlignment:CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(tr('remarks')),
-                                        const SizedBox(height: 12,),
+                                        const SizedBox(
+                                          height: 12,
+                                        ),
                                         TextFormField(
-                                      initialValue:
-                                          editItem['description'].toString(),
-                                      keyboardType: TextInputType.text,
-                                      decoration: InputDecoration(
-                                        // labelText: tr('remarks'),
-                                        filled: true,
-                                          fillColor: const Color.fromRGBO(243, 243, 243, 1),
-                                        hintText: tr("remarksTip"),
-                                        labelStyle: getTipContent(context),
-                                        focusedBorder:
-                                            const UnderlineInputBorder(
-                                                borderSide: BorderSide(
-                                                    color: Color.fromRGBO(
-                                                        0, 0, 0, 0.06))),
-                                        enabledBorder:
-                                            const UnderlineInputBorder(
-                                                borderSide: BorderSide(
-                                                    color: Color.fromRGBO(
-                                                        0, 0, 0, 0.06))),
-                                      ),
-                                      onSaved: (value) {
-                                        editItem['description'] = value;
-                                      },
-                                      onChanged: (value) {
-                                        editItem['description'] = value;
-                                      })
-                                      ])
-                                      ),
+                                            initialValue:
+                                                editItem['description']
+                                                    .toString(),
+                                            keyboardType: TextInputType.text,
+                                            decoration: InputDecoration(
+                                              // labelText: tr('remarks'),
+                                              filled: true,
+                                              fillColor: const Color.fromRGBO(
+                                                  243, 243, 243, 1),
+                                              hintText: tr("remarksTip"),
+                                              labelStyle:
+                                                  getTipContent(context),
+                                              focusedBorder:
+                                                  const UnderlineInputBorder(
+                                                      borderSide: BorderSide(
+                                                          color: Color.fromRGBO(
+                                                              0, 0, 0, 0.06))),
+                                              enabledBorder:
+                                                  const UnderlineInputBorder(
+                                                      borderSide: BorderSide(
+                                                          color: Color.fromRGBO(
+                                                              0, 0, 0, 0.06))),
+                                            ),
+                                            onSaved: (value) {
+                                              editItem['description'] = value;
+                                            },
+                                            onChanged: (value) {
+                                              editItem['description'] = value;
+                                            })
+                                      ])),
                             ],
                           ),
                         ),
@@ -475,7 +491,7 @@ class _ddsModelstate extends State<ddsModel> {
                 children: [
                   Container(
                     width: double.infinity,
-                    height: 121,
+                    height: 122,
                     decoration: const BoxDecoration(
                       color: Colors.white,
                     ),
@@ -513,28 +529,52 @@ class _ddsModelstate extends State<ddsModel> {
                                               width: 8,
                                             ),
                                             const Icon(
-                                              Icons.edit_rounded,
+                                              MyIcons.icon_edit,
                                               color: Color.fromRGBO(
                                                   143, 143, 143, 1),
                                               size: 14,
                                             ),
                                           ],
                                         ),
-                                        const SizedBox(
-                                          height: 8,
+                                         const Padding(
+                                          padding: EdgeInsets.all(8),
                                         ),
                                         Text(
                                             tr(productAddList[index]
                                                     ['modelLabel']
                                                 .toString()),
                                             style: deviceCardMsg(context)),
-                                        const SizedBox(
-                                          height: 8,
+                                          const Padding(
+                                          padding: EdgeInsets.all(8),
                                         ),
                                         Text(
-                                            tr(productAddList[index]['address']
-                                                .toString()),
-                                            style: deviceCardMsg(context)),
+                                            '${tr('address')}:${productAddList[index]['address']}',
+                                            style: const TextStyle(
+                                                // 文字颜色
+                                                color: Color.fromRGBO(
+                                                    51, 51, 51, 1),
+                                                // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
+                                                decoration: TextDecoration.none,
+                                                // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
+                                                decorationStyle:
+                                                    TextDecorationStyle.solid,
+                                                // 装饰线的颜色
+                                                // 文字大小
+                                                fontSize: 14.0,
+                                                // normal 正常，italic 斜体
+                                                fontStyle: FontStyle.normal,
+                                                // 字体的粗细
+                                                fontWeight: FontWeight.w400,
+                                                // 文字间的宽度
+                                                letterSpacing: 1.0,
+                                                // 文本行与行的高度，作为字体大小的倍数（取值1~2，如1.2）
+                                                height: 1,
+                                                //对齐文本的水平线:
+                                                //TextBaseline.alphabetic：文本基线是标准的字母基线
+                                                //TextBaseline.ideographic：文字基线是表意字基线；
+                                                //如果字符本身超出了alphabetic 基线，那么ideograhpic基线位置在字符本身的底部。
+                                                textBaseline:
+                                                    TextBaseline.alphabetic)),
                                       ],
                                     ),
                                   ),
@@ -553,7 +593,10 @@ class _ddsModelstate extends State<ddsModel> {
                             ),
                           ),
                           SizedBox(
-                              width: 258.w, child: const Divider(height: 1))
+                              width: 258.w,
+                              child: const Divider(
+                                  height: 1,
+                                  color: Color.fromARGB(46, 0, 0, 0)))
                         ],
                       ),
                     ),

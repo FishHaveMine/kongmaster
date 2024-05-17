@@ -3,17 +3,14 @@ import 'dart:convert';
 import 'dart:io';
 // import 'dart:math';
 import 'dart:typed_data';
-import 'dart:developer';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:kong/GetxController/index.dart';
-import 'package:kong/globalData.dart';
 import 'package:kong/views/page/Bluetooth/wukong/deviceConfig.dart';
 import 'package:kong/views/public/bottomSheetWidget.dart';
-import 'package:provider/provider.dart';
 import 'package:share_extend/share_extend.dart';
 
 /**
@@ -413,7 +410,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
   Stream<int> rssiStream() async* {
     var isConnected = true;
     final subscription = _device.state.listen((state) {
-      isConnected = state == BluetoothDeviceState.connected;
+      isConnected = state == BluetoothConnectionState.connected;
     });
     while (isConnected) {
       yield await _device.readRssi();
@@ -445,7 +442,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
   var _notifySubscriptionW;
   var targetKey = "";
   List<int> configBase = [];
-  var configMax;
+  int configMax = 0;
   var configJson;
   int currentIndex = 0;
   int errorTime = 0;
@@ -490,13 +487,23 @@ class _DeviceScreenState extends State<DeviceScreen> {
               if (value.isNotEmpty) {
                 currentIndex = value[0];
                 if (currentIndex > 250) {
-                  SmartDialog.dismiss();
+                  SmartDialog.dismiss(status: SmartStatus.loading);
                   SmartDialog.showToast("蓝牙传输错误");
                   return false;
                 } else if (targetKey == "getAllConfig") {
                   getConfigList(value);
                 } else if (targetKey == "getConfigList") {
                   handleConfig(value);
+                }
+              }
+            });
+
+            final subscription =
+                request_Characteristic.lastValueStream.listen((value) {
+              if (value.isNotEmpty && configMax != 0) {
+                currentIndex = value[0];
+                if (currentIndex == (configMax-1)) {
+                  checkBackCodeIndex();
                 }
               }
             });
@@ -525,7 +532,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
                 currentIndex = value[0];
 
                 if (currentIndex > 250) {
-                  SmartDialog.dismiss();
+                  SmartDialog.dismiss(status: SmartStatus.loading);
                   SmartDialog.showToast("蓝牙传输错误");
                   return false;
                 } else {
@@ -556,6 +563,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
   }
 
   String codeSending = '';
+  List<int> backCodeIndex = [];
   /**
    * 46蓝牙服务操作方法
    * [initConfigSetting] : 初始化悟空配置数据
@@ -574,7 +582,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
 
     handelButton = [];
     targetKey = "";
-    configMax = null; //配置JSON分包长度
+    configMax = 0; //配置JSON分包长度
     configJson = null;
     configBase = [];
     errorTime = 0;
@@ -625,7 +633,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
       try {
         SmartDialog.showLoading(
             msg: Key == 'getAllConfig' ? "下发加载配置指令..." : '开始下发...');
-        // SmartDialog.dismiss();
+        // SmartDialog.dismiss(status: SmartStatus.loading);
         targetKey = Key;
 
         await send_Characteristic.setNotifyValue(false);
@@ -634,35 +642,61 @@ class _DeviceScreenState extends State<DeviceScreen> {
         await request_Characteristic.write([255]);
       } catch (e) {
         print(e);
-        SmartDialog.dismiss();
+        SmartDialog.dismiss(status: SmartStatus.loading);
         SmartDialog.showToast("加载配置失败");
       }
     }
   }
 
-  getConfigList(max) {
+  int checkBackCodeIndexTime = 0;
+  checkBackCodeIndex() async {
+    List<int> missingIndex = [];
+    for (int i = 0; i < int.parse(configMax.toString()); i++) {
+      if (!backCodeIndex.contains(i)) {
+        missingIndex.add(i);
+      }
+    }
+    if (missingIndex.isNotEmpty && (checkBackCodeIndexTime % 2 == 1 || checkBackCodeIndexTime == 0)) {
+      checkBackCodeIndexTime++;
+      missingIndex.forEach((i) {
+          request_Characteristic.write([i]);
+      });
+    }
+  }
+
+  getConfigList(max) async {
     print('----------- getConfigList -----------');
     try {
       if (max.isNotEmpty) {
         SmartDialog.showLoading(msg: "开始加载...");
         errorTime = 0;
         configMax = max[0];
+        checkBackCodeIndexTime = 0;
         targetKey = "getConfigList";
-        var back = request_Characteristic.write([0]);
-        print(back);
+        backCodeIndex = [];
+        for (int i = 0; i < int.parse(configMax.toString()); i++) {
+          var back = request_Characteristic.write([i]);
+          // await Future.delayed(const Duration(microseconds: 150));
+        }
         _showPresent();
+        // print('missingIndex time : ${int.parse('${configMax*150}')}');
+        // await Future.delayed(Duration(microseconds: int.parse('${configMax*150}')),(){
+
+        // });
+        //  checkBackCodeIndex();
       }
     } catch (e) {
       print('----------- getConfigList error -----------');
       print(e);
       sleep(const Duration(milliseconds: 200));
-      SmartDialog.dismiss();
+      SmartDialog.dismiss(status: SmartStatus.loading);
     }
     print('----------- getConfigList end -----------');
   }
 
   void _showPresent({String tip = '已加载'}) {
-    SmartDialog.dismiss();
+    SmartDialog.dismiss(status: SmartStatus.loading);
+    loadingPresent.changePresent(0);
     SmartDialog.show(
         clickMaskDismiss: false,
         builder: (_) {
@@ -691,15 +725,21 @@ class _DeviceScreenState extends State<DeviceScreen> {
         currentIndex = item[0];
         List<int> back = item.sublist(1);
         configBase = [...configBase, ...back];
-        int present = ((currentIndex / configMax) * 100).round();
+        backCodeIndex.add(currentIndex);
+        int present = ((backCodeIndex.length / configMax) * 100).round();
         loadingPresent.changePresent(present);
-        if (currentIndex == configMax - 1) {
+        // ignore: unrelated_type_equality_checks
+        // if (currentIndex == configMax - 1)
+
+        if (backCodeIndex.length == configMax ) {
           SmartDialog.dismiss();
           SmartDialog.showToast("加载完成");
           targetKey = "getConfigEnd";
+          
           var inflated = zlib.decode(configBase);
-          var data = utf8.decode(inflated);
-          configJson = json.decode(data);
+          String data = utf8.decode(inflated);
+          String dataFl = data.substring(0,data.lastIndexOf('}')+1);
+          configJson = json.decode(dataFl);
           /**
            * 缓存一份原始数据用于还原刷新
            */
@@ -720,15 +760,15 @@ class _DeviceScreenState extends State<DeviceScreen> {
             startSendCode('startConfigSending', dataBack);
           }
         } else {
-          await Future.delayed(const Duration(microseconds: 200));
-          int nextIndex = currentIndex + 1;
-          sendTheCode(nextIndex);
+          // await Future.delayed(const Duration(microseconds: 200));
+          // int nextIndex = currentIndex + 1;
+          // sendTheCode(nextIndex);
         }
       }
     } catch (e) {
       print('----------- handleConfig error -----------');
       print(e);
-      SmartDialog.dismiss();
+      SmartDialog.dismiss(status: SmartStatus.loading);
     }
   }
 
@@ -745,7 +785,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
         sendTheCode(msg);
       } else {
         errorTime = 0;
-        SmartDialog.dismiss();
+        SmartDialog.dismiss(status: SmartStatus.loading);
         SmartDialog.showToast("加载失败");
       }
     }
@@ -763,14 +803,14 @@ class _DeviceScreenState extends State<DeviceScreen> {
 
   initCodeInfo() {
     errorTime = 0;
-    codeSize = 0;
+    // codeSize = 0;
   }
 
   handerl47Back(backData) {
     try {
       if (backData.isNotEmpty) {
         if (backData[0] > 249) {
-          SmartDialog.dismiss();
+          SmartDialog.dismiss(status: SmartStatus.loading);
           SmartDialog.showToast('下发失败');
           return false;
         }
@@ -800,6 +840,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
             }
             break;
           case 'codeSending':
+          // print('codeSize:$codeSize  -----    ${backData[0] + 1}');
             if (codeSize != 0 && codeSize == backData[0] + 1) {
               endSendCode(targetKey == 'loginDDc' ? 'endLoginDDC' : 'endSend');
             } else {
@@ -846,21 +887,21 @@ class _DeviceScreenState extends State<DeviceScreen> {
         //     backData[0] < 249) {
         //   if (targetKey == 'endLoginDDC') {
         //     isLoginDevice.value = true;
-        //     SmartDialog.dismiss();
+        //     SmartDialog.dismiss(status: SmartStatus.loading);
         //     SmartDialog.showToast('登录成功');
         //   } else {
-        //     SmartDialog.dismiss();
+        //     SmartDialog.dismiss(status: SmartStatus.loading);
         //     SmartDialog.showToast('下发成功');
         //   }
         // } else {
-        //   SmartDialog.dismiss();
+        //   SmartDialog.dismiss(status: SmartStatus.loading);
         //   SmartDialog.showToast('下发失败');
         // }
       }
     } catch (e) {
       print('----------- getConfigList error -----------');
       print(e);
-      SmartDialog.dismiss();
+      SmartDialog.dismiss(status: SmartStatus.loading);
     }
   }
 
@@ -869,6 +910,10 @@ class _DeviceScreenState extends State<DeviceScreen> {
     try {
       targetKey = _Key;
       codeSending = code;
+      var gzipObject = new GZipCodec(level: 9);
+      List<int> list = gzipObject.encode(utf8.encode(code));
+      int dataNum = (list.length / 19).ceil();
+      codeSize = dataNum;
       await send_Characteristic.setNotifyValue(true);
       await request_Characteristic.setNotifyValue(false);
       await send_Characteristic.write([255]);

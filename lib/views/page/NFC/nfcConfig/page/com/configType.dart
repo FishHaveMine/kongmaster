@@ -2,7 +2,7 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-03-09 10:56:01
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-03-05 17:39:38
+ * @LastEditTime: 2024-04-19 15:20:46
  * @FilePath: /kong_matser/lib/views/page/NFC/nfcConfig/page/com/configType.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -58,7 +58,7 @@ Map<String, List<String>> ToggleSwitchLable = {
   'bE': ["禁用", "启用"],
   'dp': ["禁用", "启用"],
   'dhcp': ["禁用", "启用"],
-  'py': ["disable", "even", "odd"],
+  'py': ["无校验", "奇校验", "偶校验"],
   'am': [
     "不加密",
     "WIFI_AUTH_WEP",
@@ -141,7 +141,7 @@ Map<String, TextInputFormatter> limitByKey = {
   "AO6":MinMaxTextInputFormatter(0, 10),
   "ao":MinMaxTextInputFormatter(0, 10),
   "slaveAddr":MinMaxTextInputIntFormatter(1, 99),
-  "forceTime":MinMaxTextInputIntFormatter(1, 99),
+  "forceTime":MinMaxTextInputIntFormatter(0, 99),
   "stepMotorFreq":MinMaxTextInputIntFormatter(1, 1000),
   "X8":MinMaxTextInputIntFormatter(0, 255),
   "X9":MinMaxTextInputIntFormatter(0, 255),
@@ -156,4 +156,5 @@ Map<String, TextInputFormatter> limitByKey = {
   "d":MinMaxTextInputFormatter(0, 65535),
   "DB":MinMaxTextInputFormatter(0, 65535),
   "intV":MinMaxTextInputIntFormatter(1, 1000),
+  "stepMotorStep":MinMaxTextInputIntFormatter(-1000000000, 1000000000),
 };

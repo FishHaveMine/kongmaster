@@ -13,7 +13,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:kong/GetxController/pageStatus.dart';
 import 'package:kong/unit/confirm.dart';
-import 'package:kong/views/ddsHome.dart';
+import 'package:kong/views/page/NFC/ddsHome.dart';
 import 'package:wifi_iot/wifi_iot.dart';
 
 import '../../nfcConfig/nfcConfigForm.dart';
@@ -53,7 +53,7 @@ class NFCConnectPageState extends State<NFCConnectPage> {
         if (isback) {
         } else {
           try {
-            WiFiForIoTPlugin.disconnect();
+            // WiFiForIoTPlugin.disconnect();
             reset();
             Navigator.pop(context);
           } catch (e) {}
@@ -85,6 +85,7 @@ class NFCConnectPageState extends State<NFCConnectPage> {
     super.dispose();
     print('释放NFC资源');
     reset();
+    initiosStatus();
     try {
       ErrorTime = 100; //直接退出循环
       await future.cancel(); // 取消执行
@@ -120,12 +121,6 @@ class NFCConnectPageState extends State<NFCConnectPage> {
   // 开始连接 -- 开始读取
   Future<void> startConnect(context) async {
     print('开始连接 -- 开始读取');
-
-    // var mock  ={"model":"MK0011-P1-FM","sn":"004200395718544332382039","ver":"V1_20231020170500","upflag":2,"uptime":"202310201710921","slaveAddr":1,"TR":0,"kongbus":{"bd":9600,"py":0,"sb":1,"rD":10,"rT":100},"ai":0.00,"ao":0.00,"forceEn":0,"forceTime":0,"pid":{"enable":0,"kp":1.00,"ki":0.00,"kd":0.00,"UL":10.00,"LL":0.00,"DB":0.00,"intv":10,"mode":1}};
-    // var dataBack = await Get.to(nfcConfigEditForm(JsonString: jsonEncode(mock)));
-    // print(dataBack);
-    // return;
-
     sendingPresent.changePresent(0);
     connectStatus.value = 1;
     ErrorTime = 0;
@@ -188,12 +183,7 @@ class NFCConnectPageState extends State<NFCConnectPage> {
               } catch (e) {
                 print('释放NFC资源失败：${e}');
               }
-              try {
-              // 手动退出，关闭WiFi连接
-              WiFiForIoTPlugin.disconnect();
-              } catch (e) {
-                print('释放NFC资源失败：${e}');
-              }
+              
               try {
                 reset();
               } catch (e) {
@@ -576,19 +566,9 @@ class NFCConnectPageState extends State<NFCConnectPage> {
                                                                         BorderRadius.all(Radius.circular(
                                                                             8))))),
                                                         onPressed: () async {
-                                                          try {
-                                                            await FlutterNfcKit
-                                                                .finish();
-                                                          } catch (e) {}
-                                                          // var tag = await FlutterNfcKit.poll(
-                                                          //     timeout: Duration(
-                                                          //         seconds: 120),
-                                                          //     iosMultipleTagMessage:
-                                                          //         "请将手机靠近设备",
-                                                          //     iosAlertMessage:
-                                                          //         "开始写入配置");
-                                                          // tryToWirteJson(
-                                                          //     context);
+                                                          if (!Platform.isAndroid) {
+                                                            iosOnlytryToWirteJsonRe(context);
+                                                          }  
                                                         },
                                                         child:
                                                             const Text("重新写入")

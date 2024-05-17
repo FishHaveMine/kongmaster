@@ -1,116 +1,221 @@
-var wukong_mockDate = {
+var wukong_mockDate ={
   "output": [
+    [
+      "light-1",
+      {
+        "name": "会客厅卫生间筒灯",
+        "channel": "IO",
+        "type": "light",
+        "relay": { "enable": true, "device": 1, "type": "BO", "address": 1 }
+      }
+    ],
     [
       "light-2",
       {
-        "name": "射灯-LF-1",
-        "channel": "Serial485",
+        "name": "会客厅卫生间排气扇",
+        "channel": "IO",
         "type": "light",
-        "relay": {
-          "enable": true,
-          "device": 1,
-          "type": "BO",
-          "address": 2,
-          "property": "RELAY-1"
-        },
-        "Model": "Laffey"
+        "relay": { "enable": true, "device": 1, "type": "BO", "address": 2 }
       }
     ],
     [
       "light-3",
       {
-        "name": "筒灯-LF-2",
-        "channel": "Serial485",
+        "name": "会客厅藏光灯",
+        "channel": "IO",
         "type": "light",
-        "relay": {
-          "enable": true,
-          "device": 1,
-          "type": "BO",
-          "address": 2,
-          "property": "RELAY-2"
-        },
-        "Model": "Laffey"
+        "relay": { "enable": true, "device": 1, "type": "BO", "address": 3 }
       }
     ],
     [
       "light-4",
       {
-        "name": "灯带-LF-3",
-        "channel": "Serial485",
+        "name": "会客厅柜藏光",
+        "channel": "IO",
         "type": "light",
-        "relay": {
-          "enable": true,
-          "device": 1,
-          "type": "BO",
-          "address": 2,
-          "property": "RELAY-3"
-        },
-        "Model": "Laffey"
+        "relay": { "enable": true, "device": 1, "type": "BO", "address": 4 }
       }
     ],
     [
-      "ac-3",
+      "light-5",
       {
-        "name": "空调左-和祐定制",
-        "channel": "Serial485",
-        "type": "ac",
-        "bus": 1,
-        "address": 1,
-        "Mac": "",
-        "endpoint": "",
-        "id": "ac-3",
-        "Model": "HY-GTH-86"
+        "name": "会客厅吊灯",
+        "channel": "IO",
+        "type": "light",
+        "relay": { "enable": true, "device": 1, "type": "BO", "address": 5 }
       }
     ],
     [
-      "ac-4",
+      "light-6",
       {
-        "name": "空调右-86A",
+        "name": "病房平板灯",
+        "channel": "IO",
+        "type": "light",
+        "relay": { "enable": true, "device": 1, "type": "BO", "address": 6 }
+      }
+    ],
+    [
+      "light-7",
+      {
+        "name": "病房藏光",
+        "channel": "IO",
+        "type": "light",
+        "relay": { "enable": true, "device": 2, "type": "BO", "address": 1 }
+      }
+    ],
+    [
+      "light-8",
+      {
+        "name": "病房卫生间藏光",
+        "channel": "IO",
+        "type": "light",
+        "relay": { "enable": true, "device": 2, "type": "BO", "address": 2 }
+      }
+    ],
+    [
+      "light-9",
+      {
+        "name": "病房卫生间射灯",
+        "channel": "IO",
+        "type": "light",
+        "relay": { "enable": true, "device": 2, "type": "BO", "address": 3 }
+      }
+    ],
+    [
+      "light-10",
+      {
+        "name": "夜灯",
+        "channel": "IO",
+        "type": "light",
+        "relay": { "enable": true, "device": 2, "type": "BO", "address": 4 }
+      }
+    ],
+    [
+      "light-11",
+      {
+        "name": "会客厅廊灯",
+        "channel": "IO",
+        "type": "light",
+        "relay": { "enable": true, "device": 2, "type": "BO", "address": 5 },
+        "dimmer": { "type": "AO", "device": 1, "address": 1 },
+        "max": "10"
+      }
+    ],
+    [
+      "light-12",
+      {
+        "name": "会客厅筒灯",
+        "channel": "IO",
+        "type": "light",
+        "relay": { "enable": true, "device": 2, "type": "BO", "address": 6 },
+        "dimmer": { "type": "AO", "device": 1, "address": 2 },
+        "max": "10"
+      }
+    ],
+    [
+      "light-13",
+      {
+        "name": "会客厅柜前灯",
+        "channel": "IO",
+        "type": "light",
+        "relay": { "enable": true, "device": 3, "type": "BO", "address": 1 },
+        "dimmer": { "type": "AO", "device": 2, "address": 1 },
+        "max": "10"
+      }
+    ],
+    [
+      "light-14",
+      {
+        "name": "病房廊灯",
+        "channel": "IO",
+        "type": "light",
+        "relay": { "enable": true, "device": 3, "type": "BO", "address": 2 },
+        "dimmer": { "type": "AO", "device": 2, "address": 2 },
+        "max": "10"
+      }
+    ],
+    [
+      "light-15",
+      {
+        "name": "病房筒灯",
+        "channel": "IO",
+        "type": "light",
+        "relay": { "enable": true, "device": 3, "type": "BO", "address": 3 },
+        "dimmer": { "type": "AO", "device": 3, "address": 1 },
+        "max": "10"
+      }
+    ],
+    [
+      "light-16",
+      {
+        "name": "病房柜前灯",
+        "channel": "IO",
+        "type": "light",
+        "relay": { "enable": true, "device": 3, "type": "BO", "address": 4 },
+        "dimmer": { "type": "AO", "device": 3, "address": 2 },
+        "max": "10"
+      }
+    ],
+    [
+      "light-17",
+      {
+        "name": "病房阅读灯",
+        "channel": "IO",
+        "type": "light",
+        "relay": { "enable": true, "device": 3, "type": "BO", "address": 5 },
+        "dimmer": { "type": "AO", "device": 4, "address": 1 },
+        "max": "10"
+      }
+    ],
+    [
+      "ac-1",
+      {
+        "name": "病房空调",
         "channel": "Serial485",
         "type": "ac",
-        "bus": 1,
-        "address": 32,
+        "bus": 0,
+        "address": 2,
         "Mac": "",
         "endpoint": "",
-        "id": "ac-4",
-        "Model": "KJRP86"
+        "id": "ac-1",
+        "Model": "HY-GTH-86-4fanspeed"
+      }
+    ],
+    [
+      "ac-2",
+      {
+        "name": "空调空调",
+        "channel": "Serial485",
+        "type": "ac",
+        "bus": 0,
+        "address": 3,
+        "Mac": "",
+        "endpoint": "",
+        "id": "ac-2",
+        "Model": "HY-GTH-86-4fanspeed"
       }
     ],
     [
       "sensor-1",
       {
-        "name": "存在传感器",
+        "name": "7合一传感器",
         "channel": "Serial485",
         "type": "sensor",
         "bus": 0,
-        "address": 2,
+        "address": 1,
         "Mac": "",
         "endpoint": "",
         "id": "sensor1",
-        "Model": "ISE101R-2"
-      }
-    ],
-    [
-      "sensor-2",
-      {
-        "name": "环境传感器",
-        "channel": "Serial485",
-        "type": "sensor",
-        "bus": 0,
-        "address": 3,
-        "Mac": "",
-        "endpoint": "",
-        "id": "sensor2",
-        "Model": "AWM2611"
+        "Model": "KSM"
       }
     ],
     [
       "customizedDevice-1",
       {
-        "name": "外窗帘-布",
+        "name": "病房窗帘",
         "type": "customizedDevice",
         "channel": "Serial485-Customized",
-        "bus": 0,
+        "bus": 1,
         "id": "customizedDevice-1",
         "serialCommand": {
           "enable": true,
@@ -118,19 +223,13 @@ var wukong_mockDate = {
             {
               "value": 1,
               "name": "开",
-              "tx": "0D 06 00 04 00 00 C8 C7",
+              "tx": "55 FE 01 03 01 89 14",
               "timeout": "200"
             },
             {
               "value": 2,
-              "name": "停",
-              "tx": "0D 06 00 04 00 64 C9 2C",
-              "timeout": "200"
-            },
-            {
-              "value": 3,
               "name": "关",
-              "tx": "0D 06 00 04 00 63 88 EE",
+              "tx": "55 FE 01 03 02 C9 15",
               "timeout": "200"
             }
           ]
@@ -140,10 +239,10 @@ var wukong_mockDate = {
     [
       "customizedDevice-2",
       {
-        "name": "外窗帘-纱",
+        "name": "病房纱窗",
         "type": "customizedDevice",
         "channel": "Serial485-Customized",
-        "bus": 0,
+        "bus": 1,
         "id": "customizedDevice-2",
         "serialCommand": {
           "enable": true,
@@ -151,53 +250,122 @@ var wukong_mockDate = {
             {
               "value": 1,
               "name": "开",
-              "tx": "0D 06 00 05 00 00 99 07",
-              "timeout": "300"
+              "tx": "55 FE 02 03 01 79 14",
+              "timeout": "200"
             },
             {
               "value": 2,
-              "name": "停",
-              "tx": "0D 06 00 05 00 64 98 EC",
-              "timeout": "300"
-            },
-            {
-              "value": 3,
               "name": "关",
-              "tx": "0D 06 00 05 00 63 D9 2E",
-              "timeout": "300"
+              "tx": "55 FE 02 03 02 39 15",
+              "timeout": "200"
             }
           ]
         }
       }
     ],
     [
-      "customizedDevice-3",
+      "customizedDevice-5",
       {
-        "name": "内窗帘",
+        "name": "会客厅窗帘",
         "type": "customizedDevice",
         "channel": "Serial485-Customized",
-        "bus": 0,
-        "id": "customizedDevice-3",
+        "bus": 1,
+        "id": "customizedDevice-5",
         "serialCommand": {
           "enable": true,
           "stateTexts": [
             {
               "value": 1,
               "name": "开",
-              "tx": "0D 06 00 06 00 00 69 07",
-              "timeout": "100"
+              "tx": "55 FE 03 03 02 68 D5",
+              "timeout": "200"
             },
             {
               "value": 2,
-              "name": "停",
-              "tx": "0D 06 00 06 00 64 68 EC",
-              "timeout": "100"
+              "name": "关",
+              "tx": "55 FE 03 03 01 28 D4",
+              "timeout": "200"
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "customizedDevice-6",
+      {
+        "name": "会客厅纱窗",
+        "type": "customizedDevice",
+        "channel": "Serial485-Customized",
+        "bus": 1,
+        "id": "customizedDevice-6",
+        "serialCommand": {
+          "enable": true,
+          "stateTexts": [
+            {
+              "value": 1,
+              "name": "开",
+              "tx": "55 FE 04 03 02 D9 14",
+              "timeout": "200"
             },
             {
-              "value": 3,
+              "value": 2,
               "name": "关",
-              "tx": "0D 06 00 06 00 63 29 2E",
-              "timeout": "100"
+              "tx": "55 FE 04 03 01 99 15",
+              "timeout": "200"
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "customizedDevice-7",
+      {
+        "name": "会客厅窗帘2",
+        "type": "customizedDevice",
+        "channel": "Serial485-Customized",
+        "bus": 1,
+        "id": "customizedDevice-7",
+        "serialCommand": {
+          "enable": true,
+          "stateTexts": [
+            {
+              "value": 1,
+              "name": "开",
+              "tx": "55 FE 05 03 01 C8 D5",
+              "timeout": "200"
+            },
+            {
+              "value": 2,
+              "name": "关",
+              "tx": "55 FE 05 03 02 88 D4",
+              "timeout": "200"
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "customizedDevice-8",
+      {
+        "name": "会客厅纱窗2",
+        "type": "customizedDevice",
+        "channel": "Serial485-Customized",
+        "bus": 1,
+        "id": "customizedDevice-8",
+        "serialCommand": {
+          "enable": true,
+          "stateTexts": [
+            {
+              "value": 1,
+              "name": "开",
+              "tx": "55 FE 06 03 01 38 D5",
+              "timeout": "200"
+            },
+            {
+              "value": 2,
+              "name": "关",
+              "tx": "55 FE 06 03 02 78 D4",
+              "timeout": "200"
             }
           ]
         }
@@ -208,16 +376,66 @@ var wukong_mockDate = {
     [
       "scene-1",
       {
-        "name": "开空调",
+        "name": "查房",
         "targets": [
           {
-            "name": "ac-3",
-            "target": "",
-            "comments": "target 可以是 on 、 off 、数字",
-            "onoff": "on",
-            "mode": "--",
-            "fanspeed": "--",
-            "setTemperature": "--"
+            "name": "light-6",
+            "target": "on",
+            "comments": "target 可以是 on 、 off 、数字"
+          },
+          {
+            "name": "light-7",
+            "target": "on",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-8",
+            "target": "on",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-9",
+            "target": "on",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-14",
+            "target": "on",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-15",
+            "target": "on",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-16",
+            "target": "on",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-17",
+            "target": "on",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "customizedDevice-1",
+            "target": 1,
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "customizedDevice-2",
+            "target": 1,
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
           }
         ]
       }
@@ -225,16 +443,120 @@ var wukong_mockDate = {
     [
       "scene-2",
       {
-        "name": "关空调",
+        "name": "休息",
         "targets": [
           {
-            "name": "ac-3",
-            "target": "",
-            "comments": "target 可以是 on 、 off 、数字",
-            "onoff": "off",
-            "mode": "--",
-            "fanspeed": "--",
-            "setTemperature": "--"
+            "name": "light-1",
+            "target": "off",
+            "comments": "target 可以是 on 、 off 、数字"
+          },
+          {
+            "name": "light-2",
+            "target": "off",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-3",
+            "target": "off",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-4",
+            "target": "off",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-5",
+            "target": "off",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-6",
+            "target": "off",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-7",
+            "target": "off",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-8",
+            "target": "off",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-9",
+            "target": "off",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-10",
+            "target": "on",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-11",
+            "target": "off",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-12",
+            "target": "off",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-13",
+            "target": "off",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-14",
+            "target": "off",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-15",
+            "target": "off",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-16",
+            "target": "off",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-17",
+            "target": "off",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "customizedDevice-1",
+            "target": 2,
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "customizedDevice-2",
+            "target": 2,
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
           }
         ]
       }
@@ -242,16 +564,60 @@ var wukong_mockDate = {
     [
       "scene-3",
       {
-        "name": "控温+送风",
+        "name": "总控开",
         "targets": [
           {
-            "name": "ac-3",
-            "target": "",
-            "comments": "target 可以是 on 、 off 、数字",
-            "onoff": "--",
-            "mode": "fan",
-            "fanspeed": "low",
-            "setTemperature": "--"
+            "name": "light-6",
+            "target": "on",
+            "comments": "target 可以是 on 、 off 、数字"
+          },
+          {
+            "name": "light-7",
+            "target": "on",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-8",
+            "target": "on",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-9",
+            "target": "on",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-10",
+            "target": "on",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-14",
+            "target": "on",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-15",
+            "target": "on",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-16",
+            "target": "on",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-17",
+            "target": "on",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
           }
         ]
       }
@@ -259,16 +625,60 @@ var wukong_mockDate = {
     [
       "scene-4",
       {
-        "name": "制冷",
+        "name": "总控关",
         "targets": [
           {
-            "name": "ac-3",
-            "target": "",
-            "comments": "target 可以是 on 、 off 、数字",
-            "onoff": "--",
-            "mode": "cool",
-            "fanspeed": "--",
-            "setTemperature": "--"
+            "name": "light-6",
+            "target": "off",
+            "comments": "target 可以是 on 、 off 、数字"
+          },
+          {
+            "name": "light-7",
+            "target": "off",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-8",
+            "target": "off",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-9",
+            "target": "off",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-10",
+            "target": "off",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-14",
+            "target": "off",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-15",
+            "target": "off",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-16",
+            "target": "off",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-17",
+            "target": "off",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
           }
         ]
       }
@@ -276,16 +686,54 @@ var wukong_mockDate = {
     [
       "scene-5",
       {
-        "name": "制热+30",
+        "name": "会客",
         "targets": [
           {
-            "name": "ac-3",
-            "target": "",
-            "comments": "target 可以是 on 、 off 、数字",
-            "onoff": "--",
-            "mode": "heat",
-            "fanspeed": "--",
-            "setTemperature": 30
+            "name": "light-3",
+            "target": "on",
+            "comments": "target 可以是 on 、 off 、数字"
+          },
+          {
+            "name": "light-4",
+            "target": "on",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-5",
+            "target": "on",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-11",
+            "target": "on",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-12",
+            "target": "on",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-13",
+            "target": "on",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "customizedDevice-5",
+            "target": 1,
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "customizedDevice-7",
+            "target": 1,
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
           }
         ]
       }
@@ -293,22 +741,52 @@ var wukong_mockDate = {
     [
       "scene-6",
       {
-        "name": "窗帘群开",
+        "name": "休息-会客",
         "targets": [
           {
-            "name": "customizedDevice-1",
-            "target": 1,
+            "name": "light-3",
+            "target": "off",
             "comments": "target 可以是 on 、 off 、数字"
           },
           {
-            "name": "customizedDevice-2",
-            "target": 1,
+            "name": "light-4",
+            "target": "off",
             "dimmerAble": false,
             "comments": "target可以是 open 、 close 、 stop"
           },
           {
-            "name": "customizedDevice-3",
-            "target": 1,
+            "name": "light-5",
+            "target": "off",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-11",
+            "target": "off",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-12",
+            "target": "off",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "light-13",
+            "target": "off",
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "customizedDevice-5",
+            "target": 2,
+            "dimmerAble": false,
+            "comments": "target可以是 open 、 close 、 stop"
+          },
+          {
+            "name": "customizedDevice-5",
+            "target": 2,
             "dimmerAble": false,
             "comments": "target可以是 open 、 close 、 stop"
           }
@@ -318,24 +796,12 @@ var wukong_mockDate = {
     [
       "scene-7",
       {
-        "name": "窗帘停",
+        "name": "病房窗帘开",
         "targets": [
           {
             "name": "customizedDevice-1",
-            "target": 2,
+            "target": 1,
             "comments": "target 可以是 on 、 off 、数字"
-          },
-          {
-            "name": "customizedDevice-2",
-            "target": 2,
-            "dimmerAble": false,
-            "comments": "target可以是 open 、 close 、 stop"
-          },
-          {
-            "name": "customizedDevice-3",
-            "target": 2,
-            "dimmerAble": false,
-            "comments": "target可以是 open 、 close 、 stop"
           }
         ]
       }
@@ -343,24 +809,142 @@ var wukong_mockDate = {
     [
       "scene-8",
       {
-        "name": "窗帘群关",
+        "name": "病房窗帘关",
         "targets": [
           {
             "name": "customizedDevice-1",
-            "target": 3,
+            "target": 2,
             "comments": "target 可以是 on 、 off 、数字"
-          },
+          }
+        ]
+      }
+    ],
+    [
+      "scene-9",
+      {
+        "name": "病房纱窗开",
+        "targets": [
           {
             "name": "customizedDevice-2",
-            "target": 3,
-            "dimmerAble": false,
-            "comments": "target可以是 open 、 close 、 stop"
-          },
+            "target": 1,
+            "comments": "target 可以是 on 、 off 、数字"
+          }
+        ]
+      }
+    ],
+    [
+      "scene-10",
+      {
+        "name": "病房纱窗关",
+        "targets": [
           {
-            "name": "customizedDevice-3",
-            "target": 3,
-            "dimmerAble": false,
-            "comments": "target可以是 open 、 close 、 stop"
+            "name": "customizedDevice-2",
+            "target": 2,
+            "comments": "target 可以是 on 、 off 、数字"
+          }
+        ]
+      }
+    ],
+    [
+      "scene-11",
+      {
+        "name": "会客厅窗帘开",
+        "targets": [
+          {
+            "name": "customizedDevice-5",
+            "target": 1,
+            "comments": "target 可以是 on 、 off 、数字"
+          }
+        ]
+      }
+    ],
+    [
+      "scene-12",
+      {
+        "name": "会客厅窗帘关",
+        "targets": [
+          {
+            "name": "customizedDevice-5",
+            "target": 2,
+            "comments": "target 可以是 on 、 off 、数字"
+          }
+        ]
+      }
+    ],
+    [
+      "scene-13",
+      {
+        "name": "会客厅纱窗开",
+        "targets": [
+          {
+            "name": "customizedDevice-6",
+            "target": 1,
+            "comments": "target 可以是 on 、 off 、数字"
+          }
+        ]
+      }
+    ],
+    [
+      "scene-14",
+      {
+        "name": "会客厅纱窗关",
+        "targets": [
+          {
+            "name": "customizedDevice-6",
+            "target": 2,
+            "comments": "target 可以是 on 、 off 、数字"
+          }
+        ]
+      }
+    ],
+    [
+      "scene-15",
+      {
+        "name": "会客厅窗帘2开",
+        "targets": [
+          {
+            "name": "customizedDevice-7",
+            "target": 1,
+            "comments": "target 可以是 on 、 off 、数字"
+          }
+        ]
+      }
+    ],
+    [
+      "scene-16",
+      {
+        "name": "会客厅窗帘2关",
+        "targets": [
+          {
+            "name": "customizedDevice-7",
+            "target": 2,
+            "comments": "target 可以是 on 、 off 、数字"
+          }
+        ]
+      }
+    ],
+    [
+      "scene-17",
+      {
+        "name": "会客厅纱窗2开",
+        "targets": [
+          {
+            "name": "customizedDevice-8",
+            "target": 1,
+            "comments": "target 可以是 on 、 off 、数字"
+          }
+        ]
+      }
+    ],
+    [
+      "scene-18",
+      {
+        "name": "会客厅纱窗2关",
+        "targets": [
+          {
+            "name": "customizedDevice-8",
+            "target": 2,
+            "comments": "target 可以是 on 、 off 、数字"
           }
         ]
       }
@@ -372,92 +956,364 @@ var wukong_mockDate = {
       "input": [
         {
           "channel": "Serial485",
-          "device": 1,
+          "device": 2,
           "type": "DI",
-          "address": 2,
-          
+          "address": 1,
           "Model": "Laffey",
-          "property": "SWITCH-4"
+          "property": "SWITCH-1"
         }
       ],
-      "output": [
+      "output": [{ "type": "output", "name": ["light-14"] }]
+    },
+    {
+      "funtion": "toggleLight",
+      "input": [
         {
-          "type": "output",
-          "name": ["light-2", "light-3", "light-4"]
+          "channel": "Serial485",
+          "device": 2,
+          "type": "DI",
+          "address": 1,
+          "Model": "Laffey",
+          "property": "SWITCH-2"
         }
-      ]
+      ],
+      "output": [{ "type": "output", "name": ["light-8", "light-9"] }]
+    },
+    {
+      "funtion": "toggleLight",
+      "input": [
+        {
+          "channel": "Serial485",
+          "device": 2,
+          "type": "DI",
+          "address": 3,
+          "Model": "Laffey",
+          "property": "SWITCH-1"
+        }
+      ],
+      "output": [{ "type": "output", "name": ["light-17"] }]
     },
     {
       "funtion": "triggerScene",
       "input": [
         {
           "channel": "Serial485",
-          "device": 1,
+          "device": 2,
           "type": "DI",
-          "address": 2,
+          "address": 3,
           "Model": "Laffey",
-          "property": "SWITCH-5"
+          "property": "SWITCH-2"
         }
       ],
-      "output": [
-        {"type": "scene", "name": "scene-6"}
-      ]
+      "output": [{ "type": "scene", "name": "scene-1" }]
     },
     {
       "funtion": "toggleScene",
       "input": [
         {
           "channel": "Serial485",
-          "device": 1,
+          "device": 2,
           "type": "DI",
-          "address": 2,
+          "address": 4,
           "Model": "Laffey",
-          "property": "SWITCH-6"
+          "property": "SWITCH-1"
         }
       ],
       "output": [
-        {"type": "scene", "name": "scene-7"},
-        {"type": "scene", "name": "scene-8"}
+        { "type": "scene", "name": "scene-3" },
+        { "type": "scene", "name": "scene-4" }
       ]
+    },
+    {
+      "funtion": "toggleLight",
+      "input": [
+        {
+          "channel": "Serial485",
+          "device": 2,
+          "type": "DI",
+          "address": 5,
+          "Model": "Laffey",
+          "property": "SWITCH-1"
+        }
+      ],
+      "output": [{ "type": "output", "name": ["light-11"] }]
+    },
+    {
+      "funtion": "toggleLight",
+      "input": [
+        {
+          "channel": "Serial485",
+          "device": 2,
+          "type": "DI",
+          "address": 5,
+          "Model": "Laffey",
+          "property": "SWITCH-2"
+        }
+      ],
+      "output": [{ "type": "output", "name": ["light-1", "light-2"] }]
+    },
+    {
+      "funtion": "triggerScene",
+      "input": [
+        {
+          "channel": "Serial485",
+          "device": 2,
+          "type": "DI",
+          "address": 6,
+          "Model": "Laffey",
+          "property": "SWITCH-1"
+        }
+      ],
+      "output": [{ "type": "scene", "name": "scene-2" }]
+    },
+    {
+      "funtion": "triggerScene",
+      "input": [
+        {
+          "channel": "Serial485",
+          "device": 2,
+          "type": "DI",
+          "address": 6,
+          "Model": "Laffey",
+          "property": "SWITCH-2"
+        }
+      ],
+      "output": [{ "type": "scene", "name": "scene-1" }]
+    },
+    {
+      "funtion": "triggerScene",
+      "input": [
+        {
+          "channel": "Serial485",
+          "device": 2,
+          "type": "DI",
+          "address": 8,
+          "Model": "Laffey",
+          "property": "SWITCH-1"
+        }
+      ],
+      "output": [{ "type": "scene", "name": "scene-5" }]
+    },
+    {
+      "funtion": "triggerScene",
+      "input": [
+        {
+          "channel": "Serial485",
+          "device": 2,
+          "type": "DI",
+          "address": 8,
+          "Model": "Laffey",
+          "property": "SWITCH-2"
+        }
+      ],
+      "output": [{ "type": "scene", "name": "scene-6" }]
+    },
+    {
+      "funtion": "triggerScene",
+      "input": [
+        {
+          "channel": "Serial485",
+          "device": 2,
+          "type": "DI",
+          "address": 2,
+          "Model": "Laffey",
+          "property": "SWITCH-1"
+        }
+      ],
+      "output": [{ "type": "scene", "name": "scene-7" }]
+    },
+    {
+      "funtion": "triggerScene",
+      "input": [
+        {
+          "channel": "Serial485",
+          "device": 2,
+          "type": "DI",
+          "address": 2,
+          "Model": "Laffey",
+          "property": "SWITCH-2"
+        }
+      ],
+      "output": [{ "type": "scene", "name": "scene-8" }]
+    },
+    {
+      "funtion": "triggerScene",
+      "input": [
+        {
+          "channel": "Serial485",
+          "device": 2,
+          "type": "DI",
+          "address": 2,
+          "Model": "Laffey",
+          "property": "SWITCH-3"
+        }
+      ],
+      "output": [{ "type": "scene", "name": "scene-9" }]
+    },
+    {
+      "funtion": "triggerScene",
+      "input": [
+        {
+          "channel": "Serial485",
+          "device": 2,
+          "type": "DI",
+          "address": 2,
+          "Model": "Laffey",
+          "property": "SWITCH-4"
+        }
+      ],
+      "output": [{ "type": "scene", "name": "scene-10" }]
+    },
+    {
+      "funtion": "triggerScene",
+      "input": [
+        {
+          "channel": "Serial485",
+          "device": 2,
+          "type": "DI",
+          "address": 7,
+          "Model": "Laffey",
+          "property": "SWITCH-1"
+        }
+      ],
+      "output": [{ "type": "scene", "name": "scene-11" }]
+    },
+    {
+      "funtion": "triggerScene",
+      "input": [
+        {
+          "channel": "Serial485",
+          "device": 2,
+          "type": "DI",
+          "address": 7,
+          "Model": "Laffey",
+          "property": "SWITCH-2"
+        }
+      ],
+      "output": [{ "type": "scene", "name": "scene-12" }]
+    },
+    {
+      "funtion": "triggerScene",
+      "input": [
+        {
+          "channel": "Serial485",
+          "device": 2,
+          "type": "DI",
+          "address": 7,
+          "Model": "Laffey",
+          "property": "SWITCH-3"
+        }
+      ],
+      "output": [{ "type": "scene", "name": "scene-13" }]
+    },
+    {
+      "funtion": "triggerScene",
+      "input": [
+        {
+          "channel": "Serial485",
+          "device": 2,
+          "type": "DI",
+          "address": 7,
+          "Model": "Laffey",
+          "property": "SWITCH-4"
+        }
+      ],
+      "output": [{ "type": "scene", "name": "scene-14" }]
+    },
+    {
+      "funtion": "triggerScene",
+      "input": [
+        {
+          "channel": "Serial485",
+          "device": 2,
+          "type": "DI",
+          "address": 7,
+          "Model": "Laffey",
+          "property": "SWITCH-1"
+        }
+      ],
+      "output": [{ "type": "scene", "name": "scene-15" }]
+    },
+    {
+      "funtion": "triggerScene",
+      "input": [
+        {
+          "channel": "Serial485",
+          "device": 2,
+          "type": "DI",
+          "address": 7,
+          "Model": "Laffey",
+          "property": "SWITCH-2"
+        }
+      ],
+      "output": [{ "type": "scene", "name": "scene-16" }]
+    },
+    {
+      "funtion": "triggerScene",
+      "input": [
+        {
+          "channel": "Serial485",
+          "device": 2,
+          "type": "DI",
+          "address": 7,
+          "Model": "Laffey",
+          "property": "SWITCH-3"
+        }
+      ],
+      "output": [{ "type": "scene", "name": "scene-17" }]
+    },
+    {
+      "funtion": "triggerScene",
+      "input": [
+        {
+          "channel": "Serial485",
+          "device": 2,
+          "type": "DI",
+          "address": 7,
+          "Model": "Laffey",
+          "property": "SWITCH-4"
+        }
+      ],
+      "output": [{ "type": "scene", "name": "scene-18" }]
     }
   ],
   "conditions": [],
   "ifttt": [],
-  "room": "SP",
+  "room": "F3EL-ZHBF-04",
   "meetingRoomConfig": {
     "humanLeaveDelayMinutes": 15,
     "meetingPrepareAheadMinutes": 10,
     "onlyTriggerWhenIdle": 1,
     "meetingLogicEnable": 1
   },
-  "bacnet": {"instance": 1990, "name": "SP", "net": 186},
+  "bacnet": { "instance": 74203, "name": "F3EL-ZHBF-04", "net": 203 },
   "Serial485-Baud": [
-    {"label": 2400, "value": 2400},
-    {"label": 4800, "value": 4800},
-    {"label": 9600, "value": 9600},
-    {"label": 14400, "value": 14400},
-    {"label": 19200, "value": 19200},
-    {"label": 38400, "value": 38400},
-    {"label": 57600, "value": 57600},
-    {"label": 115200, "value": 115200}
+    { "label": 2400, "value": 2400 },
+    { "label": 4800, "value": 4800 },
+    { "label": 9600, "value": 9600 },
+    { "label": 14400, "value": 14400 },
+    { "label": 19200, "value": 19200 },
+    { "label": 38400, "value": 38400 },
+    { "label": 57600, "value": 57600 },
+    { "label": 115200, "value": 115200 }
   ],
   "Serial485-DataBit": [
-    {"label": 5, "value": 5},
-    {"label": 6, "value": 6},
-    {"label": 7, "value": 7},
-    {"label": 8, "value": 8}
+    { "label": 5, "value": 5 },
+    { "label": 6, "value": 6 },
+    { "label": 7, "value": 7 },
+    { "label": 8, "value": 8 }
   ],
   "Serial485-StopBit": [
-    {"label": 1, "value": 1},
-    {"label": 1.5, "value": 1.5},
-    {"label": 2, "value": 2}
+    { "label": 1, "value": 1 },
+    { "label": 1.5, "value": 1.5 },
+    { "label": 2, "value": 2 }
   ],
   "Serial485-Parity": [
-    {"label": "None", "value": "None"},
-    {"label": "Odd", "value": "Odd"},
-    {"label": "Even", "value": "Even"},
-    {"label": "Mark", "value": "Mark"},
-    {"label": "Space", "value": "Space"}
+    { "label": "None", "value": "None" },
+    { "label": "Odd", "value": "Odd" },
+    { "label": "Even", "value": "Even" },
+    { "label": "Mark", "value": "Mark" },
+    { "label": "Space", "value": "Space" }
   ],
   "Serial485": [
     {
@@ -493,7 +1349,7 @@ var wukong_mockDate = {
     {
       "Name": "BUS-4",
       "Port": "/dev/ttySU3",
-      "Baud": 9600,
+      "Baud": 38400,
       "DataBit": 8,
       "StopBit": 1,
       "Parity": "None",
@@ -530,7 +1386,34 @@ var wukong_mockDate = {
       "properties": ["Voltage", "Current", "EP"]
     },
     {
-      "label": "通用温控器-和祐定制",
+      "label": "存在传感器-EDQ254",
+      "value": "EDQ254",
+      "type": "human-sensor",
+      "properties": [
+        "WorkState",
+        "LightLumin",
+        "Indicator",
+        "SensorRange",
+        "DelayTimer",
+        "LuminThreshold",
+        "LuminDiff",
+        "DevicePositioning"
+      ]
+    },
+    {
+      "label": "和祐温控器-四档风",
+      "value": "HY-GTH-86-4fanspeed",
+      "type": "ac",
+      "properties": [
+        "roomTemperature",
+        "onoff",
+        "mode",
+        "setTemperature",
+        "fanspeed"
+      ]
+    },
+    {
+      "label": "和祐温控器-三档风",
       "value": "HY-GTH-86",
       "type": "ac",
       "properties": [
@@ -696,58 +1579,42 @@ var wukong_mockDate = {
     {
       "value": "MK3300",
       "label": "悟空IO-MK3300",
-      "IOs": {"AO": 0, "DI": 3, "DO": 3}
+      "IOs": { "AO": 0, "DI": 3, "DO": 3 }
     },
     {
       "value": "MK6602",
       "label": "悟空IO-MK6602",
-      "IOs": {"AO": 2, "DI": 6, "DO": 6}
+      "IOs": { "AO": 2, "DI": 6, "DO": 6 }
     }
   ],
   "IO": [
-    {"device": 1, "enable": false, "Model": "MK6602"},
-    {"device": 2, "enable": false, "Model": "MK3300"},
-    {"device": 3, "enable": false, "Model": "MK6602"},
-    {"device": 4, "enable": false, "Model": "MK6602"},
-    {"device": 5, "enable": false, "Model": "MK6602"},
-    {"device": 6, "enable": false, "Model": "MK6602"},
-    {"device": 7, "enable": false, "Model": "MK6602"},
-    {"device": 8, "enable": false, "Model": "MK6602"},
-    {"device": 9, "enable": false, "Model": "MK6602"},
-    {"device": 10, "enable": false, "Model": "MK6602"},
-    {"device": 11, "enable": false, "Model": "MK6602"},
-    {"device": 12, "enable": false, "Model": "MK6602"},
-    {"device": 13, "enable": false, "Model": "MK6602"},
-    {"device": 14, "enable": false, "Model": "MK6602"},
-    {"device": 15, "enable": false, "Model": "MK6602"}
+    { "device": 1, "enable": true, "Model": "MK6602" },
+    { "device": 2, "enable": true, "Model": "MK6602" },
+    { "device": 3, "enable": true, "Model": "MK6602" },
+    { "device": 4, "enable": true, "Model": "MK6602" },
+    { "device": 5, "enable": true, "Model": "MK6602" },
+    { "device": 6, "enable": false, "Model": "MK6602" },
+    { "device": 7, "enable": false, "Model": "MK6602" },
+    { "device": 8, "enable": false, "Model": "MK6602" },
+    { "device": 9, "enable": false, "Model": "MK6602" },
+    { "device": 10, "enable": false, "Model": "MK6602" },
+    { "device": 11, "enable": false, "Model": "MK6602" },
+    { "device": 12, "enable": false, "Model": "MK6602" },
+    { "device": 13, "enable": false, "Model": "MK6602" },
+    { "device": 14, "enable": false, "Model": "MK6602" },
+    { "device": 15, "enable": false, "Model": "MK6602" }
   ],
-  "Zigbee-List": [
-    {
-      "Mac": "00158D0004BC6203",
-      "Name": "midea.switch.002.001",
-      "type": "switch",
-      "dimmer": false,
-      "endpoints": 2,
-      "Instance": 3000,
-      "modelName": "midea.switch.002.001",
-      "properties": [
-        ["OnOff"],
-        ["OnOff"]
-      ]
-    }
-  ],
+  "sanitize": [],
+  "Zigbee-List": [],
+  "apiVersion": 1,
   "model": "WUWARD",
   "ethernet": {
-    "address": "192.168.100.186",
+    "address": "172.28.74.203",
     "netmask": "255.255.255.0",
-    "gateway": "192.168.100.254",
-    "plugin": {"ETH1": true, "ETH2": true}
+    "gateway": "172.28.74.254",
+    "mac": "aa:90:df:a4:e0:42",
+    "plugin": { "ETH1": true, "ETH2": false }
   },
   "zigbeeOpenNet": false,
-  "wifi": {
-    "ssid": "MK-001",
-    "address": "192.168.0.113",
-    "connected": true,
-    "status": "on"
-  }
+  "wifi": { "ssid": "", "address": "", "connected": false, "status": "on" }
 };

@@ -6,14 +6,16 @@ import 'package:roundcheckbox/roundcheckbox.dart';
 
 Future<Future<sheetBack?>> showCustomModalBottomSheet(context, List options,
     {String titleName = '选择列表',
+    bool isDismissible = true,
     required List<String> baseValue,
     required bool isMultiple}) async {
   return showModalBottomSheet<sheetBack>(
     backgroundColor: const Color.fromARGB(0, 107, 107, 107),
-    isDismissible: true,
+    isDismissible: isDismissible,
     context: context,
     builder: (BuildContext context) {
       return bottomSheet(
+        isNullable: isDismissible,
         isMultiple: isMultiple,
         options: options,
         titleName: titleName,
@@ -26,10 +28,12 @@ Future<Future<sheetBack?>> showCustomModalBottomSheet(context, List options,
 class bottomSheet extends StatefulWidget {
   const bottomSheet(
       {super.key,
+      required this.isNullable,
       required this.isMultiple,
       required this.options,
       required this.titleName,
       required this.baseValue});
+  final bool isNullable;
   final bool isMultiple;
   final List options;
   final String titleName;
@@ -108,7 +112,7 @@ class _bottomSheetState extends State<bottomSheet> {
       if (baseValue.indexOf(value) == -1) {
         baseValue = [value];
         indexValue = [index];
-      } else {
+      } else if(widget.isNullable) {
         baseValue = ['-1'];
         indexValue = [-1];
       }
@@ -133,7 +137,7 @@ class _bottomSheetState extends State<bottomSheet> {
       height: 320,
       child: Column(children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(10, 20, 10, 20),
+          padding: const EdgeInsets.fromLTRB(10, 5, 10, 5),
           child: SizedBox(
             // height: 50,
             child: Row(
@@ -142,7 +146,8 @@ class _bottomSheetState extends State<bottomSheet> {
                 TextButton(
                     onPressed: () {
                       FocusScope.of(context).unfocus();
-                      Navigator.of(context).pop(new sheetBack([], []));
+                      Navigator.of(context)
+                          .pop(widget.isNullable ? new sheetBack([], []) : new sheetBack(baseValue, indexValue));
                     },
                     child: Align(
                         alignment: Alignment.centerRight,
@@ -180,67 +185,79 @@ class _bottomSheetState extends State<bottomSheet> {
           ),
         ),
 
-        // const Divider(height: 1.0),
+        const Divider(height: 1, color: Color.fromRGBO(0, 0, 0, 0.12)),
         // 单选
         if (!widget.isMultiple)
           Expanded(
-            child: ListView.builder(
+            child: ListView.separated(
               itemBuilder: (BuildContext context, int index) {
-                return ListTile(
-                    enabled: selfoptions[index]['disabled'] != null &&
-                        selfoptions[index]['disabled'] != 0,
-                    horizontalTitleGap: 0,
-                    title: GestureDetector(
-                        onTap: selfoptions[index]['disabled'] != null &&
-                              selfoptions[index]['disabled'] != 0
-                          ? null
-                          : () {
-                          setbaseValue(selfoptions[index]['value'].toString(), index);
-                        },
-                        child: Container(
-                          child: Text(selfoptions[index]['label'].toString()+'',
-                                  style: const TextStyle(
-                                      color: Color.fromRGBO(13, 13, 13, 1),
-                                      decoration: TextDecoration.none,
-                                      // 文字大小
-                                      fontSize: 14.0,
-                                      // normal 正常，italic 斜体
-                                      fontStyle: FontStyle.normal,
-                                      // 字体的粗细
-                                      fontWeight: FontWeight.w400,
-                                      // 文字间的宽度
-                                      letterSpacing: 1.0))
-                              .tr(),
-                        )),
-                    leading: RoundCheckBox(
-                      isChecked: baseValue
-                          .contains(selfoptions[index]['value'].toString()),
-                      onTap: selfoptions[index]['disabled'] != null &&
-                              selfoptions[index]['disabled'] != 0
-                          ? null
-                          : (selected) {
-                              setbaseValue(
-                                  selfoptions[index]['value'].toString(),
-                                  index);
-                            },
-                      size: 20,
-                      checkedWidget: const Icon(
-                        Icons.check,
-                        color: Colors.white,
-                        size: 16,
-                      ),
-                      checkedColor: Theme.of(context).colorScheme.secondary,
-                      border: Border.all(
-                          // width: 1,
-                          color: Theme.of(context).colorScheme.secondary),
+                return GestureDetector(
+                    onTap: selfoptions[index]['disabled'] != null &&
+                            selfoptions[index]['disabled'] != 0
+                        ? null
+                        : () {
+                            setbaseValue(
+                                selfoptions[index]['value'].toString(), index);
+                          },
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(13, 0, 13, 0),
+                      child: ListTile(
+                          enabled: selfoptions[index]['disabled'] != null &&
+                              selfoptions[index]['disabled'] != 0,
+                          horizontalTitleGap: 0,
+                          title: Container(
+                            child: Text(
+                                    '${selfoptions[index]['label']}',
+                                    style: const TextStyle(
+                                        color: Color.fromRGBO(13, 13, 13, 1),
+                                        decoration: TextDecoration.none,
+                                        // 文字大小
+                                        fontSize: 14.0,
+                                        // normal 正常，italic 斜体
+                                        fontStyle: FontStyle.normal,
+                                        // 字体的粗细
+                                        fontWeight: FontWeight.w400,
+                                        // 文字间的宽度
+                                        letterSpacing: 1.0))
+                                .tr(),
+                          ),
+                          leading: RoundCheckBox(
+                            isChecked: baseValue.contains(
+                                selfoptions[index]['value'].toString()),
+                            onTap: selfoptions[index]['disabled'] != null &&
+                                    selfoptions[index]['disabled'] != 0
+                                ? null
+                                : (selected) {
+                                    setbaseValue(
+                                        selfoptions[index]['value'].toString(),
+                                        index);
+                                  },
+                            size: 20,
+                            checkedWidget: const Icon(
+                              Icons.check,
+                              color: Colors.white,
+                              size: 16,
+                            ),
+                            checkedColor:
+                                Theme.of(context).colorScheme.secondary,
+                            border: Border.all(
+                                // width: 1,
+                                color: Theme.of(context).colorScheme.secondary),
+                          )),
                     ));
               },
               itemCount: selfoptions.length,
+              separatorBuilder: (BuildContext context, int index) {
+                return  const Padding(
+                      padding: EdgeInsets.fromLTRB(30, 0, 30, 0),
+                      child:Divider(
+                    height: 1, color: Color.fromRGBO(0, 0, 0, 0.12)));
+              },
             ),
           ),
         if (widget.isMultiple)
           Expanded(
-            child: ListView.builder(
+            child: ListView.separated(
               itemBuilder: (BuildContext context, int index) {
                 return ListTile(
                     enabled: selfoptions[index]['disabled'] != null &&
@@ -291,6 +308,12 @@ class _bottomSheetState extends State<bottomSheet> {
                     ));
               },
               itemCount: selfoptions.length,
+              separatorBuilder: (BuildContext context, int index) {
+                return  const Padding(
+                      padding: EdgeInsets.fromLTRB(30, 0, 30, 0),
+                      child:Divider(
+                    height: 1, color: Color.fromRGBO(0, 0, 0, 0.12)));
+              },
             ),
           ),
       ]),

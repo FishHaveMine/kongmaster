@@ -6,19 +6,23 @@ import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:kong/GetxController/index.dart';
 import 'package:kong/globalData.dart';
 import 'package:kong/unit/style.dart';
-import 'package:kong/views/ddsHome.dart';
+import 'package:kong/views/page/NFC/ddsHome.dart';
 import 'package:kong/views/login.dart';
 import 'package:kong/views/page/UserCenter/userCenter.dart';
 import 'package:kong/views/wukongHome.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../GetxController/pageStatus.dart';
+import '../unit/confirm.dart';
 import 'mockData/wukongMockDate.dart';
 import 'page/Bluetooth/wukong/deviceConfig.dart';
+import 'page/VRF/index.dart';
 import 'public/function/index.dart';
 
 // ignore: camel_case_types
@@ -36,6 +40,8 @@ class _welcomePgaeState extends State<welcomePgae> {
     super.initState();
     getAppVersion(context);
   }
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -91,9 +97,9 @@ class _welcomePgaeState extends State<welcomePgae> {
                                   color: Colors.white,
                                   border: null,
                                   image: DecorationImage(
-                                      alignment:Alignment.bottomCenter,
-                                      image:
-                                          AssetImage('images/public/kongSmall.png'),
+                                      alignment: Alignment.bottomCenter,
+                                      image: AssetImage(
+                                          'images/public/kongSmall.png'),
                                       fit: BoxFit.cover),
                                   shape: BoxShape.circle),
                             )),
@@ -121,7 +127,7 @@ class _welcomePgaeState extends State<welcomePgae> {
                     child: Text("welcomeTip2",
                             style: TextStyle(
                                 // 文字颜色
-                                color: const Color.fromARGB(185, 255, 255, 255),
+                                color: const Color.fromARGB(185, 255, 255, 255), fontFamily: 'APPLE MID',
                                 // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
                                 decoration: TextDecoration.none,
                                 // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
@@ -177,26 +183,12 @@ class _welcomePgaeState extends State<welcomePgae> {
             right: 5.w,
             top: 60,
             child: IconButton(
-              onPressed: () {
-                AwesomeDialog(
-                  context: context,
-                  animType: AnimType.SCALE,
-                  dialogType: DialogType.INFO,
-                  dismissOnTouchOutside: false,
-                  body: const Padding(
-                    padding: EdgeInsets.all(15),
-                    child: Center(
-                      child: Text('是否重新加载配置文件？'),
-                    ),
-                  ),
-                  title: '',
-                  desc: '',
-                  btnCancelText: '取消',
-                  btnCancelOnPress: () => {},
-                  btnOkText: '确认',
-                  btnOkOnPress: () async =>
-                      { await getAppVersion(context), loadTheBaseMsg(context)},
-                ).show();
+              onPressed: () async {
+                bool isget =  await divConfirmDialog(context,confirmDescription:'是否重新加载配置文件？');
+                if(isget){
+                  await getAppVersion(context); 
+                  loadTheBaseMsg(context);
+                }
               },
               icon: const Icon(
                 Icons.refresh,
@@ -207,9 +199,33 @@ class _welcomePgaeState extends State<welcomePgae> {
         Positioned(
           right: 15.w,
           bottom: 5.h,
-          child: Text(
-            'v  $version$versionTime',
-            style: const TextStyle(color: Colors.black, fontSize: 12),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                '版本：v  $version$versionTime',
+                style: const TextStyle(color: Colors.black, fontSize: 12),
+              ),
+              const SizedBox(
+                height: 5,
+              ),
+              GestureDetector(
+                  onTap: () async {
+                    try {
+                      String filePath = 'https://beian.miit.gov.cn/';
+                      if (await canLaunch(filePath)) {
+                        await launch(filePath);
+                      } else {
+                        print('无法打开文件：$filePath');
+                      }
+                    } catch (e) {}
+                  },
+                  child: const Text(
+                    '备案号：粤ICP备15025917号-10A',
+                    style: TextStyle(color: Colors.black, fontSize: 12),
+                  )),
+            ],
           ),
         )
       ],
@@ -223,8 +239,7 @@ class _cardPage extends StatelessWidget {
     required this.onBack,
   });
   late final VoidCallback onBack;
-  List<String> deviceType = ['DDS', 'WUKONG'];
-  // List<String> deviceType = ['DDS'];
+  List<String> deviceType = ['DDS'];
   List<Widget> _deviceTypePage(context) {
     List<Widget> list = [];
     for (int index = 0; index < deviceType.length; index++) {
@@ -238,7 +253,7 @@ class _cardPage extends StatelessWidget {
           borderOnForeground: true, // 是否在 child 前绘制 border，默认为 true
           margin: const EdgeInsets.fromLTRB(5, 5, 5, 25), // 外边距
           child: SizedBox(
-              width: 315.w,
+              width: 345.w,
               // height: 180,
               child: Wrap(
                 children: [
@@ -262,13 +277,24 @@ class _cardPage extends StatelessWidget {
                             toPage = const FlutterBlueApp();
                             break;
                           case 2:
-                            Get.put(pageStatusController()).setPageStatus(1);
-                            toPage = const ddsHome();
+                            Get.put(pageStatusController()).setPageStatus(0);
+                            toPage = const vrfHome();
                             break;
                           default:
                         }
 
-                        Get.to(toPage)!.then((value) => onBack());
+                        // Get.to(toPage)!.then((value) => onBack());
+
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => toPage),
+                        );
+
+                          //          var mockDate = wukong_mockDate;
+                          // Get.put(deviceConfigController())
+                          //     .saveTheConfig(mockDate);
+                          // var dataBack = await Get.to(RegisterFormGetx());
+                          // print(dataBack);
 
                         // await Navigator.of(context).push(
                         //   CupertinoPageRoute(
@@ -288,11 +314,11 @@ class _cardPage extends StatelessWidget {
                       }
                     },
                     child: Container(
-                        width: 155.w,
+                        width: 185.w,
                         // height: 180,
                         alignment: Alignment.topLeft,
                         child: Padding(
-                          padding: const EdgeInsets.all(20),
+                          padding: const EdgeInsets.fromLTRB(20, 20, 10, 20),
                           child: Column(
                             textDirection: TextDirection.ltr,
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -304,6 +330,7 @@ class _cardPage extends StatelessWidget {
                                   "welcomeDeviceType${index + 1}",
                                   textAlign: TextAlign.left,
                                   style: TextStyle(
+                                      fontFamily: 'APPLE MID',
                                       // 文字颜色
                                       color: Theme.of(context).primaryColor,
                                       // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
@@ -336,7 +363,7 @@ class _cardPage extends StatelessWidget {
                                     "welcomeDeviceTitle${index + 1}",
                                     style: TextStyle(
                                         // 文字颜色
-                                        color: Theme.of(context).hintColor,
+                                        color: Theme.of(context).hintColor, fontFamily: 'APPLE MID',
                                         // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
                                         decoration: TextDecoration.none,
                                         // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
@@ -432,19 +459,19 @@ class _cardPage extends StatelessWidget {
                         )),
                   ),
                   SizedBox(
-                      width: 130.w,
+                      width: 110.w,
                       height: 140,
                       child: Stack(children: [
                         Positioned(
                             left: 0,
                             top: 0,
                             child: SizedBox(
-                              width: 130.w,
+                              width: 110.w,
                               height: 140,
                               child: Center(
                                 child: Image.asset(
                                   'images/public/${deviceType[index]}.png',
-                                  height: deviceType[index] == 'DDS' ? 65 : 50,
+                                  height: deviceType[index] != 'WUKONG' ? 65 : 50,
                                 ),
                               ),
                             )),
@@ -458,7 +485,8 @@ class _cardPage extends StatelessWidget {
                                 color: Color.fromARGB(255, 249, 249, 249),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Color.fromRGBO(154, 154, 154, 0.58), // 阴影的颜色
+                                    color: Color.fromRGBO(
+                                        154, 154, 154, 0.58), // 阴影的颜色
                                     offset: Offset(0, -10), // 阴影与容器的距离
                                     blurRadius: 5.0, // 高斯的标准偏差与盒子的形状卷积。
                                     spreadRadius: 1.0, // 在应用模糊之前，框应该膨胀的量。
@@ -480,10 +508,10 @@ class _cardPage extends StatelessWidget {
     // if (Platform.isAndroid) {
     //   deviceType = ['DDS', 'WUKONG'];
     // }
-    // deviceType = ['DDS'];
+    deviceType = ['DDS', 'WUKONG', 'VRF'];
     return SizedBox(
         width: 345.w,
-        height: 600.h - 100.h - 280,
+        height: 600.h - 100.h - 240,
         child: Scrollbar(
             child: SingleChildScrollView(
                 child: Column(

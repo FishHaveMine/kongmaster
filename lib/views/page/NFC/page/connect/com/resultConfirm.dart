@@ -65,7 +65,7 @@ class ResultConfirm extends StatelessWidget {
             ? Container(
                 padding: EdgeInsets.all(0),
                 width: 320,
-                height: 240,
+                height: 220,
                 decoration: const BoxDecoration(
                   color: Colors.white,
                   //设置四周圆角 角度
@@ -82,7 +82,6 @@ class ResultConfirm extends StatelessWidget {
                     ),
                     const Padding(padding: EdgeInsets.all(2)),
                     Text(tipTitle.value, style: getTipTitle(context)).tr(),
-                    const Padding(padding: EdgeInsets.all(2)),
                     TextButton(
                         onPressed: () {
                           Navigator.pop(context, true);
@@ -141,7 +140,7 @@ class ResultConfirm extends StatelessWidget {
 TextStyle getTipTitle(context) {
   TextStyle titleStyle = TextStyle(
       // 文字颜色
-      color: Color.fromRGBO(38, 38, 38, 1),
+      color: Color.fromRGBO(38, 38, 38, 1),fontFamily: 'APPLE MID',
       // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
       decoration: TextDecoration.none,
       // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
@@ -181,7 +180,7 @@ TextStyle getTipContent(context) {
       // normal 正常，italic 斜体
       fontStyle: FontStyle.normal,
       // 字体的粗细
-      fontWeight: FontWeight.w400,
+      // fontWeight: FontWeight.w200,
       // 文字间的宽度
       letterSpacing: 1.0,
       // 文本行与行的高度，作为字体大小的倍数（取值1~2，如1.2）

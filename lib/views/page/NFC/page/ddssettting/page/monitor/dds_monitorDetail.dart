@@ -2,7 +2,7 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-05-08 09:15:59
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-02-27 14:26:09
+ * @LastEditTime: 2024-03-21 14:05:42
  * @FilePath: /kong_matser/lib/views/page/NFC/page/ddssettting/page/deviceConfig/dds_monitorDetail.dart
  * @Description: 配置设备“参数信息”  主要修改节点的 swInputDefault 属性
  */
@@ -48,6 +48,7 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
   late Timer _timer;
   String selfConfigurationkey = '';
   String selfConfigurationkeyIndex = '';
+  String devId = '';
   bool isEding = false;
   Map<String, properties> propertiesMap = {};
   @override
@@ -68,6 +69,7 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
     String dis = deviceName[1] ?? "";
     String indexName = (int.parse(deviceName[0]) + 1).toString();
     setState(() {
+      devId = deviceName[0];
       selfConfigurationkey = dis;
       selfConfigurationkeyIndex = indexName;
     });
@@ -89,7 +91,7 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
 
   _startDebug() {
     _endDebug();
-     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+     _timer = Timer.periodic(const Duration(seconds: 3), (timer) {
       _initTableInfo();
     });
   }
@@ -218,7 +220,8 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
       if (getValue == '') {
         return;
       }
-      if (nodeValue.length == 6 &&
+      if (nodeValue[0].toString() == devId && 
+        nodeValue.length == 6 &&
           _nodeValue[nodeValue[2]] != null &&
           _nodeValue[nodeValue[2]] != getValue) {
         setState(() {
@@ -374,7 +377,7 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
             children: [
               Text(
                   options[nodeValueInt] != null
-                      ? options[nodeValueInt]['label']
+                      ? tr(options[nodeValueInt]['label'])
                       : _nodeValue[nodeIDbyName].toString(),
                   textAlign: TextAlign.right,
                   style: const TextStyle(fontSize: 16)),
@@ -570,7 +573,7 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
                 children: [
                   Text(
                       options[nodeValueInt] != null
-                          ? options[nodeValueInt]['label']
+                          ? tr(options[nodeValueInt]['label'])
                           : _nodeValue[nodeIDbyName].toString(),
                       textAlign: TextAlign.right,
                       style: const TextStyle(fontSize: 16)),
@@ -598,6 +601,7 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
                       if (_nodeFields[value] == true) {
                         _endDebug();
                         var back = await Get.to(dds_deviceCharts(
+                          dev_id:editingDevice['dev_idx'].toString(),
                           watchNodeId: [nodeIDbyName],
                           watchNodeName: [value],
                         ));
@@ -625,6 +629,7 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
                       onTap: () async {
                         _endDebug();
                         var back = await Get.to(dds_deviceCharts(
+                          dev_id:editingDevice['dev_idx'].toString(),
                           watchNodeId: [nodeIDbyName],
                           watchNodeName: [value],
                         ));

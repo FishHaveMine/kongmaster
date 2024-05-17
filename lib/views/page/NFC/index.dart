@@ -59,10 +59,10 @@ class _nfcIndexViewState extends State<nfcIndexView> {
     }
   }
   String mockJson =
-      '{"kongbus":{"bd":9600,"py":0,"sb":1,"rD":2,"rT":100},"model":"MK4511-P1","ver":"V1.0_202402211742","slaveAddr":2,"TR":0,"DI1":0,"DI2":0,"DI3":0,"DI4":0,"AI5":0,"AO6":0,"DO7":0,"X8":131,"X9":14,"X10":56,"X11":224,"upflag":0,"err":0,"uptime":"000000000000","forceEn":0,"forceTime":5,"mutiFunc":0,"stepMotorType":3,"stepMotorFreq":100,"stepMotorStep":0,"pid":{"en":0,"p":0,"i":0,"d":0,"UL":0,"LL":0,"DB":0,"intV":0,"dir":0,"setV":0,"aiLiEn":0,"aiLiV":0,"aiMax":0,"aiMin":0,"aoLiEn":0,"aoLiV":0,"aoMax":0,"aoMin":0},"sn":"003400374831501520363253","msgVersion":3}';
+      '{"kongbus":{"bd":9600,"py":0,"sb":1,"rD":10,"rT":100},"msgVersion":1,"AI5":0,"AO6":0,"DO7":0,"DI1":0,"DI2":0,"DI3":0,"DI4":0,"upflag":0,"slaveAddr":1,"TR":0,"uptime":"000000000000","model":"MK4511-P1","forceEn":0,"forceTime":0,"mutiFunc":0,"stepMotorType":3,"stepMotorFreq":"100","stepMotorStep":0,"X8":131,"X9":14,"X10":56,"X11":224,"sn":"004A00544B31500B20363856","ver":"V1.0_20231121182210"}';
 
   toMockJson() async {
-    var dataBack = await Get.to(nfcConfigEditForm(JsonString: mockJson));
+    var dataBack = await Get.to(nfcConfigEditForm(JsonString: mockJson,isOnLine: true,));
     print(dataBack);
   }
 
@@ -296,7 +296,7 @@ class _nfcIndexViewState extends State<nfcIndexView> {
                                         ))),
                                 const Padding(
                                     padding:
-                                        EdgeInsets.only(top: 0, bottom: 40)),
+                                        EdgeInsets.only(top: 0, bottom: 8)),
                                 SizedBox(
                                     width: double
                                         .infinity, // 宽度值必须设置为double.infinity
@@ -534,7 +534,7 @@ TextStyle getMainTitleStyle(context) {
 // font-weight: 500;
   TextStyle titleStyle = TextStyle(
       // 文字颜色
-      color: Color.fromRGBO(102, 102, 102, 1),
+      color: Color.fromRGBO(102, 102, 102, 1), fontFamily: 'APPLE MID',
       // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
       decoration: TextDecoration.none,
       // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
@@ -562,7 +562,7 @@ TextStyle getMainTitleStyle(context) {
 TextStyle getTitleStyle(context) {
   TextStyle titleStyle = TextStyle(
       // 文字颜色
-      color: Color.fromRGBO(51, 51, 51, 1),
+      color: Color.fromRGBO(51, 51, 51, 1), fontFamily: 'APPLE MID',
       // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
       decoration: TextDecoration.none,
       // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线

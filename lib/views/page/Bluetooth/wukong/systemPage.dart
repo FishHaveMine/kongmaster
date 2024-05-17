@@ -289,7 +289,7 @@ Widget bacnet_page(configJson, context) {
 }
 
 Widget meetingRoomConfig_page(configJson, context) {
-  if(configJson['meetingRoomConfig'] == null) {
+  if (configJson['meetingRoomConfig'] == null) {
     return Container();
   }
   var FromBase = Card(
@@ -826,9 +826,9 @@ class _wifi_pageState extends State<wifi_page> {
                   onSaved: (value) {
                     configJson['wifi']['address'] = value;
                   },
-                  validator:
-                      const Validation(required: false, cannotContainSpace: true)
-                          ._validate)),
+                  validator: const Validation(
+                          required: false, cannotContainSpace: true)
+                      ._validate)),
           Padding(
               padding: const EdgeInsets.all(15),
               child: TextFormField(
@@ -839,17 +839,26 @@ class _wifi_pageState extends State<wifi_page> {
               )),
           Padding(
               padding: const EdgeInsets.all(15),
-              child: inputSelect(
-                isMultiple: false,
-                isRequired: false,
-                title: '名称',
-                optionsList: OptionsList,
-                initValue: [configJson['wifi']['ssid'].toString() ?? ''],
-                changeCallBack: (value) => {
-                  if (value != null)
-                    {configJson['wifi']['ssid'] = value, wifiEdit = true}
-                },
-              )),
+              child: OptionsList.isNotEmpty
+                  ? inputSelect(
+                      isMultiple: false,
+                      isRequired: false,
+                      title: '名称',
+                      optionsList: OptionsList,
+                      initValue: [configJson['wifi']['ssid'].toString() ?? ''],
+                      changeCallBack: (value) => {
+                        if (value != null)
+                          {configJson['wifi']['ssid'] = value, wifiEdit = true}
+                      },
+                    )
+                  : TextFormField(
+                      initialValue: configJson['wifi']['ssid'].toString(),
+                      decoration: const InputDecoration(
+                          labelText: '名称', hintText: "请输入名称"),
+                      onSaved: (value) {
+                        configJson['wifi']['ssid'] = value;
+                        wifiEdit = true;
+                      })),
           Padding(
               padding: const EdgeInsets.all(15),
               child: TextFormField(
@@ -872,7 +881,7 @@ Future<List<Map<String, dynamic>>> wifiScarn() async {
   List<String> wifiScarnOpIDS = [];
   final can = await WiFiScan.instance.canStartScan();
   if (can != CanStartScan.yes) {
-    SmartDialog.showToast('请开启WiFi');
+    // SmartDialog.showToast('请开启WiFi');
     return wifiScarnOp;
   }
   final result = await WiFiScan.instance.startScan();

@@ -2,7 +2,7 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-05-26 16:28:07
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2023-09-15 15:12:20
+ * @LastEditTime: 2024-03-21 14:04:00
  * @FilePath: /kong_matser/lib/views/page/NFC/page/ddssettting/page/dds_deviceCharts.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -21,7 +21,8 @@ import 'charts/line.dart';
 // ignore: camel_case_types
 class dds_deviceCharts extends StatefulWidget {
   dds_deviceCharts(
-      {super.key, required this.watchNodeId, required this.watchNodeName});
+      {super.key, required this.dev_id, required this.watchNodeId, required this.watchNodeName});
+      String dev_id;
   List<String> watchNodeId;
   List<String> watchNodeName;
   @override
@@ -77,6 +78,7 @@ class _dds_deviceChartsState extends State<dds_deviceCharts> {
           padding: const EdgeInsets.all(25),
           color: Colors.white,
           child: AnimationLineDefault(
+              dev_id: widget.dev_id,
               watchNodeId: widget.watchNodeId,
               watchNodeName: widget.watchNodeName,
               contentHeight: contentHeight),

@@ -77,7 +77,7 @@ class _sceneCardState extends State<sceneCard> {
               children: [
                 Card(
                   child: ExpansionPanelList(
-                    // key: ValueKey(activeItem),
+                    key: ValueKey(activeItem),
                     animationDuration: const Duration(seconds: 1),
                     expansionCallback: (ExpandedKey, isExpanded) {
                       if (activeItem == ExpandedKey) {
@@ -94,15 +94,14 @@ class _sceneCardState extends State<sceneCard> {
                             title: Text(sceneListState[item]['name']),
                           );
                         },
-                        body: Container(
-                          // height: 300,
-                          child: activeItem == item
-                              ? buildTheSecenConfigItemInput(
-                                  configItemIndex: item,
-                                  configItem: sceneListState[item],
-                                  onDelect: () => delectSence(item))
-                              : Container(),
-                        ),
+                        body: activeItem == item
+                            ? buildTheSecenConfigItemInput(
+                                key: ValueKey(activeItem),
+                                isExpanded:activeItem,
+                                configItemIndex: item,
+                                configItem: sceneListState[item],
+                                onDelect: () => delectSence(item))
+                            : Container(),
                         isExpanded: activeItem == item,
                       );
                     }).toList(),
@@ -131,9 +130,11 @@ class buildTheSecenConfigItemInput extends StatefulWidget {
   buildTheSecenConfigItemInput(
       {super.key,
       required this.configItem,
+      required this.isExpanded,
       required this.onDelect,
       required this.configItemIndex});
   int configItemIndex;
+  int isExpanded;
   Map<String, dynamic> configItem;
   late final VoidCallback onDelect;
   @override
@@ -141,12 +142,11 @@ class buildTheSecenConfigItemInput extends StatefulWidget {
       _buildTheSecenConfigItemInputState();
 }
 
-GlobalKey<_seceneDeviceListState> childKey = GlobalKey();
 
 class _buildTheSecenConfigItemInputState
     extends State<buildTheSecenConfigItemInput> {
   var DeviceListWeidge;
-
+  GlobalKey<_seceneDeviceListState> childKey = GlobalKey();
   String iconName = '';
   @override
   void initState() {
@@ -156,12 +156,16 @@ class _buildTheSecenConfigItemInputState
       widget.configItem['iconName'] = '';
     }
     iconName = widget.configItem['iconName'];
+    DeviceListWeidge = seceneDeviceList(
+      key: childKey,
+      configItemIndex: widget.configItemIndex,
+    );
   }
 
   bool isIconOnPack() {
     bool back = iconName != '';
     if (back) {
-      back = IconList.indexOf('images/' + iconName + '.svg') != -1;
+      back = IconList.indexOf('images/wukongIcon/' + iconName + '.svg') != -1;
     }
     return back;
   }
@@ -175,10 +179,6 @@ class _buildTheSecenConfigItemInputState
 
   @override
   Widget build(BuildContext context) {
-    DeviceListWeidge = seceneDeviceList(
-      key: childKey,
-      configItemIndex: widget.configItemIndex,
-    );
     return Padding(
       padding: const EdgeInsets.all(15),
       child: Column(
@@ -199,13 +199,14 @@ class _buildTheSecenConfigItemInputState
                         labelText: '场景名称',
                         hintText: "请输入场景名称",
                         // prefixIcon: Icon(Icons.person)
-                      ),validator: (String? value) {
-                      if (value == null || value.isEmpty) {
-                        return '请选择';
-                      } else {
-                        return null;
-                      }
-                    },
+                      ),
+                      validator: (String? value) {
+                        if (value == null || value.isEmpty) {
+                          return '请选择';
+                        } else {
+                          return null;
+                        }
+                      },
                       onSaved: (value) {
                         widget.configItem['name'] = value;
                       },
@@ -234,13 +235,13 @@ class _buildTheSecenConfigItemInputState
                               if (value != null)
                                 {
                                   changeIcon(value.baseValue![0]
-                                      .replaceAll('images/', '')
+                                      .replaceAll('images/wukongIcon/', '')
                                       .replaceAll('.svg', ''))
                                 }
                             });
                       },
                       child: isIconOnPack()
-                          ? SvgPicture.asset('images/' + iconName + '.svg',
+                          ? SvgPicture.asset('images/wukongIcon/' + iconName + '.svg',
                               width: 30.w,
                               height: 30.w,
                               color: Colors.black,
@@ -424,17 +425,18 @@ class _DeviceSelectWidgetState extends State<DeviceSelectWidget> {
     super.initState();
     DeviceName = widget.configItem['name'];
     DeviceType = DeviceTypeMap[widget.configItem['name']] ?? "";
-    DimmerAble = widget.configItem['DimmerAble'] == "true";
+    DimmerAble = dimmerDeviceIDs.contains(widget.configItem['name']);
+    // widget.configItem['DimmerAble'] = DimmerAble;
     isCustomizedDevice = DeviceType.contains('customizedDevice');
   }
 
   void changeDeviceType() {
-    print(widget.configItem);
     setState(() {
       DeviceName = widget.configItem['name'];
       DeviceType = DeviceTypeMap[widget.configItem['name']] ?? "";
       widget.onTypeChange(DeviceType);
-      DimmerAble = dimmerDeviceIDs.contains(widget.configItem['DimmerAble']);
+      DimmerAble = dimmerDeviceIDs.contains(widget.configItem['name']);
+      // widget.configItem['DimmerAble'] = DimmerAble;
       isCustomizedDevice = DeviceType.contains('customizedDevice');
     });
   }
@@ -552,13 +554,13 @@ class _DeviceSelectWidgetState extends State<DeviceSelectWidget> {
                   labelText: '温度',
                   hintText: "请输入温度",
                 ),
-               validator: (String? value) {
-                      if (value == null || value.isEmpty) {
-                        return '请输入';
-                      } else {
-                        return null;
-                      }
-                    },
+                validator: (String? value) {
+                  if (value == null || value.isEmpty) {
+                    return '请输入';
+                  } else {
+                    return null;
+                  }
+                },
                 onSaved: (value) {
                   widget.configItem['setTemperature'] = value;
                 },

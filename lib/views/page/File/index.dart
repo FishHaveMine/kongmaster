@@ -2,7 +2,7 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-03-17 15:27:34
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2023-09-14 15:54:27
+ * @LastEditTime: 2024-05-09 17:35:22
  * @FilePath: /kong_matser/lib/views/page/File/index.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -20,8 +20,9 @@ import 'package:kong/views/page/File/nfcConfigLocalList.dart';
 import 'package:wifi_iot/wifi_iot.dart';
 
 class nfcConfigList extends StatefulWidget {
-  nfcConfigList({super.key, this.isSelectImport = false});
+  nfcConfigList({super.key, this.isSelectImport = false,this.deviceType = ''});
   bool isSelectImport = false; //是否导入模式
+  String deviceType = ''; //设备类型  VRF DDS 等
   @override
   State<nfcConfigList> createState() => _nfcConfigListState();
 }
@@ -219,6 +220,7 @@ class _nfcConfigListState extends State<nfcConfigList>
                 children: [
                   nfcLocalConfigListWidget(
                     isSelectImport: widget.isSelectImport,
+                    deviceType:widget.deviceType,
                     streamController: streamController,
                   ),
                   nfcCloudConfigListWidget(
