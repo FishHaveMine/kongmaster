@@ -118,7 +118,7 @@ class _loginWebState extends State<loginWeb> {
         SmartDialog.dismiss();
 
         await prefs.setString(
-            'kongclubeusername', 'bearer ${response.data['data']['name']}');
+            'kongclubeusername', '${response.data['data']['name']}');
         await prefs.setString(
             'otaToken', 'bearer ${response.data['data']['access_token']}');
         await prefs.setString('userId', '${response.data['data']['userId']}');

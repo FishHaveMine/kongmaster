@@ -8,14 +8,18 @@
  */
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-String version = '1.0.12';
+String version = '1.0.13';
 String versionTime = '_0424';
 class GlobalData with ChangeNotifier, DiagnosticableTreeMixin {
   //是否已经登录
   bool _hasLogin = false;
-  bool get isLogin => this._hasLogin;
+  bool get isLogin => _hasLogin;
+  String kongclubeusername = '';
+  String get UserNmae => kongclubeusername.replaceAll('bearer ', '');
+
   Future<void> initLogin() async {
     final prefs = await SharedPreferences.getInstance();
+    kongclubeusername = prefs.getString('kongclubeusername')!;
     _hasLogin = prefs.getString('token') != null &&
         prefs.getString('kongLogName') != null;
     notifyListeners();

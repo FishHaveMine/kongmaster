@@ -1,18 +1,21 @@
-// ignore_for_file: use_build_context_synchronously
-
 /*
- * @Author: FishHaveMine 751174479@qq.com
- * @Date: 2024-05-08 15:05:45
- * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-05-17 09:29:47
- * @FilePath: /kong_matser/lib/views/page/VRF/page/configSetting/schedulePage.dart
- * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ * @Author: hanlifeng 
+ * @Date: 2024-05-Tu 04:21:51 
+ * @Last Modified by:   hanlifeng 
+ * @Last Modified time: 2024-05-Tu 04:21:51 
+ * 
+ * 日程配置页面：基础日程对象   { "n": "", "t": "01:00", "weekdays": "12345", "scIdx": '' }
+ *  n：名称
+ *  t：时分
+ *  weekdays：重复的周期（周一 ~ 周日）
+ *  wdays：weekdays处理后的二进制数字
+ *  scIdx：绑定的场景ID
  */
+
 import 'dart:convert';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -457,7 +460,7 @@ class _schedulePageState extends State<schedulePage> {
      */
     var _formKey = GlobalKey<FormState>();
     var editItem = isAdd
-        ? { "n": "", "time": "01:00", "weekdays": "12345", "scIdx": '' }
+        ? { "n": "", "t": "01:00", "weekdays": "12345", "scIdx": '' }
         : json.decode(json.encode(schedule[item]));
 
     bool? back = await showModalBottomSheet(

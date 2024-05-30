@@ -1,6 +1,7 @@
 /*
  * “配置”页布局
  */
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -96,18 +97,18 @@ class _configIndexState extends State<configIndex>
                           unselectedLabelColor:
                               const Color.fromRGBO(13, 13, 13, 0.75),
                           isScrollable: false,
-                          tabs: const [
+                          tabs:  [
                             Tab(
-                              child: Text("设备"),
+                              child: Text("sceneDevice").tr(),
                             ),
                             Tab(
-                              child: Text("场景"),
+                              child: Text("name.scene").tr(),
                             ),
                             Tab(
-                              child: Text("日程"),
+                              child: Text("schedule").tr(),
                             ),
                             Tab(
-                              child: Text("其它"),
+                              child: Text("orther").tr(),
                             ),
                           ],
                         ),

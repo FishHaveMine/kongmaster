@@ -1,10 +1,11 @@
 /*
- * @Author: FishHaveMine 751174479@qq.com
- * @Date: 2024-04-22 11:09:19
- * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-05-17 09:22:10
- * @FilePath: /kong_matser/lib/views/page/VRF/unit/udpUnit.dart
- * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ * @Author: hanlifeng 
+ * @Date: 2024-05-Tu 04:25:45 
+ * @Last Modified by:   hanlifeng 
+ * @Last Modified time: 2024-05-Tu 04:25:45 
+ * 
+ * 封装的UDP交互包，下发UDP控制后，返回收到的返回包，有超时判断
+ * 
  */
 
 // 字段	数据类型	备注
@@ -19,23 +20,31 @@
 // sign	字符串	seq+token+user+password组成的字符串的md签名,
 // 签名正确才给予响应.
 
+// gettoken	获取token
+// get_device_status	获取设备状态
+// device_control	控制设备
+// set_config_common	设置common配置
+// set_config_deviceList	设置设备列表
+// set_config_sceneList	设置情景配置
+// set_config_scheduleList	设置日程配置
+// get_config_common	获取common配置
+// get_config_deviceList	获取设备列表
+// get_config_sceneList	获取情景配置
+// get_config_scheduleList	获取日程配置
+// get_ac_list	获取空调列表
+// search_ac_bus	搜索空调总线
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
-import 'package:get/get.dart';
 import 'package:kong/unit/style.dart';
-import 'package:kong/views/page/VRF/share.dart';
-import 'package:provider/provider.dart';
-import 'package:kong/globalData.dart';
-import '../page/index.dart';
 
 int seq = 0;
 String token = '';
-String ipAddress = '';
+String ipAddress = '';  // 搜索并链接的VRF设备IP
 
 class UdpService {
   final InternetAddress address;

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -73,10 +74,10 @@ class _RegisterFormGetxState extends State<RegisterFormGetx> {
   late Map<String, dynamic> configBase; // 对应的DDC配置JSON
   final List<BottomNavigationBarItem> _barItem = [
     //底部选项列表
-    const BottomNavigationBarItem(icon: Icon(Icons.home), label: '模块'),
-    const BottomNavigationBarItem(icon: Icon(Icons.list), label: '配置'),
-    const BottomNavigationBarItem(icon: Icon(Icons.people), label: '系统'),
-    const BottomNavigationBarItem(icon: Icon(Icons.phone), label: '帮助'),
+     BottomNavigationBarItem(icon: Icon(Icons.home), label: tr('menu_model')),
+    BottomNavigationBarItem(icon: Icon(Icons.list), label:  tr('config')),
+     BottomNavigationBarItem(icon: Icon(Icons.people), label: tr('menu_system')),
+     BottomNavigationBarItem(icon: Icon(Icons.phone), label: tr('menu_help')),
   ];
   final _deviceConfig = Get.put(deviceConfigController());
 

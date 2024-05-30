@@ -213,7 +213,7 @@ class _nfcConfigListState extends State<nfcConfigList>
                     ),
                   ),
                 ),
-                title: Text('offlineConfig').tr(),
+                title: widget.isSelectImport ? Text('DDS_indexTitle2_inSelect').tr() : Text('offlineConfig').tr(),
               ),
               body: TabBarView(
                 controller: _tabController,

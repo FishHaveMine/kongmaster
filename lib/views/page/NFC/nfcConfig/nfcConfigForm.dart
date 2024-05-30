@@ -2,7 +2,7 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-09-26 09:44:41
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-04-11 09:21:06
+ * @LastEditTime: 2024-05-28 17:43:47
  * @FilePath: /kong_matser/lib/views/page/NFC/nfcConfig/nfcConfigForm.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -18,26 +18,20 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:kong/unit/confirm.dart';
 import 'package:kong/views/api/Api.dart';
 import 'package:kong/views/api/custom_Interceptors.dart';
-import 'package:kong/views/page/Bluetooth/wukong/devicePage/page/deviceCard.dart';
 import 'package:kong/views/page/NFC/nfcConfig/tyepLimit.dart';
 import 'package:kong/views/public/DropdownList.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:kong/views/page/NFC/ddsHome.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../unit/style.dart';
 import 'page/ethConfig.dart';
-import 'page/unit.dart';
 import 'share.dart';
 
 class nfcConfigEditForm extends StatefulWidget {
@@ -57,8 +51,8 @@ class _nfcConfigEditFormState extends State<nfcConfigEditForm> {
 
   final List<BottomNavigationBarItem> _barItem = [
     //底部选项列表
-    const BottomNavigationBarItem(
-        icon: Icon(Icons.settings_applications), label: '配置'),
+     BottomNavigationBarItem(
+        icon: Icon(Icons.settings_applications), label: tr('config')),
   ];
 
   Map<String, dynamic> NFC_APConfig = {};
@@ -106,6 +100,7 @@ class _nfcConfigEditFormState extends State<nfcConfigEditForm> {
      */
     _createDir();
   }
+  
 
   void refreshKey() {
     setState(() {

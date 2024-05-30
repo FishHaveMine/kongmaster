@@ -1,11 +1,14 @@
 /*
- * @Author: FishHaveMine 751174479@qq.com
- * @Date: 2024-05-07 16:12:46
- * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-05-08 14:48:40
- * @FilePath: /kong_matser/lib/views/page/VRF/unit/scenceorm.dart
- * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ * @Author: hanlifeng 
+ * @Date: 2024-05-Tu 04:12:58 
+ * @Last Modified by:   hanlifeng 
+ * @Last Modified time: 2024-05-Tu 04:12:58 
+ * 
+ * 场景配置页面，限制条件：
+ *  1.前三个场景固定默认名称、不可删除；
+ *  2.自定义场景删除之后需要同步修改日程的绑定信息；
  */
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';

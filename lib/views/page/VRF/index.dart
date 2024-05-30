@@ -14,7 +14,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/route_manager.dart';
 import 'package:kong/views/login.dart';
-import 'package:kong/views/page/NFC/index.dart';
 import 'package:kong/views/public/myIcons.dart';
 import 'package:kong/views/page/UserCenter/userCenter.dart';
 import 'package:provider/provider.dart';
@@ -31,12 +30,7 @@ class vrfHome extends StatefulWidget {
 class _vrfHomeState extends State<vrfHome> {
   int _currentIndex = 0;
   final List _HomePage = [
-    // RegisterFormGetx(),
-    // doTestMyApp(),
-    // StepperDemo(),
     const vrfIndexView(),
-    // deviceListPage(),
-    // FlutterJsHomeScreen(),
     userPage()
   ];
 

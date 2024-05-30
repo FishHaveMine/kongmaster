@@ -1,11 +1,15 @@
 /*
- * @Author: FishHaveMine 751174479@qq.com
- * @Date: 2023-04-19 10:58:29
- * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-05-16 14:03:43
- * @FilePath: /kong_matser/lib/views/page/NFC/page/vrfsettting/index.dart
- * @Description: DDS配置页面
+ * @Author: hanlifeng 
+ * @Date: 2024-05-Tu 04:03:39 
+ * @Last Modified by:   hanlifeng 
+ * @Last Modified time: 2024-05-Tu 04:03:39 
+ * 
+ * VRF配置首页-   “配置”  “展示” 切换控制页
+ *  主要功能：
+ *    1.下发配置（设备、场景、日程、其他）到设备；
+ *    2.导出配置到APP缓存、导入APP缓存的配置文件；
  */
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -24,27 +28,11 @@ import 'package:kong/views/page/NFC/page/ddssettting/inddexModel.dart';
 import 'package:kong/views/page/VRF/unit/udpUnit.dart';
 import 'package:kong/views/public/kongButton.dart';
 
-import '../index.dart';
-import '../indexType.dart';
 import '../share.dart';
 import 'configSetting/vrf_configIndex.dart';
 import 'configShowing/vrf_configIndex.dart';
 
 RawDatagramSocket? udpsocket;
-
-// gettoken	获取token
-// get_device_status	获取设备状态
-// device_control	控制设备
-// set_config_common	设置common配置
-// set_config_deviceList	设置设备列表
-// set_config_sceneList	设置情景配置
-// set_config_scheduleList	设置日程配置
-// get_config_common	获取common配置
-// get_config_deviceList	获取设备列表
-// get_config_sceneList	获取情景配置
-// get_config_scheduleList	获取日程配置
-// get_ac_list	获取空调列表
-// search_ac_bus	搜索空调总线
 
 class vrfsettting extends StatefulWidget {
   const vrfsettting({super.key});
@@ -79,7 +67,7 @@ class _vrfsetttingState extends State<vrfsettting>
   }
 
   Future<void> _handTabSelection(val) async {
-    if (!_vrfsetttingController.isEdit.value) {
+    if ((!_vrfsetttingController.isEdit.value && _vrfsetttingController.devices.isNotEmpty)|| val == 0) {
       setState(() {
         tabActiveIndex = val;
       });
@@ -213,7 +201,7 @@ class _vrfsetttingState extends State<vrfsettting>
                         }
                       },
                     ),
-                    title: const Text("DDS_indexBtn2").tr(),
+                    title: const Text("DDS_indexBtn5").tr(),
                     centerTitle: true,
                     actions: [
                       GestureDetector(
@@ -279,7 +267,9 @@ class _vrfsetttingState extends State<vrfsettting>
                           Container(
                             key: ValueKey('boisToMonitordy1_$KeyID'),
                             width: 375.w,
-                            height: contentHeight - 78,
+                            height: tabActiveIndex == 0
+                                ? contentHeight - 78
+                                : contentHeight,
                             decoration: BoxDecoration(
                               color: const Color.fromRGBO(243, 243, 243, 1),
                               border: Border.all(
@@ -336,7 +326,7 @@ class _vrfsetttingState extends State<vrfsettting>
                                                                   2.0)),
                                                 ),
                                                 child: Center(
-                                                  child: Text('配置',
+                                                  child: Text(tr('config'),
                                                       style: tabActiveIndex == 0
                                                           ? activeTextStyle
                                                           : unActiveTextStyle),
@@ -393,7 +383,7 @@ class _vrfsetttingState extends State<vrfsettting>
                                                                   2.0)),
                                                 ),
                                                 child: Center(
-                                                  child: Text('展示',
+                                                  child: Text(tr('menu_show'),
                                                       style: tabActiveIndex == 1
                                                           ? activeTextStyle
                                                           : unActiveTextStyle),
@@ -409,7 +399,7 @@ class _vrfsetttingState extends State<vrfsettting>
                                       children: [
                                         Container(
                                           width: 375.w - 17 * 2,
-                                          height: contentHeight - 50 - 78 - 17,
+                                          height: contentHeight - 50 - 17,
                                           decoration: BoxDecoration(
                                               // color: Colors.white,
                                               border: null,
@@ -427,7 +417,7 @@ class _vrfsetttingState extends State<vrfsettting>
                                               )),
                                           child: SizedBox(
                                               width: double.infinity,
-                                              height: double.infinity,
+                                              height: contentHeight - 50 - 17,
                                               child: TabBarView(
                                                 physics:
                                                     const NeverScrollableScrollPhysics(),
@@ -446,7 +436,7 @@ class _vrfsetttingState extends State<vrfsettting>
                           Container(
                               key: ValueKey('boisToMonitordy2_$KeyID'),
                               width: 375.w,
-                              height: 48 + 30,
+                              height: tabActiveIndex == 0 ? 48 + 30 : 0,
                               padding: const EdgeInsets.all(15),
                               decoration: BoxDecoration(
                                   color: const Color.fromRGBO(243, 243, 243, 1),
@@ -467,45 +457,109 @@ class _vrfsetttingState extends State<vrfsettting>
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  kongButton(
-                                    buttonSize: Size(167.w, 48),
-                                    label: '保存为快捷',
-                                    onPress: () async {
-                                      bool isback = await divConfirmDialog(
-                                          context,
-                                          confirmTitle: "",
-                                          confirmDescription:
-                                              tr("createLocalConfigTip"));
-                                      if (isback) {
-                                        var saveData = {
-                                          "common":
-                                              _vrfsetttingController.common,
-                                          "deviceList":
-                                              _vrfsetttingController.devices,
-                                          "sceneList":
-                                              _vrfsetttingController.scenes,
-                                          "scheduleList":
-                                              _vrfsetttingController.schedule,
-                                        };
-                                        var text =
-                                            await SendCommentPage.show2<String>(
-                                                context);
-                                        String fileName = text!;
-                                        createFile(
-                                            fileName, json.encode(saveData),
-                                            type: '_VRF');
-                                      }
-                                    },
-                                    isSubmit: false,
-                                  ),
-                                  kongButton(
-                                    buttonSize: Size(167.w, 48),
-                                    label: '同步到控制器',
-                                    onPress: () {
-                                      _uploadTheConfig(context);
-                                    },
-                                    isSubmit: true,
-                                  ),
+                                  if (tabActiveIndex == 0)
+                                    kongButton(
+                                      buttonSize: Size(167.w, 48),
+                                      label: '保存为快捷',
+                                      onPress: () async {
+                                        bool isback = await divConfirmDialog(
+                                            context,
+                                            confirmTitle: "",
+                                            confirmDescription:
+                                                tr("createLocalConfigTip"));
+                                        if (isback) {
+                                          var saveData = {
+                                            "common":
+                                                _vrfsetttingController.common,
+                                            "deviceList":
+                                                _vrfsetttingController.devices,
+                                            "sceneList":
+                                                _vrfsetttingController.scenes,
+                                            "scheduleList":
+                                                _vrfsetttingController.schedule,
+                                          };
+                                          var text = await SendCommentPage
+                                              .show2<String>(context);
+                                          String fileName = text!;
+                                          createFile(
+                                              fileName, json.encode(saveData),
+                                              type: '_VRF');
+                                        }
+                                      },
+                                      isSubmit: false,
+                                    ),
+                                  if (tabActiveIndex == 0)
+                                    kongButton(
+                                      buttonSize: Size(167.w, 48),
+                                      label: '同步到控制器',
+                                      onPress: () {
+                                        _uploadTheConfig(context);
+                                      },
+                                      isSubmit: true,
+                                    ),
+                                  // if (tabActiveIndex == 1)
+                                  //   const SizedBox(
+                                  //     width: 1,
+                                  //   ),
+                                  // if (tabActiveIndex == 1)
+                                  //   TextButton(
+                                  //       style: ButtonStyle(
+                                  //         minimumSize:
+                                  //             MaterialStateProperty.all<Size>(
+                                  //                 Size(167.w, 48)),
+                                  //         backgroundColor:
+                                  //             MaterialStateProperty.all<Color>(
+                                  //                 const Color.fromRGBO(
+                                  //                     18, 80, 123, 1)),
+                                  //         shape: MaterialStateProperty.all<
+                                  //             RoundedRectangleBorder>(
+                                  //           RoundedRectangleBorder(
+                                  //             borderRadius:
+                                  //                 BorderRadius.circular(8),
+                                  //             side: const BorderSide(
+                                  //                 color: Color.fromRGBO(
+                                  //                     18, 80, 123, 1)),
+                                  //           ),
+                                  //         ),
+                                  //       ),
+                                  //       onPressed: () async {
+                                  //         Get.to(deviceCon());
+                                  //       },
+                                  //       child: Row(
+                                  //         children: [
+                                  //           Container(
+                                  //             decoration: BoxDecoration(
+                                  //               color: Color.fromRGBO(
+                                  //                   18, 80, 123, 1),
+                                  //               //设置四周圆角 角度
+                                  //               borderRadius:
+                                  //                   const BorderRadius.all(
+                                  //                       Radius.circular(24.0)),
+                                  //               //设置四周边框
+                                  //               border: Border.all(
+                                  //                   width: 1,
+                                  //                   color: Colors.white),
+                                  //             ),
+                                  //             child: Image.asset(
+                                  //               'images/icon/ic_con@3x.png',
+                                  //               width: 24,
+                                  //             ),
+                                  //           ),
+                                  //           const Padding(
+                                  //               padding: EdgeInsets.all(4)),
+                                  //           const Text(
+                                  //             'conAll',
+                                  //             style: TextStyle(
+                                  //                 fontSize: 16,
+                                  //                 fontWeight: FontWeight.w500,
+                                  //                 color: Colors.white),
+                                  //           ).tr()
+                                  //         ],
+                                  //       )),
+                                  // if (tabActiveIndex == 1)
+                                  //   const SizedBox(
+                                  //     width: 1,
+                                  //   ),
                                 ],
                               ))
                         ])))));
@@ -531,7 +585,6 @@ class _vrfsetttingState extends State<vrfsettting>
           });
         }
       }
-      print(device_List);
 
       var back = await udpService?.post({
         "op": "set_config_deviceList",
@@ -574,7 +627,6 @@ class _vrfsetttingState extends State<vrfsettting>
           });
         }
       }
-      print(sendScenes);
       var back = await udpService?.post({
         "op": "set_config_scheduleList",
         "data": {"scheduleList": sendScenes},
@@ -597,6 +649,7 @@ class _vrfsetttingState extends State<vrfsettting>
       _sendConigError = 0;
       SmartDialog.dismiss();
       _vrfsetttingController.resetIsEdit();
+      // ignore: use_build_context_synchronously
       divTipConfirmDialog(context, confirmDescription: '同步数据成功');
     } catch (e) {
       print(e);

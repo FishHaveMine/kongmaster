@@ -659,7 +659,7 @@ class _ddssetttingState extends State<ddssettting>
                                                   ),
                                                   child: Center(
                                                     child: Container(
-                                                      child: Text('配置',
+                                                      child: Text(tr('config'),
                                                           style: tabActiveIndex ==
                                                                   0
                                                               ? activeTextStyle
@@ -723,7 +723,7 @@ class _ddssetttingState extends State<ddssettting>
                                                   ),
                                                   child: Center(
                                                     child: Container(
-                                                      child: Text('调试',
+                                                      child: Text(tr('menu_debug'),
                                                           style: tabActiveIndex ==
                                                                   1
                                                               ? activeTextStyle

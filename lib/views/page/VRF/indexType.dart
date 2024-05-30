@@ -6,17 +6,12 @@ import 'dart:math';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_nfc_kit/flutter_nfc_kit.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:kong/GetxController/pageStatus.dart';
-import 'package:kong/nfc_manager/src/nfc_manager/nfc_manager.dart';
 import 'package:kong/unit/confirm.dart';
-import 'package:kong/views/page/NFC/nfcConfig/nfcConfigForm.dart';
 import 'package:kong/views/page/NFC/page/connect/connect.dart';
-import 'package:kong/views/page/NFC/page/ddssettting/index.dart';
-import 'package:wifi_iot/wifi_iot.dart';
 
 import 'page/index.dart';
 import 'unit/udpUnit.dart';
@@ -477,12 +472,6 @@ class _vrfIndexViewState extends State<vrfIndexView> {
 }
 
 TextStyle getMainTitleStyle(context) {
-//   font-size: 16px;
-// color: #666666;rgba(102,102,102,1)
-// letter-spacing: 0;
-// text-align: center;
-// line-height: 16px;
-// font-weight: 500;
   TextStyle titleStyle = TextStyle(
       // 文字颜色
       color: const Color.fromRGBO(102, 102, 102, 1),
@@ -502,10 +491,6 @@ TextStyle getMainTitleStyle(context) {
       letterSpacing: 1.0,
       // 文本行与行的高度，作为字体大小的倍数（取值1~2，如1.2）
       height: 1,
-      //对齐文本的水平线:
-      //TextBaseline.alphabetic：文本基线是标准的字母基线
-      //TextBaseline.ideographic：文字基线是表意字基线；
-      //如果字符本身超出了alphabetic 基线，那么ideograhpic基线位置在字符本身的底部。
       textBaseline: TextBaseline.alphabetic);
   return titleStyle;
 }
@@ -530,10 +515,6 @@ TextStyle getTitleStyle(context) {
       letterSpacing: 1.0,
       // 文本行与行的高度，作为字体大小的倍数（取值1~2，如1.2）
       height: 1,
-      //对齐文本的水平线:
-      //TextBaseline.alphabetic：文本基线是标准的字母基线
-      //TextBaseline.ideographic：文字基线是表意字基线；
-      //如果字符本身超出了alphabetic 基线，那么ideograhpic基线位置在字符本身的底部。
       textBaseline: TextBaseline.alphabetic);
   return titleStyle;
 }

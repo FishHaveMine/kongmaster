@@ -1,6 +1,20 @@
+/*
+ * @Author: hanlifeng 
+ * @Date: 2024-05-Tu 04:07:27 
+ * @Last Modified by:   hanlifeng 
+ * @Last Modified time: 2024-05-Tu 04:07:27 
+ * 
+ * 设备配置页面，限制条件：
+ *  1.最多一个传感器   12个空调   50个灯；
+ *  2.idx=devtype*100000+a1*100+a2；
+ *  
+ * 加载逻辑：
+ *  先分类统计已创建的设备类型个数如，  AC：-- 个   light：--个，生成可选的设备类型选项；
+ *  按选择的设备协议判断是否需要配置 a2 属性，不需要的删除 a2；
+ *  同一个协议只能配置一个地址到一个设备（ 设备 t -> a 互斥 ）；
+ *  修改或删除设备后，同步修改场景配置内的 turnon turnoff 数组；
+ */
 import 'dart:async';
-import 'dart:math';
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -29,23 +43,23 @@ class _deviceFormState extends State<deviceForm> {
   final vrfsetttingController _vrfsetttingController =
       Get.put(vrfsetttingController());
 
+  Map<int, List<Map<String, dynamic>>> acBus = {};
+  String acBusKey = '';
+
   Map<int, String> deviceType = {
     1: 'devtype_xye_idu',
     2: 'devtype_x1x2_idu',
     3: 'devtype_wenkongqi_idu',
     10: 'devtype_awm2611_sensor',
+    9: 'devtype_dds_sensor',
     11: 'devtype_ksm_sensor',
     12: 'devtype_mk3200',
     13: 'devtype_mkb2',
   };
-
-  Map<int, List<Map<String, dynamic>>> acBus = {};
-  String acBusKey = '';
-
   Map<String, List> deviceTypeLimit = {
     'deviceType-ac': [1, 2, 3],
     'deviceType-light': [12, 13],
-    'deviceType-sensor': [10, 11]
+    'deviceType-sensor': [10, 11, 9]
   };
 
   Map<String, int> deviceTypeCount = {
@@ -68,8 +82,9 @@ class _deviceFormState extends State<deviceForm> {
     }
   ]; //设备协议选项
 
+  String key = '';
   Map deviceTypeSetting = {};
-  late Map editItem;
+  Map editItem = {};
   int editItem_t = 0;
 
   List<Map<String, dynamic>> deviceModelOp = []; //设备协议选项
@@ -87,7 +102,10 @@ class _deviceFormState extends State<deviceForm> {
       };
       acBustype.forEach((key, value) {
         if (_vrfsetttingController.acBus.value[key] != null) {
-          List xye_list = _vrfsetttingController.acBus.value[key] ?? [];
+          List xye_list = [];
+          if (_vrfsetttingController.acBus.value[key] != null) {
+            xye_list = _vrfsetttingController.acBus.value[key].toSet().toList();
+          }
           if (xye_list.isNotEmpty) {
             acBus[value] = [];
           }
@@ -95,41 +113,40 @@ class _deviceFormState extends State<deviceForm> {
             acBus[value]?.add({
               'text': xye_item.toString(),
               'label': xye_item.toString(),
-              'value': xye_item
+              'value': xye_item.toString()
             });
           }
         }
       });
+     
+      String baseA = editItem['a'].toString();
       if ((editItem['a'] == -1 ||
           acBus[editItem_t] != null &&
               !acBus[editItem_t]!
-                  .any((element) => element['value'] == editItem['a']))) {
-        editItem['a'] = acBus[editItem_t]![0]['value'];
+                  .any((element) => element['value'] == baseA))) {
+        editItem['a'] = int.parse(acBus[editItem_t]![0]['value']);
       }
       setState(() {
         acBus;
         editItem;
         acBusKey = DateTime.now().toString();
       });
-    }
+    } 
   }
 
   _initOp() {
     _intAcBus();
-    if (_vrfsetttingController.devices.isNotEmpty) {
-      // int deviceTypeAc = _vrfsetttingController.devices
-      //     .where((e) => deviceTypeLimit['deviceType-ac']!.contains(e['t']))
-      //     .toList()
-      //     .length;
-      // int deviceTypeLight = _vrfsetttingController.devices
-      //     .where((e) => deviceTypeLimit['deviceType-light']!.contains(e['t']))
-      //     .toList()
-      //     .length;
-      // int deviceTypeSensor = _vrfsetttingController.devices
-      //     .where((e) => deviceTypeLimit['deviceType-sensor']!.contains(e['t']))
-      //     .toList()
-      //     .length;
 
+    deviceModelOp = [];
+    for (var element in deviceType.keys) {
+      deviceModelOp.add({
+        'text': tr(deviceType[element]!),
+        'label': tr(deviceType[element]!),
+        'value': element
+      });
+    }
+
+    if (_vrfsetttingController.devices.isNotEmpty) {
       int deviceTypeAc = 0;
       int deviceTypeLight = 0;
       int deviceTypeSensor = 0;
@@ -155,7 +172,7 @@ class _deviceFormState extends State<deviceForm> {
           }
           if (e.containsKey('a2')) {
             if (!deviceTypeSetting[tKey]['a2'].contains(e['a2'])) {
-              deviceTypeSetting[tKey]['a2'].add(int.parse(e['a2'].toString()));
+              deviceTypeSetting[tKey]['a2'].add('${e['a']}_${e['a2']}');
             }
           }
         }
@@ -168,29 +185,20 @@ class _deviceFormState extends State<deviceForm> {
       };
 
       if (deviceTypeAc >= 12 && deviceItemType != 2) {
-        deviceType.removeWhere(
-            (key, value) => deviceTypeLimit['deviceType-ac']!.contains(key));
+        // deviceType.removeWhere(
+        //     (key, value) => deviceTypeLimit['deviceType-ac']!.contains(key));
         deviceTypeOp.removeWhere((element) => element['value'] == 2);
       }
       if (deviceTypeLight >= 50 && deviceItemType != 1) {
-        deviceType.removeWhere(
-            (key, value) => deviceTypeLimit['deviceType-light']!.contains(key));
+        // deviceType.removeWhere(
+        //     (key, value) => deviceTypeLimit['deviceType-light']!.contains(key));
         deviceTypeOp.removeWhere((element) => element['value'] == 1);
       }
       if (deviceTypeSensor >= 1 && deviceItemType != 3) {
-        deviceType.removeWhere((key, value) =>
-            deviceTypeLimit['deviceType-sensor']!.contains(key));
+        // deviceType.removeWhere((key, value) =>
+        //     deviceTypeLimit['deviceType-sensor']!.contains(key));
         deviceTypeOp.removeWhere((element) => element['value'] == 3);
       }
-    }
-
-    deviceModelOp = [];
-    for (var element in deviceType.keys) {
-      deviceModelOp.add({
-        'text': tr(deviceType[element]!),
-        'label': tr(deviceType[element]!),
-        'value': element
-      });
     }
   }
 
@@ -234,7 +242,7 @@ class _deviceFormState extends State<deviceForm> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text('搜索中,请稍等', style: TextStyle(color: Colors.white)),
+                  const Text('搜索协议总线可用地址中..', style: TextStyle(color: Colors.white)),
                   loadingPresent(),
                 ],
               ),
@@ -266,14 +274,35 @@ class _deviceFormState extends State<deviceForm> {
 
   int deviceItemType = 1; // 1——灯   2——空调    3——传感器
   chengeDeviceType(value) {
+    deviceItemType = int.parse(value.toString());
+    editItem['t'] = '';
+    List? limit = deviceItemType == 1
+        ? deviceTypeLimit['deviceType-light']
+        : deviceItemType == 2
+            ? deviceTypeLimit['deviceType-ac']
+            : deviceTypeLimit['deviceType-sensor'];
+    List op =
+        deviceModelOp.where((x) => (limit!.contains(x['value']))).toList();
+    String key = deviceItemType == 1
+        ? 'deviceType-light'
+        : deviceItemType == 2
+            ? 'deviceType-ac'
+            : 'deviceType-sensor';
+    upeditItem_t(deviceTypeLimit[key]![0]);
     setState(() {
-      deviceItemType = int.parse(value.toString());
-      editItem['t'] = '';
+      deviceItemType;
+      editItem;
     });
   }
 
   upeditItem_t(val) {
-    if (deviceItemType == 2) editItem['a'] = '';
+    editItem['t'] = int.parse(val.toString());
+    if (val == 12) {
+      setTheA2();
+    } else {
+      delectTheA2();
+    }
+    editItem['a'] = '';
     setState(() {
       editItem;
       editItem_t = val;
@@ -296,6 +325,12 @@ class _deviceFormState extends State<deviceForm> {
     }
   }
 
+  setTheA(val) {
+    setState(() {
+      editItem['a'] = int.parse(val.toString());
+    });
+  }
+
   @override
   void initState() {
     // TODO: implement initState
@@ -307,7 +342,6 @@ class _deviceFormState extends State<deviceForm> {
             ? 1
             : 3;
     editItem = widget.deviceItem;
-    print(editItem);
     editItem_t = int.parse(widget.deviceItem['t'].toString());
     if (deviceItemType != 2 && editItem['a'] == -1) {
       editItem['a'] = 1;
@@ -317,6 +351,15 @@ class _deviceFormState extends State<deviceForm> {
       editItem_t;
     });
     _initOp();
+    if (editItem['t'] == 12) {
+      setTheA2();
+    } else {
+      delectTheA2();
+    }
+
+    if(editItem['type'] == 'AC' && _vrfsetttingController.acBus.isEmpty) {
+      _reloadAcBus();
+    }
   }
 
   @override
@@ -382,7 +425,7 @@ class _deviceFormState extends State<deviceForm> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(tr('S0device_t')),
+                Text(tr('S0device_t') + '  $deviceItemType  '),
                 const SizedBox(
                   height: 12,
                 ),
@@ -400,12 +443,7 @@ class _deviceFormState extends State<deviceForm> {
                   changeCallBack: (value) => {
                     if (value != null)
                       {
-                        editItem['t'] = int.parse(value.toString()),
                         upeditItem_t(int.parse(value.toString())),
-                        if (editItem['t'] == 12)
-                          {setTheA2()}
-                        else
-                          {delectTheA2()}
                       }
                   },
                   title: '',
@@ -422,6 +460,7 @@ class _deviceFormState extends State<deviceForm> {
               ),
               if (deviceItemType != 2)
                 TextFormField(
+                    key: ValueKey('editItem_a_$editItem_t'),
                     initialValue: editItem['a'].toString(),
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
@@ -438,20 +477,41 @@ class _deviceFormState extends State<deviceForm> {
                               BorderSide(color: Color.fromRGBO(0, 0, 0, 0.0))),
                     ),
                     validator: (v) {
-                      if (deviceTypeSetting.containsKey(editItem['t']) &&
-                          (deviceTypeSetting[editItem['t']]['a']
-                                  .contains(int.parse(v.toString())) ||
-                              deviceTypeSetting[editItem['t']]['a']
-                                  .contains(v.toString()))) {
-                        return '该${tr('S0device_a')}已使用,请输入其他${tr('S0device_a')}';
+                      try {
+                        if (!editItem.containsKey('a2')) {
+                          if (deviceTypeSetting.containsKey(editItem['t']) &&
+                              (deviceTypeSetting[editItem['t']]['a']
+                                      .contains(int.parse(v.toString())) ||
+                                  deviceTypeSetting[editItem['t']]['a']
+                                      .contains(v.toString()))) {
+                            return '该${tr('S0device_a')}已使用,请输入其他${tr('S0device_a')}';
+                          } else {
+                            return null;
+                          }
+                        } else {
+                          if ((v == null || v.isEmpty)) {
+                            return '输入不能为空';
+                          } else {
+                            return null;
+                          }
+                        }
+                      } catch (e) {
+                        if ((v == null || v.isEmpty)) {
+                          return '输入不能为空';
+                        } else {
+                          return null;
+                        }
                       }
-                      return validateLength(v, 10);
                     },
                     onSaved: (value) {
-                      editItem['a'] = int.parse(value.toString());
+                      setState(() {
+                        editItem['a'] = int.parse(value.toString());
+                      });
                     },
                     onChanged: (value) {
-                      editItem['a'] = int.parse(value.toString());
+                      setState(() {
+                        editItem['a'] = int.parse(value.toString());
+                      });
                     }),
               if (deviceItemType == 2)
                 Row(
@@ -462,21 +522,22 @@ class _deviceFormState extends State<deviceForm> {
                         isRequired: true,
                         key: ValueKey('$acBusKey-$editItem_t'),
                         divValidator: (String? v) {
-                          if (deviceTypeSetting.containsKey(editItem['t']) &&
-                              (deviceTypeSetting[editItem['t']]['a']
-                                      .contains(int.parse(v.toString())) ||
-                                  deviceTypeSetting[editItem['t']]['a']
-                                      .contains(v.toString()))) {
-                            return '该${tr('S0device_a')}已使用,请输入其他${tr('S0device_a')}';
-                          } else {
-                            return null;
-                          }
+                          try {
+                            if (deviceTypeSetting.containsKey(editItem['t']) &&
+                                (deviceTypeSetting[editItem['t']]['a']
+                                        .contains(int.parse(v.toString())) ||
+                                    deviceTypeSetting[editItem['t']]['a']
+                                        .contains(v.toString()))) {
+                              return '该${tr('S0device_a')}已使用,请输入其他${tr('S0device_a')}';
+                            } else {
+                              return null;
+                            }
+                          } catch (e) {}
                         },
                         optionsList: acBus[editItem_t] ?? [],
                         initValue: editItem['a'].toString(),
                         changeCallBack: (value) => {
-                          if (value != null)
-                            {editItem['a'] = int.parse(value.toString())}
+                          if (value != null) {setTheA(value)}
                         },
                         title: '',
                       ),
@@ -501,6 +562,7 @@ class _deviceFormState extends State<deviceForm> {
                       height: 12,
                     ),
                     TextFormField(
+                        key: ValueKey('editItem_a2_$editItem_t'),
                         initialValue: editItem['a2'].toString(),
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
@@ -517,9 +579,12 @@ class _deviceFormState extends State<deviceForm> {
                                   color: Color.fromRGBO(0, 0, 0, 0.0))),
                         ),
                         validator: (v) {
-                          if (deviceTypeSetting.containsKey(editItem['t']) &&
-                              deviceTypeSetting[editItem['t']]['a2']
-                                  .contains(int.parse(v.toString()))) {
+                          if ((v == null || v.isEmpty)) {
+                            return '输入不能为空';
+                          } else if (deviceTypeSetting
+                                  .containsKey(editItem['t']) &&
+                              deviceTypeSetting[editItem['t']]['a2'].contains(
+                                  '${editItem['a'].toString()}_${v}')) {
                             return '该${tr('S0device_a2')}已使用,请输入其他${tr('S0device_a2')}';
                           }
                           return validateLength(v, 10);

@@ -1,14 +1,32 @@
 /*
- * @Author: FishHaveMine 751174479@qq.com
- * @Date: 2024-04-22 17:05:56
- * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-05-16 16:04:31
- * @FilePath: /kong_matser/lib/views/page/VRF/share.dart
- * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ * @Author: hanlifeng 
+ * @Date: 2024-05-Tu 04:16:52 
+ * @Last Modified by:   hanlifeng 
+ * @Last Modified time: 2024-05-Tu 04:16:52 
+ * 
+ * APP缓存、处理设备的配置信息：
+ *  setDevices：缓存设备信息，并根据设备的idx生成对应的 t \ a \ a2 属性
+ *  setSchedules： 将不可语义化的 wdays 转换成 weekdays （ 重复的周期，如： “1234567” 代表 周一到周日 ）
  */
 import 'dart:convert';
-
 import 'package:get/get.dart';
+
+
+Map<int, String> deviceType = {
+    1: 'devtype_xye_idu',
+    2: 'devtype_x1x2_idu',
+    3: 'devtype_wenkongqi_idu',
+    10: 'devtype_awm2611_sensor',
+    9: 'devtype_dds_sensor',
+    11: 'devtype_ksm_sensor',
+    12: 'devtype_mk3200',
+    13: 'devtype_mkb2',
+  };
+  Map<String, List> deviceTypeLimit = {
+    'deviceType-ac': [1, 2, 3],
+    'deviceType-light': [12, 13],
+    'deviceType-sensor': [10, 11, 9]
+  };
 
 class vrfsetttingController extends GetxController {
   var isEdit = false.obs; //配置编辑状态
@@ -77,18 +95,15 @@ class vrfsetttingController extends GetxController {
       return;
     }
     try {
-      Map<String, List> deviceTypeLimit = {
-        'deviceType-ac': [1, 2, 3],
-        'deviceType-light': [12, 13],
-        'deviceType-sensor': [10, 11]
-      };
       List baseData = jsonDecode(jsonEncode(val));
       // idx=devtype*100000+a1*100+a2,
       if (baseData.isNotEmpty) {
         for (var element in baseData) {
           if (element['idx'] != null) {
             int idx = int.parse(element['idx'].toString());
-            element['t'] = (idx ~/ 100000) % 10;
+            element['t'] = idx ~/ 100000;
+
+
             int a2 = int.parse(idx
                 .toString()
                 .substring(idx.toString().length - 1, idx.toString().length));
@@ -110,7 +125,10 @@ class vrfsetttingController extends GetxController {
           }
         }
       }
+
+      const sortLimit = ['AC','Light','Sensor'];
       devices_Loaded.value = true;
+      baseData.sort((a, b) => sortLimit.indexOf(a['type']) - sortLimit.indexOf(b['type']));
       devices.value = jsonDecode(jsonEncode(baseData));
 
       update();

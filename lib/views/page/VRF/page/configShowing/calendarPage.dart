@@ -1,24 +1,24 @@
 /*
- * @Author: FishHaveMine 751174479@qq.com
- * @Date: 2024-04-29 16:43:58
- * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-05-17 09:48:24
- * @FilePath: /kong_matser/lib/views/page/VRF/page/configSetting/calendarPage.dart
- * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ * @Author: hanlifeng 
+ * @Date: 2024-05-Tu 04:15:31 
+ * @Last Modified by:   hanlifeng 
+ * @Last Modified time: 2024-05-Tu 04:15:31 
+ * 
+ * 日程展示页：
+ *  通过日历组件切换选中显示的weeday，然后过来日程，显示对应的
+ * 
  */
-import 'dart:collection';
+
 import 'dart:io';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:kong/unit/confirm.dart';
 import 'package:kong/unit/style.dart';
 import 'package:kong/views/page/VRF/share.dart';
 import 'package:table_calendar/table_calendar.dart';
 
-import '../../unit/udpUnit.dart';
 
 class calendarPage extends StatefulWidget {
   calendarPage({super.key});
@@ -89,7 +89,7 @@ class _calendarPageState extends State<calendarPage> {
                     Get.back();
                   },
                 ),
-                title: const Text("DDS_indexBtn2").tr(),
+                title: const Text("schedule").tr(),
                 centerTitle: true,
                 actions: []),
             body: Scaffold(
@@ -150,9 +150,9 @@ class _calendarPageState extends State<calendarPage> {
                                   margin:
                                       const EdgeInsets.fromLTRB(18, 15, 18, 0),
                                   child: Text(
-                                    '今日日程',
+                                    'today_schedule',
                                     style: deviceCardTitle(context),
-                                  )),
+                                  ).tr()),
                               scheduleList(
                                 key: ValueKey(activeDayWeek),
                                 activeDayWeek: activeDayWeek,
@@ -177,7 +177,7 @@ class _scheduleListState extends State<scheduleList> {
   _initShowList() {
     if (_vrfsetttingController.scenes.value.isNotEmpty) {
       for (var element in _vrfsetttingController.scenes.value) {
-        scenes[element['idx']] = element;
+        scenes[element['idx'].toString()] = element;
       }
     }
     setState(() {
@@ -269,7 +269,7 @@ class _scheduleListState extends State<scheduleList> {
                                       SizedBox(
                                         height: 16,
                                       ),
-                                      if (ShowList[index]['time'] != null)
+                                      if (ShowList[index]['t'] != null)
                                         SizedBox(
                                             width: double.infinity,
                                             // height: 24,
@@ -278,8 +278,7 @@ class _scheduleListState extends State<scheduleList> {
                                                 SizedBox(
                                                   width: 44,
                                                   child: Text(
-                                                          ShowList[index]
-                                                              ['time'],
+                                                          ShowList[index]['t'],
                                                           style:
                                                               deviceCardDescription(
                                                                   context))
@@ -287,11 +286,14 @@ class _scheduleListState extends State<scheduleList> {
                                                 ),
                                                 Text(
                                                         scenes[ShowList[index][
-                                                                    'scIdx']] !=
+                                                                    'scIdx'
+                                                                        .toString()]] !=
                                                                 null
                                                             ? scenes[ShowList[
-                                                                    index]
-                                                                ['scIdx']]['n']
+                                                                            index]
+                                                                        ['scIdx']
+                                                                    .toString()]
+                                                                ['n']
                                                             : '场景${ShowList[index]['scIdx']}',
                                                         style:
                                                             deviceCardDescriptionBlack(

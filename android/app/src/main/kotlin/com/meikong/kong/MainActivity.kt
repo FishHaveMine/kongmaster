@@ -1,6 +1,5 @@
 package com.meikong.kong
 
-
 import android.content.ContextWrapper
 import android.content.Intent
 import android.content.IntentFilter
@@ -13,6 +12,7 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
+
 class MainActivity: FlutterActivity() {
     private val CHANNEL = "samples.flutter.dev/battery"
 
@@ -21,7 +21,8 @@ class MainActivity: FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler {
             // This method is invoked on the main thread.
                 call, result ->
-            if (call.method == "getBatteryLevel") {
+            if (call.method == "getLongParse") {
+
                 val batteryLevel = getBatteryLevel()
 
                 if (batteryLevel != -1) {

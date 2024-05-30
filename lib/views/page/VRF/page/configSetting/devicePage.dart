@@ -210,8 +210,10 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
      */
     var _formKey = GlobalKey<FormState>();
     var editItem = isAdd
-        ? {"idx": idx, "n": "", "t": 1, "a": -1}
+        ? {"idx": idx, "n": "", "t": 12, "a": ''}
         : json.decode(json.encode(devices[item]));
+
+    var _formKeyIn = DateTime.now().toString();
 
     bool? back = await showModalBottomSheet(
       context: context,
@@ -302,6 +304,7 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
                           key: _formKey,
                           autovalidateMode: AutovalidateMode.onUserInteraction,
                           child: deviceForm(
+                            key: ValueKey('_formKeyIn$_formKeyIn'),
                             deviceItem: editItem,
                           ),
                         ),
@@ -356,14 +359,15 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
                                               Radius.circular(8))))),
                               onPressed: () {
                                 if (_formKey.currentState!.validate()) {
-                                  _formKey.currentState?.save();
                                   var idxi = editItem['t'] * 100000;
                                   if(editItem['a'] != null) {
-                                    idxi = idxi + editItem['a'] * 100;
+                                    idxi = idxi + int.parse(editItem['a'].toString()) * 100;
                                   }
                                   if(editItem['a2'] != null) {
-                                    idxi = idxi + editItem['a2'] ;
+                                    idxi = idxi + int.parse(editItem['a2'].toString()) ;
                                   }
+                                  print(editItem);
+
                                   if (isAdd) {
                                     editItem['idx'] = idxi;
                                     devices.add(editItem);
@@ -375,11 +379,15 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
                                     devices[item] = editItem;
                                   }
                                   setState(() {
+                                    KeyID =  DateTime.now().toString();
                                     devices;
                                   });
                                   _updataList();
+
+                                  _formKey.currentState?.reset();
                                   Navigator.of(context).pop(true);
                                 }
+                                
                               },
                               child: const Text('determine').tr()))
                     ],
@@ -413,6 +421,7 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
                 SizedBox(
                   height: contentHeight - 98 - 23,
                   child: ListView.builder(
+                    key: ValueKey('KeyID_$KeyID'),
                       itemCount: devices.isEmpty ? 1 : devices.length,
                       itemBuilder: (BuildContext context, int index) {
                         // ignore: prefer_is_empty

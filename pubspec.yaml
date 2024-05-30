@@ -15,7 +15,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # In iOS, build-name is used as CFBundleShortVersionString while build-number used as CFBundleVersion.
 # Read more about iOS versioning at
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
-version: 1.0.12+4
+version: 1.0.13+1
 
 environment:
   sdk: '>=2.17.6 <3.0.0'
@@ -40,6 +40,7 @@ dependencies:
   flutter_screenutil: 5.5.4
   provider: 6.0.3
   get: 4.3.8
+
   flutter_blue_plus: 1.14.7
   animated_segmented_tab_control: 1.0.1
   awesome_select: ^6.0.0
@@ -48,10 +49,13 @@ dependencies:
   flutter_nfc_kit: 3.3.1
   socket_io_client: 2.0.1
   udp: 5.0.3
+
   flutter_js: 0.6.0
   easy_localization: 3.0.1
   shared_preferences: ^2.0.18
+  
   dio: 5.0.1
+
   crypto: 3.0.2
   path_provider: 2.0.13
   url_launcher: 6.1.10
@@ -76,6 +80,7 @@ dependencies:
   encrypt: 5.0.1
   table_calendar: 3.0.8
   dh_picker: 1.0.0
+  flutter_swiper_view: 1.1.8
   
   
   
@@ -139,7 +144,6 @@ flutter:
     - images/icon/
     - assets/
     - assets/nfcJson/
-    - assets/js/
     - assets/translations/
     - assets/index.html
 

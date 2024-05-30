@@ -1,8 +1,8 @@
 @font-face {
   font-family: "iconfont"; /* Project id 3644766 */
-  src: url('iconfont.woff2?t=1682063159262') format('woff2'),
-       url('iconfont.woff?t=1682063159262') format('woff'),
-       url('iconfont.ttf?t=1682063159262') format('truetype');
+  src: url('iconfont.woff2?t=1716862454113') format('woff2'),
+       url('iconfont.woff?t=1716862454113') format('woff'),
+       url('iconfont.ttf?t=1716862454113') format('truetype');
 }
 
 .iconfont {
@@ -11,6 +11,38 @@
   font-style: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-kwhicon:before {
+  content: "\e6c8";
+}
+
+.icon-wicon:before {
+  content: "\e6c9";
+}
+
+.icon-a-heat3x:before {
+  content: "\e6c1";
+}
+
+.icon-a-auto3x:before {
+  content: "\e6c2";
+}
+
+.icon-a-fan3x:before {
+  content: "\e6c3";
+}
+
+.icon-a-cold3x:before {
+  content: "\e6c4";
+}
+
+.icon-a-dehumidify3x:before {
+  content: "\e6c5";
+}
+
+.icon-a-icon_Pointer1:before {
+  content: "\e6bf";
 }
 
 .icon-WIFIxinhao-ji:before {

@@ -6,7 +6,6 @@
  * @FilePath: /kong_matser/lib/views/page/VRF/page/configSetting/senceEditPage.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
-import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 
@@ -22,9 +21,7 @@ import 'package:kong/views/page/VRF/share.dart';
 import 'package:kong/views/page/VRF/unit/scenceorm.dart';
 import 'package:kong/views/public/kongButton.dart';
 import 'package:kong/views/public/myIcons.dart';
-import 'package:kong/views/public/toggleSwitch.dart';
 import 'package:roundcheckbox/roundcheckbox.dart';
-import 'package:table_calendar/table_calendar.dart';
 
 class senceEditPage extends StatefulWidget {
   int editItemIndex;

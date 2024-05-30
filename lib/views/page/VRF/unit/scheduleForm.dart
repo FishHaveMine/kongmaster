@@ -56,8 +56,8 @@ class _scheduleEditFormState extends State<scheduleEditForm> {
     super.initState();
     editItem = widget.scheduleItem;
     if( editItem['weekdays'] != null &&  editItem['weekdays'] != "")weekdays = editItem['weekdays'].split('');
-    if (editItem['time'] != null && editItem['time'].split(":").length == 2) {
-      List TIME = editItem['time'].split(":");
+    if (editItem['t'] != null && editItem['t'].split(":").length == 2) {
+      List TIME = editItem['t'].split(":");
       hours = int.parse(TIME[0].toString());
       minu = int.parse(TIME[1].toString());
       hoursMin = int.parse(TIME[0].toString());
@@ -145,7 +145,7 @@ class _scheduleEditFormState extends State<scheduleEditForm> {
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   SizedBox(
                     width: 100.w,
-                    height: 220,
+                    height: 160,
                     child: NumberPicker(
                       max: 24,
                       min: hoursMin,
@@ -158,7 +158,7 @@ class _scheduleEditFormState extends State<scheduleEditForm> {
                           hoursMin = 1;
                           hours = int.parse(value.toString());
                         });
-                        editItem['time'] = '${hours < 10 ? '0$hours' : hours}:${minu < 10 ? '0$minu' : minu}';
+                        editItem['t'] = '${hours < 10 ? '0$hours' : hours}:${minu < 10 ? '0$minu' : minu}';
                       },
                       textStyle: const TextStyle(fontSize: 30),
                       labelAlignment: Alignment.center,
@@ -167,14 +167,14 @@ class _scheduleEditFormState extends State<scheduleEditForm> {
                     ),
                   ),
                   SizedBox(
-                    height: 220,
+                    height: 160,
                     child: Center(
                       child: Text("hours").tr(),
                     ),
                   ),
                   SizedBox(
                     width: 100.w,
-                    height: 220,
+                    height: 160,
                     child: NumberPicker(
                       max: 59,
                       min: minusMin,
@@ -186,7 +186,7 @@ class _scheduleEditFormState extends State<scheduleEditForm> {
                           minusMin = 0;
                           minu = int.parse(value.toString());
                         });
-                        editItem['time'] = '${hours < 10 ? '0$hours' : hours}:${minu < 10 ? '0$minu' : minu}';
+                        editItem['t'] = '${hours < 10 ? '0$hours' : hours}:${minu < 10 ? '0$minu' : minu}';
                       },
                       textStyle: const TextStyle(fontSize: 30),
                       labelAlignment: Alignment.center,
@@ -195,7 +195,7 @@ class _scheduleEditFormState extends State<scheduleEditForm> {
                     ),
                   ),
                   SizedBox(
-                    height: 220,
+                    height: 160,
                     child: Center(
                       child: Text("minu").tr(),
                     ),

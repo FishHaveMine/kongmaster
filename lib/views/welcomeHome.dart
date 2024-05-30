@@ -12,8 +12,9 @@ import 'package:get/get.dart';
 import 'package:kong/GetxController/index.dart';
 import 'package:kong/globalData.dart';
 import 'package:kong/unit/style.dart';
-import 'package:kong/views/page/NFC/ddsHome.dart';
 import 'package:kong/views/login.dart';
+import 'package:kong/views/page/NFC/ddsHome.dart';
+
 import 'package:kong/views/page/UserCenter/userCenter.dart';
 import 'package:kong/views/wukongHome.dart';
 import 'package:provider/provider.dart';
@@ -24,6 +25,7 @@ import 'mockData/wukongMockDate.dart';
 import 'page/Bluetooth/wukong/deviceConfig.dart';
 import 'page/VRF/index.dart';
 import 'public/function/index.dart';
+import 'testPage/StackedBar100Chart.dart';
 
 // ignore: camel_case_types
 class welcomePgae extends StatefulWidget {
@@ -34,14 +36,29 @@ class welcomePgae extends StatefulWidget {
 
 // ignore: camel_case_types
 class _welcomePgaeState extends State<welcomePgae> {
+  static const platform = MethodChannel('samples.flutter.dev/battery');
+  // Get battery level.
+  String _batteryLevel = 'battery';
+  Future<void> _getBatteryLevel() async {
+    Get.to(barCharts());
+    // String batteryLevel;
+    // try {
+    //   var result = await platform.invokeMethod('getLongParse');
+    //   batteryLevel = '$result';
+    // } on PlatformException catch (e) {
+    //   batteryLevel = "Failed to get battery level: '${e.message}'.";
+    // }
+    // setState(() {
+    //   _batteryLevel = batteryLevel;
+    // });
+  }
+
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
     getAppVersion(context);
   }
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -65,9 +82,10 @@ class _welcomePgaeState extends State<welcomePgae> {
         Positioned(
             left: 30.w,
             top: 42 + 44,
-            child: Container(
+            child: SingleChildScrollView(
+                child: Container(
               width: 315.w,
-              height: 600.h,
+              height: 560.h - (42 + 44),
               padding: EdgeInsets.fromLTRB(0, 35.h, 0, 0),
               margin: const EdgeInsets.all(0),
               alignment: Alignment.topLeft,
@@ -90,67 +108,81 @@ class _welcomePgaeState extends State<welcomePgae> {
                                 ),
                               );
                             },
-                            child: Container(
-                              width: 52.w,
-                              height: 52.w,
-                              decoration: const BoxDecoration(
-                                  color: Colors.white,
-                                  border: null,
-                                  image: DecorationImage(
-                                      alignment: Alignment.bottomCenter,
-                                      image: AssetImage(
-                                          'images/public/kongSmall.png'),
-                                      fit: BoxFit.cover),
-                                  shape: BoxShape.circle),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 52.w,
+                                  height: 52.w,
+                                  decoration: const BoxDecoration(
+                                      color: Colors.white,
+                                      border: null,
+                                      image: DecorationImage(
+                                          alignment: Alignment.bottomCenter,
+                                          image: AssetImage(
+                                              'images/public/kongSmall.png'),
+                                          fit: BoxFit.cover),
+                                      shape: BoxShape.circle),
+                                ),
+                                const Padding(padding: EdgeInsets.all(8)),
+
+                                // TextButton(onPressed: (){_getBatteryLevel();}, child: Text(_batteryLevel)),
+                                if (context.watch<GlobalData>().isLogin)
+                                  Text(
+                                    context.watch<GlobalData>().UserNmae,
+                                    style: getTitleStyle(context),
+                                  )
+                              ],
                             )),
-                        // SizedBox(
-                        //   width: 200.w,
-                        //   height: 60.w,
-                        //   child: Center(
-                        //     child:
-                        //         Text("appTitle", style: getTitleStyle(context))
-                        //             .tr(),
-                        //   ),
-                        // )
                       ],
                     ),
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(0, 0, 0, 8),
                     child: Text(
-                      "welcomeTip1",
+                      tr("welcomeTip1"),
                       style: getTitleStyle(context),
-                    ).tr(),
+                    ),
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(0, 0, 0, 20),
-                    child: Text("welcomeTip2",
-                            style: TextStyle(
-                                // 文字颜色
-                                color: const Color.fromARGB(185, 255, 255, 255), fontFamily: 'APPLE MID',
-                                // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
-                                decoration: TextDecoration.none,
-                                // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
-                                decorationStyle: TextDecorationStyle.solid,
-                                // 装饰线的颜色
-                                decorationColor:
-                                    Theme.of(context).colorScheme.secondary,
-                                // 文字大小
-                                fontSize: 14.0,
-                                // normal 正常，italic 斜体
-                                fontStyle: FontStyle.normal,
-                                // 字体的粗细
-                                fontWeight: FontWeight.w400,
-                                // 文字间的宽度
-                                letterSpacing: 1.0,
-                                // 文本行与行的高度，作为字体大小的倍数（取值1~2，如1.2）
-                                height: 1,
-                                //对齐文本的水平线:
-                                //TextBaseline.alphabetic：文本基线是标准的字母基线
-                                //TextBaseline.ideographic：文字基线是表意字基线；
-                                //如果字符本身超出了alphabetic 基线，那么ideograhpic基线位置在字符本身的底部。
-                                textBaseline: TextBaseline.alphabetic))
-                        .tr(),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 375.w - 80,
+                          child: Text("welcomeTip2",
+                                  style: TextStyle(
+                                      // 文字颜色
+                                      color: const Color.fromARGB(
+                                          185, 255, 255, 255),
+                                      fontFamily: 'APPLE MID',
+                                      // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
+                                      decoration: TextDecoration.none,
+                                      // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
+                                      decorationStyle:
+                                          TextDecorationStyle.solid,
+                                      // 装饰线的颜色
+                                      decorationColor: Theme.of(context)
+                                          .colorScheme
+                                          .secondary,
+                                      // 文字大小
+                                      fontSize: 14.0,
+                                      // normal 正常，italic 斜体
+                                      fontStyle: FontStyle.normal,
+                                      // 字体的粗细
+                                      fontWeight: FontWeight.w400,
+                                      // 文字间的宽度
+                                      letterSpacing: 1.0,
+                                      // 文本行与行的高度，作为字体大小的倍数（取值1~2，如1.2）
+                                      height: 1,
+                                      //对齐文本的水平线:
+                                      //TextBaseline.alphabetic：文本基线是标准的字母基线
+                                      //TextBaseline.ideographic：文字基线是表意字基线；
+                                      //如果字符本身超出了alphabetic 基线，那么ideograhpic基线位置在字符本身的底部。
+                                      textBaseline: TextBaseline.alphabetic))
+                              .tr(),
+                        )
+                      ],
+                    ),
                   ),
                   _cardPage(
                     onBack: () {
@@ -160,7 +192,7 @@ class _welcomePgaeState extends State<welcomePgae> {
                   )
                 ],
               ),
-            )),
+            ))),
         if (!context.watch<GlobalData>().isLogin)
           Positioned(
             right: 5.w,
@@ -184,9 +216,10 @@ class _welcomePgaeState extends State<welcomePgae> {
             top: 60,
             child: IconButton(
               onPressed: () async {
-                bool isget =  await divConfirmDialog(context,confirmDescription:'是否重新加载配置文件？');
-                if(isget){
-                  await getAppVersion(context); 
+                bool isget = await divConfirmDialog(context,
+                    confirmDescription: '是否重新加载配置文件？');
+                if (isget) {
+                  await getAppVersion(context);
                   loadTheBaseMsg(context);
                 }
               },
@@ -290,11 +323,11 @@ class _cardPage extends StatelessWidget {
                           MaterialPageRoute(builder: (context) => toPage),
                         );
 
-                          //          var mockDate = wukong_mockDate;
-                          // Get.put(deviceConfigController())
-                          //     .saveTheConfig(mockDate);
-                          // var dataBack = await Get.to(RegisterFormGetx());
-                          // print(dataBack);
+                        //          var mockDate = wukong_mockDate;
+                        // Get.put(deviceConfigController())
+                        //     .saveTheConfig(mockDate);
+                        // var dataBack = await Get.to(RegisterFormGetx());
+                        // print(dataBack);
 
                         // await Navigator.of(context).push(
                         //   CupertinoPageRoute(
@@ -363,7 +396,8 @@ class _cardPage extends StatelessWidget {
                                     "welcomeDeviceTitle${index + 1}",
                                     style: TextStyle(
                                         // 文字颜色
-                                        color: Theme.of(context).hintColor, fontFamily: 'APPLE MID',
+                                        color: Theme.of(context).hintColor,
+                                        fontFamily: 'APPLE MID',
                                         // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
                                         decoration: TextDecoration.none,
                                         // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
@@ -471,7 +505,8 @@ class _cardPage extends StatelessWidget {
                               child: Center(
                                 child: Image.asset(
                                   'images/public/${deviceType[index]}.png',
-                                  height: deviceType[index] != 'WUKONG' ? 65 : 50,
+                                  height:
+                                      deviceType[index] != 'WUKONG' ? 65 : 50,
                                 ),
                               ),
                             )),
@@ -511,7 +546,7 @@ class _cardPage extends StatelessWidget {
     deviceType = ['DDS', 'WUKONG', 'VRF'];
     return SizedBox(
         width: 345.w,
-        height: 600.h - 100.h - 240,
+        height: 560.h - 350,
         child: Scrollbar(
             child: SingleChildScrollView(
                 child: Column(
