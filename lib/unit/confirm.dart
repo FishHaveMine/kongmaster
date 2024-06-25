@@ -43,6 +43,7 @@ Future<bool> divConfirmDialog(
   context, {
   confirmTitle: '',
   confirmDescription: '',
+  confirmWidget: null,
   cancelText: 'cancel',
   confirmText: 'determine',
 }) async {
@@ -64,13 +65,13 @@ Future<bool> divConfirmDialog(
     ),
     elevation: 0,
     // 内容控件
-    content: SizedBox(
+    content: confirmWidget == null ?  SizedBox(
       width: 320.w,
       height: 50,
       child: Center(
         child: Text(confirmDescription),
       ),
-    ),
+    ) : confirmWidget,
 
     backgroundColor: Colors.white, // 背景色
 

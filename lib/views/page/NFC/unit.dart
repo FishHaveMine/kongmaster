@@ -109,7 +109,7 @@ void showPresent({String tip = '扫描中'}) {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(tip, style: TextStyle(color: Colors.white)).tr(),
+              Text(tip, style: const TextStyle(color: Colors.white)).tr(),
               loadingPresent(),
             ],
           ),
@@ -119,20 +119,25 @@ void showPresent({String tip = '扫描中'}) {
 
 class loadingPresent extends StatelessWidget {
   loadingPresent({super.key});
+  
+  static var _unit = 's'.obs;
   static var _present = 10.obs;
 
   @override
   Widget build(BuildContext context) {
     return Obx(() => Container(
           child: Text(
-            '' + _present.toString() + 's',
-            style: TextStyle(color: Colors.white),
+            '${_present}${_unit}',
+            style: const TextStyle(color: Colors.white),
           ).tr(),
         ));
   }
 
   static void changePresent(int present) {
     _present.value = present;
+  }
+  static void setunit(String present) {
+    _unit.value = present;
   }
 }
 
@@ -188,6 +193,7 @@ toPass(doNext) async {
   SmartDialog.showLoading(msg: "请靠近NFC设备...");
   showPresent();
   int timeValue = 30;
+  loadingPresent.setunit('s');
   loadingPresent.changePresent(timeValue);
   const period = const Duration(seconds: 1);
   var _timer = null;
@@ -201,7 +207,7 @@ toPass(doNext) async {
   try {
     // timeout only works on Android, while the latter two messages are only for iOS
     var tag = await FlutterNfcKit.poll(
-        timeout: Duration(seconds: 30),
+        timeout: const Duration(seconds: 30),
         iosMultipleTagMessage: "Multiple tags found!",
         iosAlertMessage: "Scan your tag");
     print('PWD: ${PWD}');
@@ -393,7 +399,7 @@ Future<List<int>> Ultra_Write(
           await FlutterNfcKit.transceive(sendBuff.sublist(0, 6));
       receBitlen = [...receBitlen, ...receBuff];
       if (blocknum.toInt() > 1) {
-        sleep(Duration(seconds: 1));
+        sleep(const Duration(seconds: 1));
       }
     }
   } catch (e) {
@@ -439,7 +445,7 @@ void sendCodeToNfc(configItem) async {
     /**下发配置 */
     String send = jsonEncode(configItem);
     print("send: ${send}");
-    print("/**下发配置 */" + send.length.toString());
+    print("/**下发配置 */${send.length}");
 
     var result = await Ultra_WriteAll(new Uint8List.fromList(send.codeUnits));
     print('Ultra_WriteAll result: ${result}');

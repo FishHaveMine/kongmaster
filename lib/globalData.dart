@@ -2,7 +2,7 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-03-01 16:27:06
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-04-19 09:40:00
+ * @LastEditTime: 2024-06-25 09:58:36
  * @FilePath: /kong_matser/lib/globalData.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -19,7 +19,7 @@ class GlobalData with ChangeNotifier, DiagnosticableTreeMixin {
 
   Future<void> initLogin() async {
     final prefs = await SharedPreferences.getInstance();
-    kongclubeusername = prefs.getString('kongclubeusername')!;
+    if(prefs.getString('kongclubeusername') != null)kongclubeusername = prefs.getString('kongclubeusername')!;
     _hasLogin = prefs.getString('token') != null &&
         prefs.getString('kongLogName') != null;
     notifyListeners();

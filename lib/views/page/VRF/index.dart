@@ -3,7 +3,7 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-04-04 16:42:23
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-04-25 14:52:05
+ * @LastEditTime: 2024-06-25 10:11:21
  * @FilePath: /kong_matser/lib/views/vrfHome.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -29,11 +29,7 @@ class vrfHome extends StatefulWidget {
 
 class _vrfHomeState extends State<vrfHome> {
   int _currentIndex = 0;
-  final List _HomePage = [
-    const vrfIndexView(),
-    userPage()
-  ];
-
+  final List _HomePage = [const vrfIndexView(), userPage()];
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +58,11 @@ class _vrfHomeState extends State<vrfHome> {
                       ),
                     ),
                     leading: IconButton(
-                      icon:  Icon(Platform.isAndroid ? Icons.arrow_back : Icons.arrow_back_ios,),
+                      icon: Icon(
+                        Platform.isAndroid
+                            ? Icons.arrow_back
+                            : Icons.arrow_back_ios,
+                      ),
                       onPressed: () {
                         Get.offAll(const welcomePgae());
                       },
@@ -100,7 +100,7 @@ class _vrfHomeState extends State<vrfHome> {
                       child: Icon(MyIcons.icon_wode, size: 16)),
                   label: tr('bottomNavigationTitle3'))
             ],
-          ),
+          )
         ));
     ;
   }
