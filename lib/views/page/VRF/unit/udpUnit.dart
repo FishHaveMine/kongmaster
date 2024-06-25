@@ -38,14 +38,22 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:kong/unit/style.dart';
 
 int seq = 0;
 String token = '';
-String ipAddress = '';  // 搜索并链接的VRF设备IP
+String ipAddress = ''; // 搜索并链接的VRF设备IP
 
+toMd5(str){
+  final bytes = utf8.encode(str);
+  final md5Hash = md5.convert(bytes);
+
+  final md5Str = md5Hash.toString();
+  return md5Str.toUpperCase();
+}
 class UdpService {
   final InternetAddress address;
   final int port;
@@ -53,14 +61,19 @@ class UdpService {
   UdpService({required this.address, required this.port});
 
   Future<dynamic> post(Map<String, dynamic> data) async {
+
+    // 比如seq=123456, token=tttttt,user=uuuuuu,password=pppppp,
+    // sign=md5(123456ttttttuuuuuupppppp)
     seq++;
+    String user='admin';
+    String password='123AB@ab';
     data["seq"] = seq;
     data["isAck"] = 0;
     data["token"] = token;
-    data["sign"] = '$seq$token';
+    data["sign"] = toMd5('$seq$token$user$password${data['op']}'+'0');
     final String message = jsonEncode(data);
     final RawDatagramSocket socket =
-        await RawDatagramSocket.bind(InternetAddress.anyIPv4, 0);
+        await RawDatagramSocket.bind(InternetAddress.anyIPv4, 8110);
 
     socket.send(utf8.encode(message), address, port);
     socket.readEventsEnabled = true; // 允许读取事件
@@ -76,7 +89,13 @@ class UdpService {
         if (datagram != null) {
           timer.cancel();
           String message = utf8.decode(datagram.data);
-          completer.complete(jsonDecode(message));
+          var back = jsonDecode(message);
+          if (back['errorCode'] != null && (back['errorCode'] == 3 || back['errorCode'] == 4)) {
+            errorStatusTime = 0;
+            refreshToken(() => {completer.completeError(back['errorMsg'])});
+          } else {
+            completer.complete(jsonDecode(message));
+          }
           socket.close();
         }
       }
@@ -88,8 +107,28 @@ class UdpService {
 
 UdpService? udpService;
 
-
-
+int errorStatusTime = 0;
+refreshToken(callBaek) async {
+  try {
+    var back = await udpService?.post({
+      "op": "gettoken",
+      "seq": seq,
+      "isAck": 0,
+      "data": {},
+      "token": "",
+      "sign": ""
+    });
+    errorStatusTime = 0;
+    token = back['token'];
+    callBaek();
+  } catch (e) {
+    print(e);
+    errorStatusTime++;
+    if (errorStatusTime < 20) {
+      refreshToken(callBaek);
+    }
+  }
+}
 
 class weekShow extends StatelessWidget {
   String week;

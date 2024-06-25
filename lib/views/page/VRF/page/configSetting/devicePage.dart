@@ -74,9 +74,42 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
   }
 
   int errorTime = 0;
+  bool afterSetdatetime = false;
   _initList() async {
     print('_ddsDevicePagestate _initList');
-    if (_vrfsetttingController.devices.isEmpty && !_vrfsetttingController.devices_Loaded.value) {
+    if (!afterSetdatetime) {
+      SmartDialog.showLoading(msg: "同步时间中....");
+      try {
+        DateTime now = DateTime.now();
+        await udpService?.post({
+          "op": "setdatetime",
+          "data": {
+            "year": now.year,
+            "month": now.month,
+            "day": now.day,
+            "wday": now.weekday,
+            "hour": now.hour,
+            "minute": now.minute,
+            "second": now.second,
+          },
+        });
+        afterSetdatetime = true;
+        errorTime = 0;
+        SmartDialog.dismiss();
+      } catch (e) {
+        print(e);
+        if (errorTime < 6) {
+          errorTime++;
+          _initList();
+          return;
+        } else {
+          SmartDialog.dismiss();
+        }
+      }
+    }
+
+    if (_vrfsetttingController.devices.isEmpty &&
+        !_vrfsetttingController.devices_Loaded.value) {
       SmartDialog.showLoading(msg: "请求设备数据中....");
       try {
         var back = await udpService?.post({
@@ -106,7 +139,8 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
       });
     }
 
-    if (_vrfsetttingController.scenes.isEmpty && !_vrfsetttingController.scenes_Loaded.value) {
+    if (_vrfsetttingController.scenes.isEmpty &&
+        !_vrfsetttingController.scenes_Loaded.value) {
       SmartDialog.showLoading(msg: "请求场景数据中....");
       try {
         var back = await udpService?.post({
@@ -128,7 +162,8 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
       }
     }
 
-    if (_vrfsetttingController.schedule.isEmpty && !_vrfsetttingController.schedule_Loaded.value) {
+    if (_vrfsetttingController.schedule.isEmpty &&
+        !_vrfsetttingController.schedule_Loaded.value) {
       SmartDialog.showLoading(msg: "请求日程数据中....");
       try {
         var back = await udpService?.post({
@@ -150,8 +185,8 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
       }
     }
 
-
-    if (_vrfsetttingController.common['isAutoLock'] == null  && !_vrfsetttingController.common_Loaded.value) {
+    if (_vrfsetttingController.common['isAutoLock'] == null &&
+        !_vrfsetttingController.common_Loaded.value) {
       SmartDialog.showLoading(msg: "请求配置数据中....");
       try {
         var back = await udpService?.post({
@@ -360,11 +395,14 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
                               onPressed: () {
                                 if (_formKey.currentState!.validate()) {
                                   var idxi = editItem['t'] * 100000;
-                                  if(editItem['a'] != null) {
-                                    idxi = idxi + int.parse(editItem['a'].toString()) * 100;
+                                  if (editItem['a'] != null) {
+                                    idxi = idxi +
+                                        int.parse(editItem['a'].toString()) *
+                                            100;
                                   }
-                                  if(editItem['a2'] != null) {
-                                    idxi = idxi + int.parse(editItem['a2'].toString()) ;
+                                  if (editItem['a2'] != null) {
+                                    idxi = idxi +
+                                        int.parse(editItem['a2'].toString());
                                   }
                                   print(editItem);
 
@@ -379,7 +417,7 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
                                     devices[item] = editItem;
                                   }
                                   setState(() {
-                                    KeyID =  DateTime.now().toString();
+                                    KeyID = DateTime.now().toString();
                                     devices;
                                   });
                                   _updataList();
@@ -387,7 +425,6 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
                                   _formKey.currentState?.reset();
                                   Navigator.of(context).pop(true);
                                 }
-                                
                               },
                               child: const Text('determine').tr()))
                     ],
@@ -421,7 +458,7 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
                 SizedBox(
                   height: contentHeight - 98 - 23,
                   child: ListView.builder(
-                    key: ValueKey('KeyID_$KeyID'),
+                      key: ValueKey('KeyID_$KeyID'),
                       itemCount: devices.isEmpty ? 1 : devices.length,
                       itemBuilder: (BuildContext context, int index) {
                         // ignore: prefer_is_empty
@@ -441,7 +478,7 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
                                   },
                                   icon: const Icon(Icons.add_circle_outline,
                                       color: Color.fromRGBO(51, 51, 51, 1)),
-                                  label:  Text(
+                                  label: Text(
                                     tr('addDevice'),
                                     style: const TextStyle(
                                         color: Color.fromRGBO(51, 51, 51, 1),

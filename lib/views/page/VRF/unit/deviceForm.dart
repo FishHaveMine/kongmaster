@@ -124,7 +124,12 @@ class _deviceFormState extends State<deviceForm> {
           acBus[editItem_t] != null &&
               !acBus[editItem_t]!
                   .any((element) => element['value'] == baseA))) {
-        editItem['a'] = int.parse(acBus[editItem_t]![0]['value']);
+                    acBus[editItem_t]?.add({
+              'text': '${editItem['a']}(offline)',
+              'label': '${editItem['a']}(offline)',
+              'value': editItem['a'].toString()
+            });
+        // editItem['a'] = int.parse(acBus[editItem_t]![0]['value']);
       }
       setState(() {
         acBus;
@@ -214,6 +219,30 @@ class _deviceFormState extends State<deviceForm> {
         "wkq_list": back['wkq_list']
       });
     } catch (e) {}
+  }
+
+  _initAcBus() async{
+    SmartDialog.showLoading(msg: "搜索协议总线可用地址中,请稍等....");
+    try {
+      var back = await udpService?.post({
+        "op": "get_ac_list",
+      });
+      _vrfsetttingController.set_acBus({
+        "xye_list": back['xye_list'],
+        "x1x2_list": back['x1x2_list'],
+        "wkq_list": back['wkq_list']
+      });
+
+      SmartDialog.dismiss();
+      _intAcBus();
+      _reloadAcBusError = 0;
+    } catch (e) {
+      _reloadAcBusError++;
+      SmartDialog.dismiss();
+      if(_reloadAcBusError < 6) {
+        _initAcBus();
+      }
+    }
   }
 
   _reloadAcBus() async {
@@ -358,7 +387,7 @@ class _deviceFormState extends State<deviceForm> {
     }
 
     if(editItem['type'] == 'AC' && _vrfsetttingController.acBus.isEmpty) {
-      _reloadAcBus();
+      _initAcBus();
     }
   }
 
@@ -425,7 +454,7 @@ class _deviceFormState extends State<deviceForm> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(tr('S0device_t') + '  $deviceItemType  '),
+                Text('${tr('S0device_t')}  $deviceItemType  '),
                 const SizedBox(
                   height: 12,
                 ),

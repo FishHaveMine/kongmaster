@@ -173,6 +173,7 @@ class _vrfIndexViewState extends State<vrfIndexView> {
               });
         } else {
           ipAddress = IPToken[0]['host'];
+          token = IPToken[0]['token'];
           udpService = UdpService(
               address: InternetAddress(IPToken[0]['host']), port: 8101);
           Get.to(const vrfsettting());

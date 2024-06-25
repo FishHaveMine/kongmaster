@@ -1,15 +1,11 @@
 // ignore_for_file: unnecessary_new
-import 'dart:convert';
-import 'dart:io';
 
-import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:kong/GetxController/index.dart';
 import 'package:kong/globalData.dart';
 import 'package:kong/unit/style.dart';
 import 'package:kong/views/login.dart';
@@ -21,8 +17,6 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../GetxController/pageStatus.dart';
 import '../unit/confirm.dart';
-import 'mockData/wukongMockDate.dart';
-import 'page/Bluetooth/wukong/deviceConfig.dart';
 import 'page/VRF/index.dart';
 import 'public/function/index.dart';
 import 'testPage/StackedBar100Chart.dart';
