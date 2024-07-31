@@ -40,6 +40,11 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
     1: 'devtype_xye_idu',
     2: 'devtype_x1x2_idu',
     3: 'devtype_wenkongqi_idu',
+
+    5: 'devtype_wkq_86m_idu',
+    6: 'devtype_x1x2ToRtu',
+    7: 'devtype_xye_v6_idu',
+    
     10: 'devtype_awm2611_sensor',
     11: 'devtype_ksm_sensor',
     12: 'devtype_mk3200',
@@ -77,36 +82,34 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
   bool afterSetdatetime = false;
   _initList() async {
     print('_ddsDevicePagestate _initList');
-    if (!afterSetdatetime) {
-      SmartDialog.showLoading(msg: "同步时间中....");
-      try {
-        DateTime now = DateTime.now();
-        await udpService?.post({
-          "op": "setdatetime",
-          "data": {
-            "year": now.year,
-            "month": now.month,
-            "day": now.day,
-            "wday": now.weekday,
-            "hour": now.hour,
-            "minute": now.minute,
-            "second": now.second,
-          },
-        });
-        afterSetdatetime = true;
-        errorTime = 0;
-        SmartDialog.dismiss();
-      } catch (e) {
-        print(e);
-        if (errorTime < 6) {
-          errorTime++;
-          _initList();
-          return;
-        } else {
-          SmartDialog.dismiss();
-        }
-      }
-    }
+    // if (!afterSetdatetime) {
+    //   SmartDialog.showLoading(msg: "同步时间中....");
+    //   try {
+    //     DateTime now = DateTime.now();
+    //     await udpService?.post({
+    //       "op": "setdatetime",
+    //       "year": now.year,
+    //       "month": now.month,
+    //       "day": now.day,
+    //       "wday": now.weekday,
+    //       "hour": now.hour,
+    //       "minute": now.minute,
+    //       "second": now.second,
+    //     });
+    //     afterSetdatetime = true;
+    //     errorTime = 0;
+    //     SmartDialog.dismiss();
+    //   } catch (e) {
+    //     print(e);
+    //     if (errorTime < 6) {
+    //       errorTime++;
+    //       _initList();
+    //       return;
+    //     } else {
+    //       SmartDialog.dismiss();
+    //     }
+    //   }
+    // }
 
     if (_vrfsetttingController.devices.isEmpty &&
         !_vrfsetttingController.devices_Loaded.value) {

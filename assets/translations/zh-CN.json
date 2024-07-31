@@ -103,6 +103,8 @@
   "loginpassword": "密码",
   "loginpasswordcheck": "确认密码",
 
+  "sendcommand":"执行",
+  "synchronize":"同步",
   "verificationcode": "发送验证码",
   "verificationcodesend": "已发送验证码到手机",
   "welcome": "你好,欢迎登录！",
@@ -543,6 +545,8 @@
   "refresh":"刷新配置",
   "common.isAutoLock":"自动锁屏",
   "common.isAutoLockTip":"1分钟后用户无操作墨水瓶自动锁屏",
+  "common.ota":"系统OTA",
+  "common.restSystem":"系统重启",
   "conAll": "批量控制",
   "conSend":"指令下发",
 

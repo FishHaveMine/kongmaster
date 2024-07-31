@@ -50,6 +50,11 @@ class _deviceFormState extends State<deviceForm> {
     1: 'devtype_xye_idu',
     2: 'devtype_x1x2_idu',
     3: 'devtype_wenkongqi_idu',
+
+    5: 'devtype_wkq_86m_idu',
+    6: 'devtype_x1x2ToRtu',
+    7: 'devtype_xye_v6_idu',
+
     10: 'devtype_awm2611_sensor',
     9: 'devtype_dds_sensor',
     11: 'devtype_ksm_sensor',
@@ -57,7 +62,7 @@ class _deviceFormState extends State<deviceForm> {
     13: 'devtype_mkb2',
   };
   Map<String, List> deviceTypeLimit = {
-    'deviceType-ac': [1, 2, 3],
+    'deviceType-ac': [1, 2, 3,5,6,7],
     'deviceType-light': [12, 13],
     'deviceType-sensor': [10, 11, 9]
   };

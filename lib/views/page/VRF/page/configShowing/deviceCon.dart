@@ -37,6 +37,7 @@ class _deviceConState extends State<deviceCon> {
   String keyID = '';
   Timer? t;
   _initTime() {
+    _initStatus();
     t = Timer.periodic(const Duration(seconds: 5), (timer) {
       _initStatus();
     });
@@ -63,11 +64,11 @@ class _deviceConState extends State<deviceCon> {
       });
       errorStatusTime = 0;
     } catch (e) {
-      print(e);
-      errorStatusTime++;
-      if (errorStatusTime < 6) {
-        _initStatus();
-      }
+      // print(e);
+      // errorStatusTime++;
+      // if (errorStatusTime < 6) {
+      //   _initStatus();
+      // }
     }
   }
 

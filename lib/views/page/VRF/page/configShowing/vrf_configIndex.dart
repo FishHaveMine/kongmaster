@@ -34,6 +34,7 @@ class _showingIndexState extends State<showingIndex>
   Timer? t;
   Map environment = {};
   _initTime() {
+    _initStatus();
     t = Timer.periodic(const Duration(seconds: 5), (timer) {
       _initStatus();
     });
@@ -71,11 +72,11 @@ class _showingIndexState extends State<showingIndex>
       });
       print(showEnvironment);
     } catch (e) {
-      print(e);
-      errorTime++;
-      if (errorTime < 30) {
-        _initStatus();
-      }
+      // print(e);
+      // errorTime++;
+      // if (errorTime < 30) {
+      //   _initStatus();
+      // }
     }
   }
 
