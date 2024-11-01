@@ -119,11 +119,14 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
           "op": "get_config_deviceList",
           "data": {},
         });
+        print("get_config_deviceList: $back");
         _vrfsetttingController.setDevices(back['data']['deviceList']);
 
         setState(() {
-          devices = jsonDecode(jsonEncode(_vrfsetttingController.devices));
+          devices = back['data']['deviceList'];
         });
+
+        print("get_config_deviceList: $devices");
         errorTime = 0;
         SmartDialog.dismiss();
       } catch (e) {
@@ -150,6 +153,7 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
           "op": "get_config_sceneList",
           "data": {},
         });
+        print(back);
         _vrfsetttingController.setScenes(back['data']['sceneList']);
         SmartDialog.dismiss();
         errorTime = 0;
@@ -173,6 +177,7 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
           "op": "get_config_scheduleList",
           "data": {},
         });
+        print(back);
         _vrfsetttingController.setSchedules(back['data']['scheduleList']);
         SmartDialog.dismiss();
         errorTime = 0;
@@ -196,6 +201,7 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
           "op": "get_config_common",
           "data": {},
         });
+        print(back);
         _vrfsetttingController.setCommon(back['data']['common']);
         SmartDialog.dismiss();
         errorTime = 0;

@@ -2,7 +2,7 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-05-05 14:11:23
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2023-11-14 10:38:22
+ * @LastEditTime: 2024-09-29 11:32:07
  * @FilePath: /kong_matser/lib/views/page/NFC/page/ddssettting/page/deviceConfig/index.dart
  * @Description: 设备配置页面
  * ---- 20230915>原设置为 tab切换页面 分为 硬件、参数、调试，布局流程优化后仅保留硬件页面，参数、调试页整合成一页，新整合的页面通过流程部署之后切换到”调试“页面点击对应的设备进入
@@ -187,6 +187,22 @@ class _ddsDeviceConfigSettingState extends State<ddsDeviceConfigSetting>
               centerTitle: true,
               actions: [
                 TextButton(
+                    onLongPress: () {
+                      divConfirmDialog(
+                        context,
+                        confirmWidget: Container(
+                          width: 560.w,
+                          height: 300,
+                          child: ListView.builder(
+                            itemCount: editingDevice['config'].length,
+                            itemBuilder: (BuildContext context, int index) {
+                              return Text(
+                                  "${tr(editingDevice['config'][index]['nodeName'])} (${editingDevice['config'][index]['property']}): ${editingDevice['config'][index]['value']}");
+                            },
+                          ),
+                        ),
+                      );
+                    },
                     onPressed: () {
                       bool? isbackpass =
                           globalKey.currentState?.isPassSetting();
@@ -303,12 +319,13 @@ class _ddsDeviceConfigSettingState extends State<ddsDeviceConfigSetting>
                                             editingDevice['config'] =
                                                 initDeviceConifg(
                                                     editingDevice['json_str']),
-                                                     print(editingDevice),
+                                            print(editingDevice),
                                             setState(() {
                                               _tabController.index = 0;
                                               _showIndex = 0;
                                               KeyID = DateTime.now().toString();
-                                              globalKey.currentState?.refreshForm();
+                                              globalKey.currentState
+                                                  ?.refreshForm();
                                             }),
                                           }
                                       },
@@ -322,7 +339,7 @@ class _ddsDeviceConfigSettingState extends State<ddsDeviceConfigSetting>
                               height: 1,
                               child: WebViewWidget(controller: _controller),
                             ),
-                            hardwareinfo(
+                          hardwareinfo(
                               key: globalKey,
                               streamController: streamController,
                               editItemIndex: widget.editItemIndex,

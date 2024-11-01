@@ -123,6 +123,7 @@ class _deviceConState extends State<deviceCon> {
           "op": "get_config_deviceList",
           "data": {},
         });
+        print(back);
         _vrfsetttingController.setDevices(back['data']['deviceList']);
 
         _setDeviceList();
@@ -285,6 +286,9 @@ class _deviceConState extends State<deviceCon> {
   }
 
   _setAcStatus() async {
+    if(devicesIdx.isEmpty){
+      return;
+    }
     var _formKey = GlobalKey<FormState>();
     var editItem = devicesIdx.length == 1
         ? jsonDecode(jsonEncode(environment[devicesIdx[0]]))
@@ -559,8 +563,15 @@ class _deviceConState extends State<deviceCon> {
                                       for (var element in devices) {
                                         all.add(element['idx']);
                                       }
+                                      devicesIdx = all;
+                                      bool isControlAllAblet = devices
+                                          .where((element) => devicesIdx
+                                              .contains(element['idx']))
+                                          .any((element) =>
+                                              element['type'] != 'AC');
                                       setState(() {
-                                        devicesIdx = all;
+                                        devicesIdx;
+                                        controlAllAblet = !isControlAllAblet;
                                       });
                                     } else {
                                       setState(() {
@@ -640,10 +651,10 @@ class _deviceConState extends State<deviceCon> {
                                 conButton(
                                     name: tr('device_conall'),
                                     onClick: () {
-                                      _setAcStatus();
+                                     if(controlAllAblet) _setAcStatus();
                                     },
-                                    disable: !controlAllAblet,
-                                    IconStatus: controlAllAblet
+                                    disable: !controlAllAblet && devicesIdx.isEmpty,
+                                    IconStatus: controlAllAblet && devicesIdx.isNotEmpty
                                         ? [
                                             'images/icon/ic_con@3x.png',
                                             'images/icon/ic_con@3x.png',
@@ -782,93 +793,91 @@ class _deviceItemCONState extends State<deviceItemCON> {
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.start,
-                               children: [
+                              children: [
+                                const Padding(padding: EdgeInsets.all(4)),
+                                Row(
+                                  children: [
+                                    SizedBox(
+                                        height: 24,
+                                        width: 24,
+                                        child: Stack(children: [
+                                          const Positioned(
+                                              left: 2,
+                                              top: 0,
+                                              child: Icon(MyIcons.kwhicon,
+                                                  size: 22,
+                                                  color: Colors.black)),
+                                          Positioned(
+                                              left: 0,
+                                              top: 14,
+                                              child: SizedBox(
+                                                  width: 24,
+                                                  child: Center(
+                                                    child: Text('kWh',
+                                                        style:
+                                                            deviceDescriptionBlackSmall(
+                                                                context)),
+                                                  )))
+                                        ])),
                                     const Padding(padding: EdgeInsets.all(4)),
-                                    Row(
-                                      children: [
-                                        SizedBox(
-                                            height: 24,
-                                            width: 24,
-                                            child: Stack(children: [
-                                              const Positioned(
-                                                  left: 2,
-                                                  top: 0,
-                                                  child: Icon(MyIcons.kwhicon,
-                                                    size: 22,
-                                                      color: Colors.black)),
-                                              Positioned(
-                                                  left: 0,
-                                                  top: 14,
-                                                  child: SizedBox(
-                                                      width: 24,
-                                                      child: Center(
-                                                        child: Text('kWh',
-                                                            style:
-                                                                deviceDescriptionBlackSmall(
-                                                                    context)),
-                                                      )))
-                                            ])),
-                                        const Padding(
-                                            padding: EdgeInsets.all(4)),
-                                        SizedBox(
-                                          height: 24,
-                                          child: Center(
-                                            child: Text(
-                                              status['totalEnergy'] != null &&
-                                                      conable
-                                                  ? '${status['totalEnergy']}'
-                                                  : '--',
-                                              style: deviceDescriptionBlack(
-                                                  context),
-                                            ),
-                                          ),
-                                        )
-                                      ],
-                                    ),
-                                    const Padding(padding: EdgeInsets.all(4)),
-                                    Row(
-                                      children: [
-                                        SizedBox(
-                                            height: 24,
-                                            width: 24,
-                                            child: Stack(children: [
-                                              const Positioned(
-                                                  left: 0,
-                                                  top: 3,
-                                                  child: Icon(
-                                                    MyIcons.wicon,
-                                                    color: Colors.black,
-                                                    size: 22,
-                                                  )),
-                                              Positioned(
-                                                  left: 0,
-                                                  top: 14,
-                                                  child: SizedBox(
-                                                      width: 24,
-                                                      child: Center(
-                                                        child: Text('W',
-                                                            style:
-                                                                deviceDescriptionBlackSmall(
-                                                                    context)),
-                                                      )))
-                                            ])),
-                                        const Padding(
-                                            padding: EdgeInsets.all(4)),
-                                        SizedBox(
-                                          height: 24,
-                                          child: Center(
-                                            child: Text(
-                                              status['power'] != null && conable
-                                                  ? '${status['power']}'
-                                                  : '--',
-                                              style: deviceDescriptionBlack(
-                                                  context),
-                                            ),
-                                          ),
-                                        )
-                                      ],
-                                    ),
+                                    SizedBox(
+                                      height: 24,
+                                      child: Center(
+                                        child: Text(
+                                          status['totalEnergy'] != null &&
+                                                  conable
+                                              ? '${status['totalEnergy']}'
+                                              : '--',
+                                          style:
+                                              deviceDescriptionBlack(context),
+                                        ),
+                                      ),
+                                    )
                                   ],
+                                ),
+                                const Padding(padding: EdgeInsets.all(4)),
+                                Row(
+                                  children: [
+                                    SizedBox(
+                                        height: 24,
+                                        width: 24,
+                                        child: Stack(children: [
+                                          const Positioned(
+                                              left: 0,
+                                              top: 3,
+                                              child: Icon(
+                                                MyIcons.wicon,
+                                                color: Colors.black,
+                                                size: 22,
+                                              )),
+                                          Positioned(
+                                              left: 0,
+                                              top: 14,
+                                              child: SizedBox(
+                                                  width: 24,
+                                                  child: Center(
+                                                    child: Text('W',
+                                                        style:
+                                                            deviceDescriptionBlackSmall(
+                                                                context)),
+                                                  )))
+                                        ])),
+                                    const Padding(padding: EdgeInsets.all(4)),
+                                    SizedBox(
+                                      height: 24,
+                                      child: Center(
+                                        child: Text(
+                                          status['power'] != null && conable
+                                              ? '${status['power']}'
+                                              : '--',
+                                          style:
+                                              deviceDescriptionBlack(context),
+                                        ),
+                                      ),
+                                    )
+                                  ],
+                                ),
+                              ],
                             )),
                       ),
                     if (Item['type'] == 'AC')

@@ -27,12 +27,20 @@ class _acConFormState extends State<acConForm> {
   void initState() {
     // TODO: implement initState
     super.initState();
-    editItem = widget.acStatus;
+    if(widget.acStatus != null)
+    {editItem = widget.acStatus;} else {
+      editItem = editItemBase;
+    }
     editItemBase.forEach((key, value) {
       if(editItem[key] == null) {
-        editItem[key] = value;
+       editItem[key] = value;
       }
     });
+    if(editItem["temp"] > 30) {
+      editItem["temp"] = 30;
+    }
+
+    print(editItem);
     setState(() {
       editItem;
     });
@@ -188,9 +196,9 @@ class _acConFormState extends State<acConForm> {
                         RoundSliderTickMarkShape(tickMarkRadius: 4), // 刻度形状样式
                   ),
                   child: Slider(
-                    min: 16,
-                    max: 36,
-                    divisions: 40,
+                    min: 17,
+                    max: 30, 
+                    divisions: ((30 - 17) / 0.5).toInt(),
                     value: double.parse(editItem['temp'].toString()),
                     onChanged: (value) {
                       // 拖动改变进度
@@ -354,7 +362,7 @@ class swinget extends StatelessWidget {
           width: 375.w,
           height: 35,
           child: ListView.builder(
-            itemCount: 7,
+            itemCount: 6,
             scrollDirection: Axis.horizontal,
             itemBuilder: (BuildContext context, int index) {
               return Center(
@@ -365,7 +373,7 @@ class swinget extends StatelessWidget {
                 child: Container(
                   width: 35,
                   height: 35,
-                  margin: const EdgeInsets.fromLTRB(0, 0, 20, 0),
+                  margin: const EdgeInsets.fromLTRB(0, 0, 25, 0),
                   decoration: BoxDecoration(
                     color: swing == index
                         ? Theme.of(context).colorScheme.secondary

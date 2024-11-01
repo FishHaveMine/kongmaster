@@ -105,6 +105,7 @@ class _ddsModelstate extends State<ddsModel> {
             "tag": [],
           }
         : json.decode(json.encode(productAddList[item]));
+        print(editItem);
     List<String> productAlready = [];
     productAddList.forEach((element) {
       addressList.add(element['address']);
@@ -582,7 +583,7 @@ class _ddsModelstate extends State<ddsModel> {
                                     width: 54,
                                     child: Center(
                                       child: Image.asset(
-                                        'images/product/${_imagesByType(productAddList[index]['modelname'])}.png',
+                                        'images/product/${_imagesByType(productAddList[index]['modelname']).toString().toUpperCase()}.png',
                                         width: 54,
                                         height: null,
                                       ),

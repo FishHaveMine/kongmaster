@@ -52,6 +52,7 @@ class _welcomePgaeState extends State<welcomePgae> {
     // TODO: implement initState
     super.initState();
     getAppVersion(context);
+    checkversion(context);
   }
 
   @override
@@ -231,7 +232,7 @@ class _welcomePgaeState extends State<welcomePgae> {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                '版本：v  $version$versionTime',
+                '版本：v  $externalVersion($internalVersion)',
                 style: const TextStyle(color: Colors.black, fontSize: 12),
               ),
               const SizedBox(

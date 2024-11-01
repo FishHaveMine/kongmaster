@@ -2,12 +2,18 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-03-01 16:27:06
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-06-25 09:58:36
+ * @LastEditTime: 2024-10-30 14:32:25
  * @FilePath: /kong_matser/lib/globalData.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
+import 'package:dio/dio.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:kong/unit/confirm.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 String version = '1.0.13';
 String versionTime = '_0424';
 class GlobalData with ChangeNotifier, DiagnosticableTreeMixin {
@@ -83,5 +89,101 @@ class GlobalData with ChangeNotifier, DiagnosticableTreeMixin {
   void setSchedules(val) {
     vrf_schedule = val;
     notifyListeners();
+  }
+}
+
+
+
+
+String apiHost = "btri-dev.midea.com";
+String file_Url = '';
+String externalVersion = '1.0.1';
+String internalVersion = '6';
+final options = BaseOptions(
+  baseUrl: 'https://${apiHost}/api/apps-version-manager/',
+  connectTimeout: const Duration(seconds: 30),
+  receiveTimeout: const Duration(seconds: 60),
+);
+final dio = Dio(options);
+
+void _launchURL(String url) async {
+  await launch(url);
+}
+
+checkversion(context) async {
+  try {
+    Response response = await dio.post('/v1/app/use/getLatest', data: {
+      "appId": "com.midea.kong",
+      "channelId": "4",
+    });
+    print(response);
+    if (response.data['success']) {
+      if(response.data['data'] == null ) {
+        return;
+      }
+      file_Url = response.data['data']['fileUrl'];
+      String external_Version = response.data['data']['externalVersion'];
+      String internal_Version = response.data['data']['internalVersion'];
+      String upgrade = response.data['data']['upgrade'].toString();
+      if (external_Version != externalVersion ||
+          internal_Version != internalVersion) {
+        if (upgrade == "1") {
+          /**
+             * 强制更新
+             */
+          _launchURL(file_Url);
+          return;
+        } else {
+          divConfirmDialog(context,
+              confirmTitle: "提示",
+              confirmWidget: Container(
+                width: 560.w,
+                height: response.data['data']["msg"] != null &&
+                        response.data['data']["msg"] != ""
+                    ? 220
+                    : 100,
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      Padding(
+                          padding: const EdgeInsets.all(15),
+                          child: RichText(
+                            text: TextSpan(
+                              style: const TextStyle(
+                                  color: Colors.black,
+                                  height: 1.5,
+                                  fontSize: 16.0),
+                              text: "发现新版本可更新，是否下载？",
+                            ),
+                          )),
+                      if (response.data['data']["msg"] != null &&
+                          response.data['data']["msg"] != "")
+                        Padding(
+                            padding: const EdgeInsets.all(15),
+                            child: RichText(
+                              text: TextSpan(
+                                style: const TextStyle(
+                                    color: Colors.black,
+                                    height: 1.5,
+                                    fontSize: 16.0),
+                                text: response.data['data']["msg"],
+                              ),
+                            ))
+                    ],
+                  ),
+                ),
+              )).then((value) => {
+                if (value)
+                  {
+                    _launchURL(file_Url)
+                    // Get.off(() => UpdateInProgressPage())
+                    // UpdateManager.downloadAndInstall(file_Url)
+                  }
+              });
+        }
+      }
+    }
+  } catch (e) {
+    print(e);
   }
 }

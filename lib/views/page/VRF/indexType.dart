@@ -47,7 +47,7 @@ class _vrfIndexViewState extends State<vrfIndexView> {
     SmartDialog.showLoading(msg: "初始化网络服务中....");
     try {
       final RawDatagramSocket socketSet =
-          await RawDatagramSocket.bind(InternetAddress.anyIPv4, 8000);
+          await RawDatagramSocket.bind(InternetAddress.anyIPv4, 8110);
       socket = socketSet;
       setState(() {
         socket;
@@ -60,6 +60,8 @@ class _vrfIndexViewState extends State<vrfIndexView> {
         Datagram? datagram = socketSet.receive();
         if (datagram != null) {
           String message = String.fromCharCodes(datagram.data).trim();
+
+        print(message);
           if (message != '') {
             try {
               var backJson = jsonDecode(message);
@@ -116,6 +118,7 @@ class _vrfIndexViewState extends State<vrfIndexView> {
         initUDP(context);
       }
     }
+    print("initUDP");
   }
 
   searhS0() {

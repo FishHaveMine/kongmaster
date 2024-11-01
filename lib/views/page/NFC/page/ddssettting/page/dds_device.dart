@@ -95,7 +95,7 @@ class _ddsDevicestate extends State<ddsDevice> {
             "name": "设备$MaxIndex",
             "description": "",
             "dev_idx": MaxIndex - 1,
-            "app_idx": "",
+            "app_idx": "--",
             "config": [],
             "isCompleted": false,
             "json_str": ""
@@ -343,7 +343,8 @@ class _ddsDevicestate extends State<ddsDevice> {
                                         const SizedBox(
                                           height: 12,
                                         ),
-                                        MyDropdownButtonFormField(
+                                        Container(
+                                          child: MyDropdownButtonFormField(
                                           optionsList: allFlowList,
                                           initValue:
                                               editItem['app_idx'].toString(),
@@ -369,6 +370,7 @@ class _ddsDevicestate extends State<ddsDevice> {
                                           },
                                           title: '',
                                         ),
+                                        )
                                       ],
                                     )),
                                 // Padding(

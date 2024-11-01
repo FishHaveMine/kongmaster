@@ -60,10 +60,18 @@ class ResultConfirm extends StatelessWidget {
       focusNode.requestFocus();
     }));
 
+    Future.delayed(const Duration(seconds: 3),() {
+       try {
+         Navigator.pop(context, true);
+       } catch (e) {
+         
+       }
+    });
+
     return Center(
         child: !resultStatus.value
             ? Container(
-                padding: EdgeInsets.all(0),
+                padding: const EdgeInsets.all(0),
                 width: 320,
                 height: 220,
                 decoration: const BoxDecoration(
@@ -92,7 +100,7 @@ class ResultConfirm extends StatelessWidget {
                   ],
                 ))
             : Container(
-                padding: EdgeInsets.all(0),
+                padding: const EdgeInsets.all(0),
                 width: 320,
                 height: 240,
                 decoration: const BoxDecoration(
@@ -140,7 +148,7 @@ class ResultConfirm extends StatelessWidget {
 TextStyle getTipTitle(context) {
   TextStyle titleStyle = TextStyle(
       // 文字颜色
-      color: Color.fromRGBO(38, 38, 38, 1),fontFamily: 'APPLE MID',
+      color: const Color.fromRGBO(38, 38, 38, 1),fontFamily: 'APPLE MID',
       // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
       decoration: TextDecoration.none,
       // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
@@ -168,7 +176,7 @@ TextStyle getTipTitle(context) {
 TextStyle getTipContent(context) {
   TextStyle titleStyle = TextStyle(
       // 文字颜色
-      color: Color.fromRGBO(18, 80, 123, 1),
+      color: const Color.fromRGBO(18, 80, 123, 1),
       // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
       decoration: TextDecoration.none,
       // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线

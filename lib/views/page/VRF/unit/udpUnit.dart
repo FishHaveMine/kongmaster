@@ -75,7 +75,7 @@ class UdpService {
     final RawDatagramSocket socket =
         await RawDatagramSocket.bind(InternetAddress.anyIPv4, 8110);
 
-    socket.send(utf8.encode(message), address, port);
+    socket.send(utf8.encode(message), address, 8101);
     socket.readEventsEnabled = true; // 允许读取事件
     socket.writeEventsEnabled = true; // 允许写入事件次接收相同的广播数据包
     final Completer<dynamic> completer = Completer<dynamic>();

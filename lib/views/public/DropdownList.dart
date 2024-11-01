@@ -2,7 +2,7 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-09-09 10:36:56
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-05-11 11:21:54
+ * @LastEditTime: 2024-10-30 11:32:49
  * @FilePath: /kong_matser/lib/views/public/DropdownList.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -58,9 +58,10 @@ class _MyDropdownButtonFormFieldState extends State<MyDropdownButtonFormField> {
     stringItems = items.map((item) {
       return DropdownMenuItem<String>(
         value: item!['value'].toString(), // 假设 Map 中有一个名为 value 的键
-        child: widget.needTr
+        child:  widget.needTr
             ? Text(tr(item!['label']))
-            : Text(item!['label']), // 假设 Map 中有一个名为 label 的键
+            : Text(item!['label']),
+         // 假设 Map 中有一个名为 label 的键
       );
     }).toList();
     setState(() {
@@ -72,8 +73,8 @@ class _MyDropdownButtonFormFieldState extends State<MyDropdownButtonFormField> {
   Widget build(BuildContext context) {
     return IgnorePointer(
         ignoring: widget.isDisable,
-        child: DropdownButtonFormField<String>(
-          menuMaxHeight: 240,
+        child:DropdownButtonFormField<String>(
+          // menuMaxHeight: 240,
           validator: (String? value) {
             if (widget.isRequired) {
               if (value == null || value.isEmpty) {
@@ -116,6 +117,7 @@ class _MyDropdownButtonFormFieldState extends State<MyDropdownButtonFormField> {
           selectedItemBuilder: (BuildContext context) {
             return stringItems;
           },
-        ));
+        ),
+        );
   }
 }

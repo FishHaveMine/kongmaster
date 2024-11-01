@@ -2,7 +2,7 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-05-08 09:15:59
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-04-19 10:11:54
+ * @LastEditTime: 2024-09-29 10:50:58
  * @FilePath: /kong_matser/lib/views/page/NFC/page/ddssettting/page/deviceConfig/debugpage.dart
  * @Description: 配置设备“参数信息”  主要修改节点的 swInputDefault 属性
  */
@@ -45,7 +45,8 @@ class _debugpageState extends State<debugpage> {
   @override
   void initState() {
     super.initState();
-    print('---------------- hardwareinfo initState ----------------');
+    print(
+        '---------------- hardwareinfo initState ---------------- ${Product_ModelBase} ');
     if (Product_ModelBase != null &&
         Product_ModelBase['objectDetail'] != null) {
       //初始化节点的限制
@@ -79,59 +80,63 @@ class _debugpageState extends State<debugpage> {
   Map<String, String> _nodeValue = {};
   Map<String, String> _nodeValueBase = {};
   _initTable() {
-    editingDevice = widget.configBase['devices'][widget.editItemIndex];
-    if (editingDevice['json_str'] != null) {
-      try {
-        if (editingDevice['json_str'].runtimeType == String) {
-          flowObject = json.decode(editingDevice['json_str']);
-        } else {
-          flowObject = editingDevice['json_str'];
-        }
-        initDeviceConifg(editingDevice['json_str']);
-        for (var element in flowObject) {
-          if (element['name'] != null && nodeMap[element['name']] == null) {
-            nodeMap[element['name']] = {
-              'id': element['id'],
-              'type': element['type'],
-              'name': element['name']
-            };
+    try {
+      editingDevice = widget.configBase['devices'][widget.editItemIndex];
+      if (editingDevice['json_str'] != null) {
+        try {
+          if (editingDevice['json_str'].runtimeType == String) {
+            flowObject = json.decode(editingDevice['json_str']);
+          } else {
+            flowObject = editingDevice['json_str'];
           }
-          if (element['type'] == "swInput") {
-            for (var fields in element['fields']) {
-              if (fields['name'] == "swInputType" &&
-                  fields['options']['originalValue'] == 0) {
-                _nodeFields[element['name']] = true;
+          initDeviceConifg(editingDevice['json_str']);
+          for (var element in flowObject) {
+            if (element['name'] != null && nodeMap[element['name']] == null) {
+              nodeMap[element['name']] = {
+                'id': element['id'],
+                'type': element['type'],
+                'name': element['name']
+              };
+            }
+            if (element['type'] == "swInput") {
+              for (var fields in element['fields']) {
+                if (fields['name'] == "swInputType" &&
+                    fields['options']['originalValue'] == 0) {
+                  _nodeFields[element['name']] = true;
+                }
               }
             }
-          }
-          if (element['debug'] != null) {
-            for (int i = 0; i < element['debug'].length; i++) {
-              element['debug'][i]['index'] = i;
-              configuration.add(element['debug'][i]);
-              _isExpandedList.add(false);
-            }
-          } else {
-            _nodeID[element['name']] = element['id'];
-            _nodeValue[element['id']] = "";
-            _nodeValue[element['id'] + 'Key'] = element['id'];
-            _nodeValue[element['id'] + 'Setting'] = "";
-            _nodeValue[element['id'] + 'Status'] = "";
+            if (element['debug'] != null) {
+              for (int i = 0; i < element['debug'].length; i++) {
+                element['debug'][i]['index'] = i;
+                configuration.add(element['debug'][i]);
+                _isExpandedList.add(false);
+              }
+            } else {
+              _nodeID[element['name']] = element['id'];
+              _nodeValue[element['id']] = "";
+              _nodeValue[element['id'] + 'Key'] = element['id'];
+              _nodeValue[element['id'] + 'Setting'] = "";
+              _nodeValue[element['id'] + 'Status'] = "";
 
-            _nodeValueBase[element['id']] = "";
-            _nodeValueBase[element['id'] + 'Key'] = element['id'];
-            _nodeValueBase[element['id'] + 'Setting'] = "";
+              _nodeValueBase[element['id']] = "";
+              _nodeValueBase[element['id'] + 'Key'] = element['id'];
+              _nodeValueBase[element['id'] + 'Setting'] = "";
+            }
           }
-        }
-      } catch (e) {}
+        } catch (e) {}
+      }
+      setState(() {
+        editingDevice;
+        configuration;
+        _isExpandedList;
+        _nodeID;
+        _nodeValue;
+        _nodeFields;
+      });
+    } catch (e) {
+      print("_initTable error $e");
     }
-    setState(() {
-      editingDevice;
-      configuration;
-      _isExpandedList;
-      _nodeID;
-      _nodeValue;
-      _nodeFields;
-    });
   }
 
   _setNodeValue(nodeID, nodeName, newValue) async {
@@ -148,10 +153,10 @@ class _debugpageState extends State<debugpage> {
       await toSetDebug(postData, context);
     } else {
       String changeKey = '${nodeID}Setting';
-      setState(()=> {
-        _nodeValue[nodeID + 'Key'] = nodeID + DateTime.now().toString(),
-        _nodeValue[changeKey] = _nodeValueBase[changeKey]!
-      });
+      setState(() => {
+            _nodeValue[nodeID + 'Key'] = nodeID + DateTime.now().toString(),
+            _nodeValue[changeKey] = _nodeValueBase[changeKey]!
+          });
     }
   }
 
@@ -160,7 +165,7 @@ class _debugpageState extends State<debugpage> {
     // print('------ debugpage ------');
     if (kDebugMode) {
       // print("定时轮询数据");
-       print('debugpage');
+      print('debugpage');
     }
     try {
       var back = await todebug();
@@ -176,33 +181,33 @@ class _debugpageState extends State<debugpage> {
   _updataNode(value) {
     try {
       var nodeValue = value.split('|');
-    var getValue = ''; var getValueStatus = '';
-    double? flexvalue = double.tryParse(nodeValue[5]);
-    int? node_state= int.tryParse(nodeValue[3]);
+      var getValue = '';
+      var getValueStatus = '';
+      double? flexvalue = double.tryParse(nodeValue[5]);
+      int? node_state = int.tryParse(nodeValue[3]);
       try {
         getValue = flexvalue == null ? nodeValue[5] : flexvalue.toString();
-        getValueStatus = node_state == null ? nodeValue[3] : node_state.toString();
-    } catch (e) {
-      getValue = '';
-    }
-    if(getValue == '')
-    {
-      return;
-    }
-    if (nodeValue.length == 6 && editingDevice['dev_idx'].toString() == nodeValue[0].toString() &&
-        _nodeValue[nodeValue[2]] != null &&
-        _nodeValue[nodeValue[2]] != getValue) {
-      setState(() {
-        _nodeValueBase[nodeValue[2]] = getValue;
-        _nodeValue[nodeValue[2]+'Status'] = getValueStatus;
-        _nodeValue[nodeValue[2]] = getValue;
-        _nodeValue[nodeValue[2] + 'Key'] =
-            nodeValue[2] + DateTime.now().toString();
-      });
-    }
-    } catch (e) {
-      
-    }
+        getValueStatus =
+            node_state == null ? nodeValue[3] : node_state.toString();
+      } catch (e) {
+        getValue = '';
+      }
+      if (getValue == '') {
+        return;
+      }
+      if (nodeValue.length == 6 &&
+          editingDevice['dev_idx'].toString() == nodeValue[0].toString() &&
+          _nodeValue[nodeValue[2]] != null &&
+          _nodeValue[nodeValue[2]] != getValue) {
+        setState(() {
+          _nodeValueBase[nodeValue[2]] = getValue;
+          _nodeValue[nodeValue[2] + 'Status'] = getValueStatus;
+          _nodeValue[nodeValue[2]] = getValue;
+          _nodeValue[nodeValue[2] + 'Key'] =
+              nodeValue[2] + DateTime.now().toString();
+        });
+      }
+    } catch (e) {}
   }
 
   _endDebug() {
@@ -215,7 +220,7 @@ class _debugpageState extends State<debugpage> {
 
   _startDebug() {
     _endDebug();
-     _timer = Timer.periodic(const Duration(seconds: 3), (timer) {
+    _timer = Timer.periodic(const Duration(seconds: 3), (timer) {
       _initTableInfo();
     });
   }
@@ -251,7 +256,12 @@ class _debugpageState extends State<debugpage> {
                       return ListTile(
                           title: Row(
                         children: [
-                          Text(configuration[index]['label'],style: const TextStyle(fontFamily: 'APPLE MID',),).tr(),
+                          Text(
+                            configuration[index]['label'],
+                            style: const TextStyle(
+                              fontFamily: 'APPLE MID',
+                            ),
+                          ).tr(),
                           const SizedBox(
                             width: 15,
                           ),
@@ -320,14 +330,18 @@ class _debugpageState extends State<debugpage> {
         // print('_nodeValue[$changeKey] : ${_nodeValue[changeKey]}');
         Widget con;
         if (!nodeCanEdit) {
-          String nodeValueInt = _nodeValue[nodeIDbyName].toString().split('.')[0];
+          String nodeValueInt =
+              _nodeValue[nodeIDbyName].toString().split('.')[0];
           /** 不开编辑组件 */
           con = Center(
               child: Row(
             mainAxisAlignment: MainAxisAlignment.end,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text( options[nodeValueInt] != null ? tr(options[nodeValueInt]['label']) : _nodeValue[nodeIDbyName].toString(),
+              Text(
+                  options[nodeValueInt] != null
+                      ? tr(options[nodeValueInt]['label'])
+                      : _nodeValue[nodeIDbyName].toString(),
                   textAlign: TextAlign.right,
                   style: const TextStyle(fontSize: 16)),
               const SizedBox(
@@ -501,7 +515,8 @@ class _debugpageState extends State<debugpage> {
                   ));
               break;
             default:
-              String nodeValueInt = _nodeValue[nodeIDbyName].toString().split('.')[0];
+              String nodeValueInt =
+                  _nodeValue[nodeIDbyName].toString().split('.')[0];
               nodeCanEdit = false;
               con = Center(
                   child: Row(
@@ -509,7 +524,9 @@ class _debugpageState extends State<debugpage> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                      options[nodeValueInt] != null ? tr(options[nodeValueInt]['label']) : _nodeValue[nodeIDbyName].toString(),
+                      options[nodeValueInt] != null
+                          ? tr(options[nodeValueInt]['label'])
+                          : _nodeValue[nodeIDbyName].toString(),
                       textAlign: TextAlign.right,
                       style: const TextStyle(fontSize: 16)),
                   const SizedBox(
@@ -523,40 +540,47 @@ class _debugpageState extends State<debugpage> {
           _page.add(ListTile(
             title: Row(
               children: [
-                 Icon(
-                  _nodeValue['${nodeIDbyName}Status'].toString() == '' || _nodeValue['${nodeIDbyName}Status'].toString() == '3' ? Icons.circle : Icons.circle,
+                Icon(
+                  _nodeValue['${nodeIDbyName}Status'].toString() == '' ||
+                          _nodeValue['${nodeIDbyName}Status'].toString() == '3'
+                      ? Icons.circle
+                      : Icons.circle,
                   size: 16,
-                  color: _nodeValue['${nodeIDbyName}Status'].toString() == '' || _nodeValue['${nodeIDbyName}Status'].toString() == '3' ? Colors.red : _nodeValue['${nodeIDbyName}Status'].toString() == '2' ? Colors.grey : Colors.green,
-                ), 
+                  color: _nodeValue['${nodeIDbyName}Status'].toString() == '' ||
+                          _nodeValue['${nodeIDbyName}Status'].toString() == '3'
+                      ? Colors.red
+                      : _nodeValue['${nodeIDbyName}Status'].toString() == '2'
+                          ? Colors.grey
+                          : Colors.green,
+                ),
                 const SizedBox(
                   width: 10,
                 ),
-                 GestureDetector(
-                      onTap: () async {
-                        if (_nodeFields[value] != null){
+                GestureDetector(
+                    onTap: () async {
+                      if (_nodeFields[value] != null) {
                         _endDebug();
                         var back = await Get.to(dds_deviceCharts(
-                          dev_id:editingDevice['dev_idx'].toString(),
+                          dev_id: editingDevice['dev_idx'].toString(),
                           watchNodeId: [nodeIDbyName],
                           watchNodeName: [value],
                         ));
                         _startDebug();
-                        }
-                      },
-                      child: 
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 100),
-                  child: Text(
-                    value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontFamily: 'APPLE MID',
-                        color: Color.fromRGBO(102, 102, 102, 1),
-                        fontSize: 14,
-                        fontWeight: FontWeight.w400),
-                  ).tr(),
-                )),
+                      }
+                    },
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 100),
+                      child: Text(
+                        value,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontFamily: 'APPLE MID',
+                            color: Color.fromRGBO(102, 102, 102, 1),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w400),
+                      ).tr(),
+                    )),
                 const SizedBox(
                   width: 10,
                 ),
@@ -565,7 +589,7 @@ class _debugpageState extends State<debugpage> {
                       onTap: () async {
                         _endDebug();
                         var back = await Get.to(dds_deviceCharts(
-                          dev_id:editingDevice['dev_idx'].toString(),
+                          dev_id: editingDevice['dev_idx'].toString(),
                           watchNodeId: [nodeIDbyName],
                           watchNodeName: [value],
                         ));
@@ -592,8 +616,9 @@ class _debugpageState extends State<debugpage> {
                           onFocusChange: (hasFocus) async {},
                           child: con,
                         )),
-                    if (nodeCanEdit) const Icon(Icons.chevron_right,size: 24,
-                                        color: Color.fromRGBO(153, 153, 153, 1))
+                    if (nodeCanEdit)
+                      const Icon(Icons.chevron_right,
+                          size: 24, color: Color.fromRGBO(153, 153, 153, 1))
                   ],
                 )),
           ));

@@ -2,7 +2,7 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-05-08 09:15:59
  * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-04-19 10:13:06
+ * @LastEditTime: 2024-09-29 11:03:56
  * @FilePath: /kong_matser/lib/views/page/NFC/page/ddssettting/page/deviceConfig/parameterinfo.dart
  * @Description: 配置设备“参数信息”  主要修改节点的 swInputDefault 属性     遍历 Product_Model 内的 objectDetail 匹配节点名称获取对应的限制属性
  */
@@ -362,7 +362,7 @@ class _parameterinfoState extends State<parameterinfo> {
     _checkConfigItem(key, "swInputDefault");
     int swInputDefaultIndex = configMap[key + '|swInputDefault']['index'];
     Widget con;
-    String? optionType = "6";
+    String? optionType = "3";
     dynamic options = {};
     if (propertiesMap[key] != null) {
       optionType = propertiesMap[key]?.optionType;
@@ -559,11 +559,11 @@ class _parameterinfoState extends State<parameterinfo> {
             ));
         break;
       default:
-        String nodeValueInt =
-            propertiesMap[key]!.optionType.toString().split('.')[0];
-        con = Text(options[nodeValueInt] != null
+        String? nodeValueInt =
+            propertiesMap[key] != null ? propertiesMap[key]!.optionType.toString().split('.')[0] : null;
+        con = Text(nodeValueInt == null ?  "${configMap[key + '|swInputDefault']['value'] ?? "--"}" : options[nodeValueInt] != null
                 ? options[nodeValueInt]['label']
-                : propertiesMap[key]!.optionType.toString())
+                : propertiesMap[key]!.optionType.toString(),textAlign: TextAlign.right,)
             .tr();
     }
     Widget back = SizedBox(

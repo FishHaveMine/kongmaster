@@ -11,27 +11,24 @@
 import 'dart:convert';
 import 'package:get/get.dart';
 
-
 Map<int, String> deviceType = {
-    1: 'devtype_xye_idu',
-    2: 'devtype_x1x2_idu',
-    3: 'devtype_wenkongqi_idu',
-
-    5: 'devtype_wkq_86m_idu',
-    6: 'devtype_x1x2ToRtu',
-    7: 'devtype_xye_v6_idu',
-
-    10: 'devtype_awm2611_sensor',
-    9: 'devtype_dds_sensor',
-    11: 'devtype_ksm_sensor',
-    12: 'devtype_mk3200',
-    13: 'devtype_mkb2',
-  };
-  Map<String, List> deviceTypeLimit = {
-    'deviceType-ac': [1, 2, 3,5,6,7],
-    'deviceType-light': [12, 13],
-    'deviceType-sensor': [10, 11, 9]
-  };
+  1: 'devtype_xye_idu', 
+  2: 'devtype_x1x2_idu', 
+  3: 'devtype_wenkongqi_idu', 
+  5: 'devtype_wkq_86m_idu', 
+  6: 'devtype_x1x2ToRtu', 
+  7: 'devtype_xye_v6_idu', 
+  10: 'devtype_awm2611_sensor',
+  9: 'devtype_dds_sensor',
+  11: 'devtype_ksm_sensor',
+  12: 'devtype_mk3200',
+  13: 'devtype_mkb2',
+};
+Map<String, List> deviceTypeLimit = {
+  'deviceType-ac': [1, 2, 3, 5, 6, 7],
+  'deviceType-light': [12, 13],
+  'deviceType-sensor': [10, 11, 9]
+};
 
 class vrfsetttingController extends GetxController {
   var isEdit = false.obs; //配置编辑状态
@@ -106,7 +103,6 @@ class vrfsetttingController extends GetxController {
             int idx = int.parse(element['idx'].toString());
             element['t'] = idx ~/ 100000;
 
-
             int a2 = int.parse(idx
                 .toString()
                 .substring(idx.toString().length - 1, idx.toString().length));
@@ -129,9 +125,10 @@ class vrfsetttingController extends GetxController {
         }
       }
 
-      const sortLimit = ['AC','Light','Sensor'];
+      const sortLimit = ['AC', 'Light', 'Sensor'];
       devices_Loaded.value = true;
-      baseData.sort((a, b) => sortLimit.indexOf(a['type']) - sortLimit.indexOf(b['type']));
+      baseData.sort((a, b) =>
+          sortLimit.indexOf(a['type']) - sortLimit.indexOf(b['type']));
       devices.value = jsonDecode(jsonEncode(baseData));
 
       update();
