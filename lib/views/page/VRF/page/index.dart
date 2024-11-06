@@ -562,10 +562,7 @@ class _vrfsetttingState extends State<vrfsettting>
               floatingActionButton: Column(
                 mainAxisAlignment: MainAxisAlignment.end,
                 crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  
-                 
-                ],
+                children: [],
               ),
             )));
   }
@@ -655,7 +652,8 @@ class _vrfsetttingState extends State<vrfsettting>
       SmartDialog.dismiss();
       _vrfsetttingController.resetIsEdit();
       // ignore: use_build_context_synchronously
-      divTipConfirmDialog(context, confirmDescription: '同步数据成功');
+      SmartDialog.showToast('同步数据成功\n请注意：日程需要手动启动才能生效');
+      // divTipConfirmDialog(context, confirmDescription: '同步数据成功\n请注意：日程需要手动启动才能生效');
     } catch (e) {
       print(e);
       if (_sendConigError < 6) {
@@ -666,10 +664,42 @@ class _vrfsetttingState extends State<vrfsettting>
     }
   }
 
+  tosetdatetime() async {
+    try {
+      DateTime now = DateTime.now();
+
+      await udpService?.post({
+        "op": "setdatetime",
+        "year": now.year,
+        "month": now.month,
+        "day": now.day,
+        "wday": now.weekday,
+        "hour": now.hour,
+        "minute": now.minute,
+        "second": now.second,
+      });
+      errorTime = 0;
+
+      Future.delayed(const Duration(seconds: 1), () async {
+        var time = await udpService?.post({
+          "op": "getdatetime",
+        });
+      });
+    } catch (e) {
+      print(e);
+      if (errorTime < 6) {
+        errorTime++;
+        tosetdatetime();
+        return;
+      } else {}
+    }
+  }
+
   _uploadTheConfig(context) {
     _sendConigError = 0;
     SmartDialog.showLoading(msg: "同步数据中....");
     _sendConig();
+    tosetdatetime();
   }
 }
 

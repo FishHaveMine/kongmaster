@@ -1,8 +1,8 @@
 /*
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-03-01 16:27:06
- * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-10-30 14:32:25
+ * @LastEditors: hanlf2 751174479@qq.com
+ * @LastEditTime: 2024-11-06 20:40:15
  * @FilePath: /kong_matser/lib/globalData.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -93,12 +93,10 @@ class GlobalData with ChangeNotifier, DiagnosticableTreeMixin {
 }
 
 
-
-
 String apiHost = "btri-dev.midea.com";
 String file_Url = '';
 String externalVersion = '1.0.1';
-String internalVersion = '6';
+String internalVersion = '10';
 final options = BaseOptions(
   baseUrl: 'https://${apiHost}/api/apps-version-manager/',
   connectTimeout: const Duration(seconds: 30),

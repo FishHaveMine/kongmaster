@@ -26,7 +26,7 @@ class vrfIndexView extends StatefulWidget {
 class _vrfIndexViewState extends State<vrfIndexView> {
   final _pageStatus = Get.put(pageStatusController());
   int _status = 0;
-
+  String type = "dds_vrf";
   RawDatagramSocket? socket;
   // ignore: non_constant_identifier_names
   List IPToken = [];
@@ -91,7 +91,7 @@ class _vrfIndexViewState extends State<vrfIndexView> {
               if (backJson['seq'] == seq) {
                 seq++;
               }
-              if (backJson['op'] == 'gettoken') {
+              if (backJson['op'] == 'gettoken' && backJson["type"] == type) {
                 bool hasHost = IPToken.where(
                         (element) => element['host'] == datagram.address.host)
                     .isEmpty;
@@ -185,7 +185,7 @@ class _vrfIndexViewState extends State<vrfIndexView> {
     });
     String message = jsonEncode({
       "op": "gettoken",
-      "seq": seq,
+      "seq": seq, "type":type,
       "isAck": 0,
       "data": {},
       "token": "",
@@ -199,7 +199,7 @@ class _vrfIndexViewState extends State<vrfIndexView> {
       value++;
       await Future.delayed(const Duration(milliseconds: 450));
       message = jsonEncode({
-        "op": "gettoken",
+        "op": "gettoken","type":type,
         "seq": Random().nextInt(100) + 50,
         "isAck": 0,
         "data": {},

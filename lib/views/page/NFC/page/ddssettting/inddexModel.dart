@@ -1,8 +1,8 @@
 /*
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-04-26 11:09:27
- * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-05-09 17:39:13
+ * @LastEditors: hanlf2 751174479@qq.com
+ * @LastEditTime: 2024-11-06 20:24:12
  * @FilePath: /kong_matser/lib/views/page/NFC/page/ddssettting/inddexModel.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  * 
@@ -12,6 +12,7 @@
  */
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ffi';
 import 'dart:io';
 
 import 'package:app_settings/app_settings.dart';
@@ -557,6 +558,8 @@ writeFile(FileName, nfcMock, {type = ''}) async {
   }
 }
 
+const inputNeeedExpansion = ['2', '3', '4', '10'];
+const outputNeeedExpansion = ['2', '3', '4', '5'];
 int postErrorTime = 0;
 postConfigBin(context, configBase, WebViewController controller, doNext) async {
   SmartDialog.showLoading(msg: tr("createrBinEx"));
@@ -564,20 +567,123 @@ postConfigBin(context, configBase, WebViewController controller, doNext) async {
     //生成bin_ex数组
     List<dynamic> sendDevice = [];
     for (var sendDeviceItem in configBase['devices']) {
+      List<String> nodeNameList = [];
+      for (var element in sendDeviceItem['json_str']) {
+        if (element["fields"] != null) {
+          for (var fields in element["fields"]) {
+            nodeNameList.add("${element["name"]}.${fields["name"]}");
+          }
+        }
+      }
+
       List config = List.from(sendDeviceItem['config']);
+      /** 处理 当存在 hwInputMode 时，去掉  hwChannelIndex  hwInputConvertHightLimit */
+      print(nodeNameList);
+
+      // 按 nodeName 分组
+      Map<String, List<Map<String, dynamic>>> groupedData = {};
+      for (var item in config) {
+        String nodeName = item['nodeName'];
+        if (!groupedData.containsKey(nodeName)) {
+          groupedData[nodeName] = [];
+        }
+        groupedData[nodeName]!.add(item);
+      }
+
+      // 处理分组数据
+      List<Map<String, dynamic>> processedData = [];
+      for (var entry in groupedData.entries) {
+        List<Map<String, dynamic>> items = entry.value;
+
+        // 检查是否存在 property 为 hwInputMode 的项
+        bool hasHwInputMode =
+            items.any((item) => item['property'] == 'hwInputMode');
+
+        bool hasHwhwOutputMode =
+            items.any((item) => item['property'] == 'hwOutputMode');
+        // 如果存在 hwInputMode，则过滤掉 hwInputConvert 和 hwInputConvertHightLimit
+        if (hasHwInputMode) {
+          print("${items[0]["nodeName"]}.hwInputConvert ---------- ${nodeNameList.contains("${items[0]["nodeName"]}.hwInputConvert")}" );
+          if (nodeNameList.contains("${items[0]["nodeName"]}.hwInputConvert")) {
+            int hwInputModeSet = 0;
+            bool settingInputConvert = false;
+            for (var item in items) {
+              if (item['property'] == 'hwInputConvert') {
+                settingInputConvert = true;
+              }
+              if (item['property'] == 'hwInputMode') {
+                hwInputModeSet = item['value'];
+              }
+            }
+            if (!settingInputConvert) {
+              items.add({
+                "nodeName": items[0]["nodeName"],
+                "property": "hwInputConvert",
+                "value": inputNeeedExpansion.contains(hwInputModeSet.toString())
+                    ? 1
+                    : 0,
+              });
+            }
+          } else {
+              items = items
+              .where((item) =>
+                  item['property'] != 'hwInputConvert')
+              .toList();
+          }
+        }
+
+        if (hasHwhwOutputMode) {
+          if (nodeNameList
+              .contains("${items[0]["nodeName"]}.hwOutputConvert")) {
+            int hwOutModeSet = 0;
+            bool settingOutConvert = false;
+            for (var item in items) {
+              if (item['property'] == 'hwOutputConvert') {
+                settingOutConvert = true;
+              }
+              if (item['property'] == 'hwOutputMode') {
+                hwOutModeSet = item['value'];
+              }
+            }
+            if (!settingOutConvert) {
+              items.add({
+                "nodeName": items[0]["nodeName"],
+                "property": "hwOutputConvert",
+                "value": outputNeeedExpansion.contains(hwOutModeSet.toString())
+                    ? 1
+                    : 0,
+              });
+            }
+          }else {
+              items = items
+              .where((item) =>
+                  item['property'] != 'hwOutputConvert')
+              .toList();
+          }
+        }
+
+        // 将处理后的项添加到最终结果中
+        processedData.addAll(items);
+      }
+
       sendDevice.add({
         'name': sendDeviceItem['name'],
         'dev_name': sendDeviceItem['name'],
         "description": sendDeviceItem['description'],
         "dev_idx": sendDeviceItem['dev_idx'],
-        "app_idx": sendDeviceItem['app_idx'],
-        "config": config
+        // "app_idx": sendDeviceItem['app_idx'],
+        "app_idx": "${sendDevice.length}",
+        "config": processedData
             .where((item) => item['value'] != -1 && item['value'] != null)
             .toList(),
         "json_str": sendDeviceItem['json_str'],
       });
     }
     String objectString = json.encode(sendDevice);
+
+    createFile(
+        "sendDevice_${DateTime.now().hour}${DateTime.now().minute}${DateTime.now().second}",
+        json.encode(sendDevice));
     final expression = "getbin_ex(${objectString})";
     var message;
     if (Platform.isAndroid) {
@@ -649,6 +755,7 @@ postConfigBin(context, configBase, WebViewController controller, doNext) async {
       if (back['scuccess']) {
         List<int> bin_ex = [];
         var bin_exObject = json.decode(back['bin_ex']);
+        print("bin_exObject: $bin_exObject");
         bin_exObject.forEach((key, value) => {bin_ex.add(value)});
         //保存配置的时候要将json_str解读成对象
         String ddsConfig = configBase.toString();
@@ -676,6 +783,8 @@ postConfigBin(context, configBase, WebViewController controller, doNext) async {
         if (backPost != null) {
           await divTipConfirmDialog(context, confirmDescription: '下发Bin数据成功');
           postErrorTime = 0;
+          createFile("BIN_${DateTime.now().millisecondsSinceEpoch}",
+              json.encode(bin_exObject));
           doNext();
         } else {
           print('下发bin数组 失败: ${postErrorTime}');

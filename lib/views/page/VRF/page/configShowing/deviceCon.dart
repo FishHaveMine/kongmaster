@@ -704,7 +704,7 @@ class _deviceItemCONState extends State<deviceItemCON> {
     2: 'cold',
     3: 'heat',
     1: 'fan',
-    6: 'humi',
+    6: 'dehumidify',
   };
 
   @override

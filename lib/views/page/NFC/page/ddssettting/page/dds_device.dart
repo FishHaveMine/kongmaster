@@ -17,6 +17,7 @@ import 'package:kong/views/page/NFC/page/ddssettting/inddexModel.dart';
 import 'package:kong/views/page/NFC/page/ddssettting/page/unit.dart';
 import 'package:kong/views/page/NFC/page/ddssettting/share.dart';
 import 'package:kong/views/public/DropdownList.dart';
+import 'package:kong/views/public/inputSelect.dart';
 import 'package:kong/views/public/myIcons.dart';
 import 'deviceConfig/index.dart';
 import 'deviceConfig/unit.dart';
@@ -343,13 +344,28 @@ class _ddsDevicestate extends State<ddsDevice> {
                                         const SizedBox(
                                           height: 12,
                                         ),
+
                                         Container(
-                                          child: MyDropdownButtonFormField(
-                                          optionsList: allFlowList,
-                                          initValue:
-                                              editItem['app_idx'].toString(),
-                                          changeCallBack: (value) => {
-                                            if (value != null)
+                                    height: 48,
+                                    decoration: BoxDecoration(
+                                        color:
+                                            Theme.of(context).backgroundColor,
+                                        borderRadius: BorderRadius.circular(8)),
+                                    padding:
+                                        const EdgeInsets.fromLTRB(12, 0, 0, 0),
+                                    margin:
+                                        const EdgeInsets.fromLTRB(0, 0, 0, 16),
+                                    child: inputSelect(
+                                      isMultiple: false,
+                                      showBorder: false,
+                                      isDismissible: false,
+                                      // isDisable: true,
+                                      title: '',
+                                      borderColor: Colors.transparent,
+                                      optionsList: allFlowList,
+                                      initValue: [editItem['app_idx']],
+                                      changeCallBack: (value) => {
+                                          if (value != null)
                                               {
                                                 editItem['app_idx'] = value,
                                                 editItem['config'] = {},
@@ -367,10 +383,42 @@ class _ddsDevicestate extends State<ddsDevice> {
                                                     initDeviceConifg(
                                                         editItem['json_str']),
                                               }
-                                          },
-                                          title: '',
-                                        ),
-                                        )
+                                      },
+                                    )),
+                                  //       Container(
+                                  //           decoration: BoxDecoration(
+                                  // border: Border.all
+                                  // (
+                                  //         width: 1,
+                                  //         color: Theme.of(context)
+                                  //             .backgroundColor)),
+                                  //         child: MyDropdownButtonFormField(
+                                  //         optionsList: allFlowList,
+                                  //         initValue:
+                                  //             editItem['app_idx'].toString(),
+                                  //         changeCallBack: (value) => {
+                                  //           if (value != null)
+                                  //             {
+                                  //               editItem['app_idx'] = value,
+                                  //               editItem['config'] = {},
+                                  //               allFlowList.forEach((element) {
+                                  //                 if (element['id']
+                                  //                         .toString() ==
+                                  //                     value.toString()) {
+                                  //                   editItem['json_str'] =
+                                  //                       element['json_str'];
+                                  //                   editItem['flowName'] =
+                                  //                       element['name'];
+                                  //                 }
+                                  //               }),
+                                  //               editItem['config'] =
+                                  //                   initDeviceConifg(
+                                  //                       editItem['json_str']),
+                                  //             }
+                                  //         },
+                                  //         title: '',
+                                  //       ),
+                                  //       )
                                       ],
                                     )),
                                 // Padding(

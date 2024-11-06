@@ -279,13 +279,16 @@ class _showingIndexState extends State<showingIndex>
                       ),
                     ),
                   )),
-              Container(
-                  width: double.infinity,
-                  height: activeIndex == 0
-                      ? contentHeight - 315
-                      : contentHeight - 315 - 26 - 9 - 30,
-                  color: const Color.fromRGBO(243, 243, 243, 1),
-                  child: tabView[activeIndex]),
+              // Container(
+              //     width: double.infinity,
+              //     height: activeIndex == 0
+              //         ? contentHeight - 315
+              //         : contentHeight - 315 - 26 - 9 - 30,
+              //     color: const Color.fromRGBO(243, 243, 243, 1),
+              //     child:SingleChildScrollView(
+              //       child:  ,
+              //     )),
+              Expanded(child: Container( width: double.infinity,color: const Color.fromRGBO(243, 243, 243, 1), child:tabView[activeIndex])),
               if (activeIndex == 1)
                 Container(
                     width: 375.w,

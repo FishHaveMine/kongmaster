@@ -1,8 +1,8 @@
 /*
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-05-05 16:15:18
- * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-04-19 15:00:09
+ * @LastEditors: hanlf2 751174479@qq.com
+ * @LastEditTime: 2024-11-06 20:26:06
  * @FilePath: /kong_matser/lib/views/page/NFC/page/ddssettting/page/deviceConfig/hardwareinfo.dart
  * @Description: 按配置信息 生成”硬件信息“ 配置页面 主要修改节点的 hwExpander / hwChannelIndex 属性
  */
@@ -696,12 +696,16 @@ class _hardwareinfoState extends State<hardwareinfo> {
             ]));
 
         if (configMap['$pageKey|hwChannelIndex']['value'] != -1) {
-          if (configMap['$pageKey|hwInputMode'] != null &&
+          if (
+              configMap['$pageKey|hwInputMode'] != null &&
                   inputNeeedExpansion.contains(
                       configMap['$pageKey|hwInputMode']['value'].toString()) ||
+
               configMap['$pageKey|hwOutputMode'] != null &&
                   outputNeeedExpansion.contains(
-                      configMap['$pageKey|hwOutputMode']['value'].toString())) {
+                      configMap['$pageKey|hwOutputMode']['value'].toString())
+                      ) {
+
             int type = configMap['$pageKey|hwInputMode'] != null &&
                     inputNeeedExpansion.contains(
                         configMap['$pageKey|hwInputMode']['value'].toString())
@@ -715,6 +719,8 @@ class _hardwareinfoState extends State<hardwareinfo> {
                 : 'hwOutputConvertHightLimit';
             if (type == 1) {
               _checkConfigItem(pageKey, 'hwInputConvert');
+            } else {
+              _checkConfigItem(pageKey, 'hwOutputConvert');
             }
 
             _checkConfigItem(pageKey, minKey);

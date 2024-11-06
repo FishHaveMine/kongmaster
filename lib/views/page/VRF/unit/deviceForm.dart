@@ -252,10 +252,14 @@ class _deviceFormState extends State<deviceForm> {
 
   late Timer t;
   _reloadAcBus() async {
-    if (t != null) {
+    try {
+      if (t != null) {
       try {
         t.cancel();
       } catch (e) {}
+    }
+    } catch (e) {
+      
     }
     SmartDialog.showLoading(msg: "搜索协议总线可用地址中,请稍等....");
     try {

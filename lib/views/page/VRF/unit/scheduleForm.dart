@@ -1,13 +1,14 @@
 /*
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2024-05-08 17:04:44
- * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-05-11 16:26:34
+ * @LastEditors: hanlf2 751174479@qq.com
+ * @LastEditTime: 2024-11-06 20:22:03
  * @FilePath: /kong_matser/lib/views/page/VRF/unit/scheduleForm.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import 'package:dh_picker/dh_picker.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -55,7 +56,8 @@ class _scheduleEditFormState extends State<scheduleEditForm> {
   void initState() {
     super.initState();
     editItem = widget.scheduleItem;
-    if( editItem['weekdays'] != null &&  editItem['weekdays'] != "")weekdays = editItem['weekdays'].split('');
+    if (editItem['weekdays'] != null && editItem['weekdays'] != "")
+      weekdays = editItem['weekdays'].split('');
     if (editItem['t'] != null && editItem['t'].split(":").length == 2) {
       List TIME = editItem['t'].split(":");
       hours = int.parse(TIME[0].toString());
@@ -146,25 +148,43 @@ class _scheduleEditFormState extends State<scheduleEditForm> {
                   SizedBox(
                     width: 100.w,
                     height: 160,
-                    child: NumberPicker(
-                      max: 24,
-                      min: hoursMin,
-                      interval: 1,
-                      looping: true,
-                      indexFormat: (value) => "$value",
-                      itemExtent: 60,
-                      onSelectedItemChanged: (value) {
+                    child: CupertinoPicker(
+                      itemExtent: 32.0,
+                      onSelectedItemChanged: (int index) {
                         setState(() {
                           hoursMin = 1;
-                          hours = int.parse(value.toString());
+                          hours = int.parse(index.toString());
                         });
-                        editItem['t'] = '${hours < 10 ? '0$hours' : hours}:${minu < 10 ? '0$minu' : minu}';
+                        editItem['t'] =
+                            '${hours < 10 ? '0$hours' : hours}:${minu < 10 ? '0$minu' : minu}';
                       },
-                      textStyle: const TextStyle(fontSize: 30),
-                      labelAlignment: Alignment.center,
-                      label: Text(''),
-                      labelPadding: const EdgeInsets.only(left: 50, bottom: 16),
+                      children: List<Widget>.generate(24, (int index) {
+                        return Center(
+                          child: Text('${index }'),
+                        );
+                      }),  scrollController: FixedExtentScrollController(initialItem: hours),
                     ),
+
+                    //  NumberPicker(
+                    //   max: 24,
+                    //   min: 1,
+                    //   interval: 1,
+                    //   looping: true,
+                    //   indexFormat: (value) => "$value",
+                    //   itemExtent: 60,
+                    //   onSelectedItemChanged: (value) {
+                    //     print(value);
+                    //     setState(() {
+                    //       hoursMin = 1;
+                    //       hours = int.parse(value.toString());
+                    //     });
+                    //     editItem['t'] = '${hours < 10 ? '0$hours' : hours}:${minu < 10 ? '0$minu' : minu}';
+                    //   },
+                    //   textStyle: const TextStyle(fontSize: 30),
+                    //   labelAlignment: Alignment.center,
+                    //   label: Text(''),
+                    //   labelPadding: const EdgeInsets.only(left: 50, bottom: 16),
+                    // ),
                   ),
                   SizedBox(
                     height: 160,
@@ -175,24 +195,41 @@ class _scheduleEditFormState extends State<scheduleEditForm> {
                   SizedBox(
                     width: 100.w,
                     height: 160,
-                    child: NumberPicker(
-                      max: 59,
-                      min: minusMin,
-                      interval: 1,
-                      indexFormat: (value) => "$value",
-                      itemExtent: 60,
-                      onSelectedItemChanged: (value) {
+                    child: CupertinoPicker(
+                      itemExtent: 32.0,
+                      onSelectedItemChanged: (int index) {
                         setState(() {
                           minusMin = 0;
-                          minu = int.parse(value.toString());
+                          minu = int.parse(index.toString());
                         });
-                        editItem['t'] = '${hours < 10 ? '0$hours' : hours}:${minu < 10 ? '0$minu' : minu}';
+                        editItem['t'] =
+                            '${hours < 10 ? '0$hours' : hours}:${minu < 10 ? '0$minu' : minu}';
                       },
-                      textStyle: const TextStyle(fontSize: 30),
-                      labelAlignment: Alignment.center,
-                      label: Text(''),
-                      labelPadding: const EdgeInsets.only(left: 50, bottom: 16),
+                      children: List<Widget>.generate(59, (int index) {
+                        return Center(
+                          child: Text('${index}'),
+                        );
+                      }), scrollController: FixedExtentScrollController(initialItem: minu),
                     ),
+                    // NumberPicker(
+                    //                 max: 59,
+                    //                 min: 0,
+                    //                 interval: 1,
+                    //                 looping: true,
+                    //                 indexFormat: (value) => "$value",
+                    //                 itemExtent: 60,
+                    //                 onSelectedItemChanged: (value) {
+                    //                   setState(() {
+                    //                     minusMin = 0;
+                    //                     minu = int.parse(value.toString());
+                    //                   });
+                    //                   editItem['t'] = '${hours < 10 ? '0$hours' : hours}:${minu < 10 ? '0$minu' : minu}';
+                    //                 },
+                    //                 textStyle: const TextStyle(fontSize: 30),
+                    //                 labelAlignment: Alignment.center,
+                    //                 label: Text(''),
+                    //                 labelPadding: const EdgeInsets.only(left: 50, bottom: 16),
+                    //               ),
                   ),
                   SizedBox(
                     height: 160,
@@ -217,12 +254,13 @@ class _scheduleEditFormState extends State<scheduleEditForm> {
                     child: weekShow(
                       toggle: (val) {
                         String intval = val.toString();
-                        if(weekdays.contains(intval)) {
+                        if (weekdays.contains(intval)) {
                           weekdays.remove(intval);
                         } else {
                           weekdays.add(intval);
                         }
-                        weekdays.sort((a, b) => int.parse(a.toString()) - int.parse(b.toString()));
+                        weekdays.sort((a, b) =>
+                            int.parse(a.toString()) - int.parse(b.toString()));
                         editItem['weekdays'] = weekdays.join('');
                         setState(() {
                           weekdays;

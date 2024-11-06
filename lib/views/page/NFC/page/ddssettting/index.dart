@@ -1,8 +1,8 @@
 /*
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-04-19 10:58:29
- * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-04-18 16:50:14
+ * @LastEditors: hanlf2 751174479@qq.com
+ * @LastEditTime: 2024-11-06 20:24:56
  * @FilePath: /kong_matser/lib/views/page/NFC/page/DDSSettting/index.dart
  * @Description: DDS配置页面
  */
@@ -13,6 +13,7 @@ import 'dart:math';
 
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -53,7 +54,8 @@ class _ddssetttingState extends State<ddssettting>
   late TabController _tabController;
   int tabActiveIndex = 0;
   TextStyle activeTextStyle = const TextStyle(
-      color: Color.fromRGBO(18, 80, 123, 1),fontFamily: 'APPLE MID',
+      color: Color.fromRGBO(18, 80, 123, 1),
+      fontFamily: 'APPLE MID',
       fontSize: 16,
       fontWeight: FontWeight.w500);
   TextStyle unActiveTextStyle = const TextStyle(
@@ -141,28 +143,29 @@ class _ddssetttingState extends State<ddssettting>
             ],
           ),
         ),
-        btnOk:Column(children: [
-           Container(
+        btnOk: Column(children: [
+          Container(
             width: double.infinity,
-          height: 48,
-          decoration: BoxDecoration(
-              color: const Color.fromRGBO(18, 80, 123, 1),
-              borderRadius: BorderRadius.circular(8)),
-          child: TextButton(
-            onPressed: () {
-              tip.dismiss();
-            },
-            child: const Text(
-              '我知道了',
-              style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500),
+            height: 48,
+            decoration: BoxDecoration(
+                color: const Color.fromRGBO(18, 80, 123, 1),
+                borderRadius: BorderRadius.circular(8)),
+            child: TextButton(
+              onPressed: () {
+                tip.dismiss();
+              },
+              child: const Text(
+                '我知道了',
+                style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500),
+              ),
             ),
           ),
-        ), const SizedBox(
-                height: 14,
-              ),
+          const SizedBox(
+            height: 14,
+          ),
         ]),
         btnOkOnPress: () {},
       );
@@ -358,7 +361,8 @@ class _ddssetttingState extends State<ddssettting>
 
       await initAllFlowList(context);
     } catch (e) {
-      divTipConfirmDialog(context,confirmDescription:'官方配置加载异常,请连接网络后重新获取再配置');
+      divTipConfirmDialog(context,
+          confirmDescription: '官方配置加载异常,请连接网络后重新获取再配置');
       // AwesomeDialog(
       //   context: context,
       //   animType: AnimType.SCALE,
@@ -387,6 +391,39 @@ class _ddssetttingState extends State<ddssettting>
     /**
      * 完成编辑
      */
+  }
+
+  _importFile() async {
+    try {
+      FilePickerResult? result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['text', 'json'],
+      );
+      if (result != null) {
+        File file = File(result.files.single.path!);
+        Directory cacheDir = await getTemporaryDirectory();
+        Uint8List li = file.readAsBytesSync();
+        String data = String.fromCharCodes(li);
+        List<int> bin_ex = [];
+        var bin_exObject = json.decode(data);
+        print(bin_exObject);
+        bool isback = await divConfirmDialog(context,
+            confirmDescription: '已读取文件bin数组，是否下发到设备？');
+        if (isback) {
+          var backPost = await toPostBin(bin_ex);
+          if (backPost != null) {
+            await divTipConfirmDialog(context, confirmDescription: '下发Bin数据成功');
+          } else {
+            print('下发bin数组 失败: ${postErrorTime}');
+            await Future.delayed(const Duration(seconds: 1));
+            await divTipConfirmDialog(context,
+                confirmDescription: '下发Bin数据失败，接口异常');
+          }
+        }
+      } else {
+        return null;
+      }
+    } catch (e) {}
   }
 
   @override
@@ -462,9 +499,11 @@ class _ddssetttingState extends State<ddssettting>
                                   nfcConfigList(isSelectImport: true));
                               try {
                                 if (dataBack != null) {
+                                  print(dataBack.runtimeType);
                                   var check = dataBack.runtimeType == String
                                       ? json.decode(dataBack)
                                       : dataBack;
+                                      print("check: ${check.runtimeType}");
                                   if (check['productAddList'] != null &&
                                       check['devices'] != null) {
                                     setState(() {
@@ -500,12 +539,20 @@ class _ddssetttingState extends State<ddssettting>
                     ]),
                 floatingActionButton:
                     Column(mainAxisAlignment: MainAxisAlignment.end, children: [
+                  // FloatingActionButton(
+                  //     child: const Icon(Icons.file_open),
+                  //     onPressed: () {
+                  //       _importFile();
+                  //     }),
+                  // SizedBox(
+                  //   height: 15,
+                  // ),
                   FloatingActionButton(
                       child: const Icon(Icons.reset_tv_sharp),
                       onPressed: () async {
                         bool isback = await divConfirmDialog(context,
-                        confirmDescription: '是否清空当前配置？');
-                        if(isback){
+                            confirmDescription: '是否清空当前配置？');
+                        if (isback) {
                           resetConfig();
                         }
                         // AwesomeDialog(
@@ -604,8 +651,7 @@ class _ddssetttingState extends State<ddssettting>
                                   Radius.circular(8.0),
                                 ),
                               ),
-                            
-                              padding:  const EdgeInsets.fromLTRB(17, 17, 17, 0),
+                              padding: const EdgeInsets.fromLTRB(17, 17, 17, 0),
                               child: Stack(
                                 children: [
                                   Container(
@@ -723,7 +769,8 @@ class _ddssetttingState extends State<ddssettting>
                                                   ),
                                                   child: Center(
                                                     child: Container(
-                                                      child: Text(tr('menu_debug'),
+                                                      child: Text(
+                                                          tr('menu_debug'),
                                                           style: tabActiveIndex ==
                                                                   1
                                                               ? activeTextStyle
@@ -876,7 +923,8 @@ class _ddssetttingState extends State<ddssettting>
                                               }
                                             } else {
                                               isDevicesFinish = false;
-                                              divTipConfirmDialog(context,confirmDescription:'请添加设备');
+                                              divTipConfirmDialog(context,
+                                                  confirmDescription: '请添加设备');
                                               // AwesomeDialog(
                                               //   context: context,
                                               //   animType: AnimType.SCALE,
@@ -902,7 +950,9 @@ class _ddssetttingState extends State<ddssettting>
                                                     .switchiscomply(true);
                                               }, false);
                                             } else {
-                                              divTipConfirmDialog(context,confirmDescription:'请完成设备配置');
+                                              divTipConfirmDialog(context,
+                                                  confirmDescription:
+                                                      '请完成设备配置');
                                               // AwesomeDialog(
                                               //   context: context,
                                               //   animType: AnimType.SCALE,
@@ -920,7 +970,8 @@ class _ddssetttingState extends State<ddssettting>
                                               // ).show();
                                             }
                                           } catch (e) {
-                                            divTipConfirmDialog(context,confirmDescription:'$e');
+                                            divTipConfirmDialog(context,
+                                                confirmDescription: '$e');
                                             // AwesomeDialog(
                                             //   context: context,
                                             //   animType: AnimType.SCALE,

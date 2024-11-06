@@ -65,13 +65,13 @@ Future<bool> divConfirmDialog(
     ),
     elevation: 0,
     // 内容控件
-    content: confirmWidget == null ?  SizedBox(
-      width: 320.w,
-      height: 50,
-      child: Center(
-        child: Text(confirmDescription),
-      ),
-    ) : confirmWidget,
+    content: confirmWidget ?? SizedBox(
+            width: 320.w,
+            height: 50,
+            child: Center(
+              child: Text(confirmDescription,textAlign: TextAlign.center,),
+            ),
+          ),
 
     backgroundColor: Colors.white, // 背景色
 
@@ -101,7 +101,9 @@ Future<bool> divConfirmDialog(
                               borderRadius:
                                   BorderRadius.all(Radius.circular(8))))),
                   onPressed: () {
-                    Navigator.of(context).pop(false);
+                    try {
+                      Navigator.of(context).pop(false);
+                    } catch (e) {}
                   },
                   child: Text(cancelText).tr())),
           SizedBox(
@@ -125,7 +127,9 @@ Future<bool> divConfirmDialog(
                     //   MaterialPageRoute(builder: (BuildContext context) => ddsHome()),
                     //   ModalRoute.withName('/ddsHome'),
                     // );
-                    Navigator.of(context).pop(true);
+                    try {
+                      Navigator.of(context).pop(true);
+                    } catch (e) {}
                   },
                   child: Text(confirmText).tr()))
         ],
@@ -179,7 +183,7 @@ Future<bool> divTipConfirmDialog(
       width: 320.w,
       height: 50,
       child: Center(
-        child: Text(confirmDescription),
+        child: Text(confirmDescription,textAlign: TextAlign.center,),
       ),
     ),
 

@@ -1,8 +1,8 @@
 /*
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2024-05-09 14:31:22
- * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-07-03 09:40:44
+ * @LastEditors: hanlf2 751174479@qq.com
+ * @LastEditTime: 2024-11-06 20:17:40
  * @FilePath: /kong_matser/lib/views/page/VRF/page/configSetting/commonPage.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -189,49 +189,56 @@ class _commonPageState extends State<commonPage> {
   }
 
   tosetdatetime() async {
-    SmartDialog.showLoading(msg: "同步时间中....");
     try {
       DateTime now = DateTime.now();
-      await udpService?.post({
-        "op": "setdatetime",
-        "year": now.year,
-        "month": now.month,
-        "day": now.day,
-        "wday": now.weekday,
-        "hour": now.hour,
-        "minute": now.minute,
-        "second": now.second,
-      });
-      afterSetdatetime = true;
-      errorTime = 0;
-      SmartDialog.dismiss();
+      bool isback = await divConfirmDialog(context,
+          confirmDescription:
+              "是否同步时间：${now.year}-${now.month}-${now.day} ${now.hour}:${now.minute}:${now.second} 到设备？");
+      if (isback) {
+        await udpService?.post({
+          "op": "setdatetime",
+          "year": now.year,
+          "month": now.month,
+          "day": now.day,
+          "wday": now.weekday,
+          "hour": now.hour,
+          "minute": now.minute,
+          "second": now.second,
+        });
+        afterSetdatetime = true;
+        errorTime = 0;
+        SmartDialog.showLoading(msg: "同步时间中....");
+        SmartDialog.dismiss();
 
-      SmartDialog.show(
-          builder: (_) {
-            return Container(
-              height: 80,
-              width: 180,
-              padding: const EdgeInsets.all(15),
-              decoration: BoxDecoration(
-                color: const Color.fromRGBO(0, 0, 0, 0.6),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              alignment: Alignment.center,
-              child: const Text(
-                '同步时间成功',
-                style: TextStyle(color: Colors.white),
-              ),
-            );
-          },
-          displayTime: const Duration(seconds: 5),
-          animationType: SmartAnimationType.fade);
+        SmartDialog.show(
+            builder: (_) {
+              return Container(
+                height: 80,
+                width: 180,
+                padding: const EdgeInsets.all(15),
+                decoration: BoxDecoration(
+                  color: const Color.fromRGBO(0, 0, 0, 0.6),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                alignment: Alignment.center,
+                child: const Text(
+                  '同步时间成功',
+                  style: TextStyle(color: Colors.white),
+                ),
+              );
+            },
+            displayTime: const Duration(seconds: 5),
+            animationType: SmartAnimationType.fade);
 
-      var time = await udpService?.post({
-        "op": "getdatetime",
-      });
-      setState(() {
-        timeobject = time;
-      });
+        Future.delayed(const Duration(seconds: 1), () async {
+          var time = await udpService?.post({
+            "op": "getdatetime",
+          });
+          setState(() {
+            timeobject = time;
+          });
+        });
+      }
     } catch (e) {
       print(e);
       if (errorTime < 6) {
@@ -842,7 +849,7 @@ class _commonPageState extends State<commonPage> {
                                                                           0,
                                                                           0),
                                                                   child: Text(
-                                                                          '${timeobject["year"]}-${timeobject["month"] < 10 ? '0${timeobject["month"]}' : timeobject["month"]}-${timeobject["day"] < 10 ? '0${timeobject["day"]}' : timeobject["day"]}  ${timeobject["hour"] < 10 ? '0${timeobject["hour"]}' : timeobject["hour"]}:${timeobject["minute"] < 10 ? '0${timeobject["minute"]}' : timeobject["minute"]}',
+                                                                          '${timeobject["year"]}-${timeobject["month"]}-${timeobject["day"]}  ${timeobject["hour"]}:${timeobject["minute"]}',
                                                                           style:
                                                                               deviceCardDescription(context))
                                                                       .tr(),

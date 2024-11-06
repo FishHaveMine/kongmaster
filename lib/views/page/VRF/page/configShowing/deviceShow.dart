@@ -45,7 +45,7 @@ class _deviceShowState extends State<deviceShow> {
   Timer? t;
   _initTime() {
     _initStatus();
-    t = Timer.periodic(const Duration(seconds: 5), (timer) {
+    t = Timer.periodic(const Duration(seconds: 10), (timer) {
       _initStatus();
     });
   }
@@ -136,6 +136,45 @@ class _deviceShowState extends State<deviceShow> {
     }
   }
 
+
+ Timer? _throttleTimer; // 用于控制执行频率
+  bool _isMethodExecuted = false; // 用于标记方法是否已执行
+
+  // 方法：设置 5 秒内只执行一次
+  void _performAction(restart) {
+    if (_isMethodExecuted) return; // 如果方法已执行，则不再执行
+
+    // 设置方法执行标记为 true
+    setState(() {
+      _isMethodExecuted = true;
+    });
+
+    // 执行你想要的方法逻辑
+    print("方法执行中...");
+     _cleanClock(restart);
+
+    // 设置 5 秒后重新允许方法执行
+    _throttleTimer = Timer(const Duration(seconds: 5), () {
+      setState(() {
+        _isMethodExecuted = false; // 5 秒后可以再次执行方法
+      });
+      print("方法可以重新执行了");
+    });
+  }
+
+  _cleanClock(restart){
+    
+    print("_cleanClock: $restart");
+    try {
+       t?.cancel();
+    } catch (e) {
+      
+    }
+    if(restart) {
+      _initTime();
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -148,6 +187,7 @@ class _deviceShowState extends State<deviceShow> {
   void dispose() {
     try {
       t!.cancel();
+    _throttleTimer?.cancel(); // 页面销毁时取消定时器
     } catch (e) {}
     super.dispose();
   }
@@ -182,7 +222,8 @@ class _deviceShowState extends State<deviceShow> {
                         environment[devices[evenNumbers[index]]['idx']] ?? {},
                     changeStatus: () {
                       _initStatus();
-                    }),
+                    },
+                    switechUpdate: (isstop) {_performAction(isstop);}),
               if (oddNumbers.length > index)
                 deviceItem(
                     key: ValueKey('oddNumbers${keyID}_${index}'),
@@ -191,7 +232,8 @@ class _deviceShowState extends State<deviceShow> {
                         environment[devices[oddNumbers[index]]['idx']] ?? {},
                     changeStatus: () {
                       _initStatus();
-                    })
+                    },
+                    switechUpdate: (isstop) {_performAction(isstop);})
             ],
           );
         },
@@ -204,11 +246,13 @@ class deviceItem extends StatefulWidget {
   var dItem = {};
   var dstatus = {};
   Function changeStatus;
+  Function switechUpdate;
   deviceItem(
       {super.key,
       required this.dItem,
       required this.dstatus,
-      required this.changeStatus});
+      required this.changeStatus,
+      required this.switechUpdate});
 
   @override
   State<deviceItem> createState() => _deviceItemState();
@@ -234,7 +278,7 @@ class _deviceItemState extends State<deviceItem> {
     2: 'cold',
     3: 'heat',
     1: 'fan',
-    6: 'humi',
+    6: 'dehumidify',
   };
 
   @override
@@ -741,6 +785,19 @@ class _deviceItemState extends State<deviceItem> {
     );
   }
 
+  _showonoff() async {
+    widget.switechUpdate(false);
+    bool isChange = await divConfirmDialog(context,
+        confirmDescription: '是否${isOn ? "关闭" : "开启"}该设备？');
+    if (isChange) {
+      errorStatusTime = 0;
+      // ignore: use_build_context_synchronously
+      _changeDeviceStatus(isOn ? 0 : 1, context);
+    }
+
+    widget.switechUpdate(true);
+  }
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -960,14 +1017,7 @@ class _deviceItemState extends State<deviceItem> {
                                 IsTapIng = false;
                               });
                               if (conable) {
-                                bool isChange = await divConfirmDialog(context,
-                                    confirmDescription:
-                                        '是否${isOn ? "关闭" : "开启"}该设备？');
-                                if (isChange) {
-                                  errorStatusTime = 0;
-                                  // ignore: use_build_context_synchronously
-                                  _changeDeviceStatus(isOn ? 0 : 1, context);
-                                }
+                                _showonoff();
                               }
                             },
                             child: Center(

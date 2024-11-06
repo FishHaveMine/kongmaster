@@ -330,7 +330,7 @@ class _schedulePageState extends State<schedulePage> {
                                                           Row(
                                                             children: [
                                                               Text(
-                                                                  schedule[index]['time'] ??
+                                                                  schedule[index]['t'] ??
                                                                       '',
                                                                   style: deviceCardDescription(
                                                                       context)),

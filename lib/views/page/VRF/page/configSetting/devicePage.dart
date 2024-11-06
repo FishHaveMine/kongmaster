@@ -122,8 +122,10 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
         print("get_config_deviceList: $back");
         _vrfsetttingController.setDevices(back['data']['deviceList']);
 
+ devices = jsonDecode(jsonEncode(_vrfsetttingController.devices
+        .toList()));
         setState(() {
-          devices = back['data']['deviceList'];
+          devices;
         });
 
         print("get_config_deviceList: $devices");

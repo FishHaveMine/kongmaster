@@ -47,13 +47,14 @@ int seq = 0;
 String token = '';
 String ipAddress = ''; // 搜索并链接的VRF设备IP
 
-toMd5(str){
+toMd5(str) {
   final bytes = utf8.encode(str);
   final md5Hash = md5.convert(bytes);
 
   final md5Str = md5Hash.toString();
   return md5Str.toUpperCase();
 }
+
 class UdpService {
   final InternetAddress address;
   final int port;
@@ -61,19 +62,18 @@ class UdpService {
   UdpService({required this.address, required this.port});
 
   Future<dynamic> post(Map<String, dynamic> data) async {
-
     // 比如seq=123456, token=tttttt,user=uuuuuu,password=pppppp,
     // sign=md5(123456ttttttuuuuuupppppp)
     seq++;
-    String user='admin';
-    String password='123AB@ab';
+    String user = 'admin';
+    String password = '123AB@ab';
     data["seq"] = seq;
     data["isAck"] = 0;
     data["token"] = token;
-    data["sign"] = toMd5('$seq$token$user$password${data['op']}'+'0');
+    data["sign"] = toMd5('$seq$token$user$password${data['op']}' + '0');
     final String message = jsonEncode(data);
     final RawDatagramSocket socket =
-        await RawDatagramSocket.bind(InternetAddress.anyIPv4, 8110);
+        await RawDatagramSocket.bind(InternetAddress.anyIPv4, 41800);
 
     socket.send(utf8.encode(message), address, 8101);
     socket.readEventsEnabled = true; // 允许读取事件
@@ -90,7 +90,8 @@ class UdpService {
           timer.cancel();
           String message = utf8.decode(datagram.data);
           var back = jsonDecode(message);
-          if (back['errorCode'] != null && (back['errorCode'] == 3 || back['errorCode'] == 4)) {
+          if (back['errorCode'] != null &&
+              (back['errorCode'] == 3 || back['errorCode'] == 4)) {
             errorStatusTime = 0;
             refreshToken(() => {completer.completeError(back['errorMsg'])});
           } else {

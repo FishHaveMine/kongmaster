@@ -33,9 +33,7 @@ class scenceShow extends StatefulWidget {
 class _scenceShowState extends State<scenceShow> {
   bool isExpend = false;
   int activeScenceIdx = -1;
-  List scenceList = [
-    
-  ];
+  List scenceList = [];
   List scheduleList = [];
   double showHeight = 0;
 
@@ -61,9 +59,7 @@ class _scenceShowState extends State<scenceShow> {
   _getCurrentScene() async {
     try {
       SmartDialog.showLoading(msg: "获取设备当前运行场景中....");
-      var back = await udpService?.post({
-        "op": "get_current_scene"
-      });
+      var back = await udpService?.post({"op": "get_current_scene"});
       setState(() {
         activeScenceIdx = int.parse(back['scIdx'].toString());
       });
@@ -276,23 +272,20 @@ class _scenceShowState extends State<scenceShow> {
                 )),
           if (isExpend)
             SizedBox(
+                width: 720.w,
                 height: (scenceList.length / 3).ceil() * (41 + 15 + 16),
-                child: ListView.builder(
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: (scenceList.length / 3).ceil(),
-                  itemBuilder: (context, index) {
-                    int startIndex = index * 3;
-                    int endIndex = startIndex + 3;
-                    if (endIndex > scenceList.length) {
-                      endIndex = scenceList.length;
-                    }
-                    List sublist = scenceList.length > 3
-                        ? scenceList
-                        : scenceList.sublist(startIndex, endIndex);
-                    return Row(
-                      children: sublist.map((item) {
-                        return Expanded(
-                          child: GestureDetector(
+                child: SingleChildScrollView(
+                  child: Wrap(
+                    alignment: WrapAlignment.start, // 左对齐
+                    spacing: 8.0, // 列之间的间距
+                    runSpacing: 8.0, // 行之间的间距
+                    children: List.generate(scenceList.length, (index) {
+                      // 生成12个示例项目
+                      var item = scenceList[index];
+                      return Container(
+                          width: 90,
+                          child: Center(
+                            child: GestureDetector(
                               onTap: () async {
                                 changeScence(item);
                               },
@@ -314,7 +307,8 @@ class _scenceShowState extends State<scenceShow> {
                                     ),
                                     child: Center(
                                       child: Text(
-                                        item['n'].toString().substring(0, 2),
+                                        item['n'].toString().substring(0, 2) +
+                                            "$index",
                                         style: TextStyle(
                                             color:
                                                 activeScenceIdx == item['idx']
@@ -325,10 +319,10 @@ class _scenceShowState extends State<scenceShow> {
                                   ),
                                 ),
                               )),
-                        );
-                      }).toList(),
-                    );
-                  },
+                          )
+                              );
+                    }),
+                  ),
                 )),
           Padding(
               padding: const EdgeInsets.fromLTRB(0, 10, 0, 10),
