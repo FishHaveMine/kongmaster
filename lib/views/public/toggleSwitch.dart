@@ -79,7 +79,7 @@ class _ToggleSwitchState extends State<ToggleSwitch>
                       alignment: Alignment.center,
                       color: bgColor,
                       child: widget.icons == null || widget.icons.length == 0
-                          ? Text(tr(widget.labels[index ~/ 2]),
+                          ? Text(tr(widget.labels[index ~/ 2]),maxLines: 1, overflow: TextOverflow.ellipsis,
                               style: TextStyle(fontSize: 14, color: textColor))
                           : Row(
                               children: <Widget>[

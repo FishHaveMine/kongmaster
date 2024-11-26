@@ -108,7 +108,7 @@ class _loginWebState extends State<registerWeb> {
         "password": encryptAES(UserPassword.value),
       });
       // SmartDialog.dismiss();
-      SmartDialog.showLoading(msg: "开始获取配置信息");
+      SmartDialog.showLoading(msg: tr("login.tip"));
       if (response.data['success']) {
         /**
          * 缓存登录信息
@@ -203,8 +203,8 @@ class _loginWebState extends State<registerWeb> {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 alignment: Alignment.center,
-                child: const Text(
-                  "注册成功",
+                child:  Text(
+                  tr("register.success"),
                   style: TextStyle(color: Colors.white),
                 ),
               );
@@ -293,7 +293,7 @@ class _loginWebState extends State<registerWeb> {
     var digest = md5.convert(content);
     try {
       verifyCode.value = '';
-      SmartDialog.showLoading(msg: '请求获取验证码中，请稍后');
+      SmartDialog.showLoading(msg: tr('login.sendTheCodetip'));
       await prefs.setString('userId', now.millisecondsSinceEpoch.toString());
      Dio dio = Dio();
       dio.options
@@ -823,17 +823,19 @@ class _loginWebState extends State<registerWeb> {
                                           },
                                           selfvalidate: (value) {
                                             if (value.isEmpty) {
-                                              return '输入不能为空';
+                                              return tr('value.isEmpty');
                                             }
                                             if (value.length < 10) {
-                                              return '长度不能少于10';
+                                              return tr('value.length',namedArgs: {
+                                                "val":"10"
+                                              });
                                             }
                                             if (value.contains(' ')) {
-                                              return '密码不能包含空格';
+                                              return tr('value.contains');
                                             }
                                             if (!RegExp(r'^(?![a-zA-Z0-9]+$)[a-zA-Z0-9\W_]{8,}$')
                                                 .hasMatch(value)) {
-                                              return '密码需包含数字、英文及特殊字符';
+                                              return tr('value.password');
                                             }
                                             return null;
                                           }))),
@@ -901,10 +903,10 @@ class _loginWebState extends State<registerWeb> {
                                           },
                                           selfvalidate: (value) {
                                             if (value.isEmpty) {
-                                              return '输入不能为空';
+                                              return tr('value.isEmpty');
                                             }
                                             if (value != UserPassword.value) {
-                                              return '请输入正确密码';
+                                              return tr('value.passwordcheck');
                                             }
                                             return null;
                                           }))),
@@ -953,10 +955,10 @@ class _loginWebState extends State<registerWeb> {
                                           ),
                                           alignment: Alignment.center,
                                           child: const Text(
-                                            "请输入密码及二次确认",
+                                            "value.passworddoublecheck",
                                             style:
                                                 TextStyle(color: Colors.white),
-                                          ),
+                                          ).tr(),
                                         );
                                       },
                                       displayTime: const Duration(seconds: 5),

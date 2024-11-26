@@ -92,7 +92,7 @@ memcpy(toArry, toArryStart, fromArry, fromStart, length) {
 /**
  * 流程处理方法
  * */
-void showPresent({String tip = '扫描中'}) {
+void showPresent({String tip = 'scarn'}) {
   SmartDialog.dismiss();
   loadingPresent.changePresent(10);
   SmartDialog.show(
@@ -190,7 +190,7 @@ toPass(doNext) async {
   if (availability != NFCAvailability.available) {
     // oh-no
   }
-  SmartDialog.showLoading(msg: "请靠近NFC设备...");
+  SmartDialog.showLoading(msg: "${tr('nfc.closetip')}...");
   showPresent();
   int timeValue = 30;
   loadingPresent.setunit('s');
@@ -441,7 +441,7 @@ void sendCodeToNfc(configItem) async {
     configItem['uptime'] = SendingTime;
     bool isSendSuccess = true;
 
-    SmartDialog.showLoading(msg: "正在下发，请不要拿开设备...");
+    SmartDialog.showLoading(msg: tr("nfc.sendtip"));
     /**下发配置 */
     String send = jsonEncode(configItem);
     print("send: ${send}");
@@ -475,11 +475,11 @@ checkConfigIsPass(SendingTime, configItem) async {
     if (data['uptime'] == SendingTime) {
       isSendSuccess = true;
       SmartDialog.dismiss();
-      SmartDialog.showToast('下发成功');
+      SmartDialog.showToast(tr('nfc.sendsuccess'));
     } else {
       isSendSuccess = false;
       SmartDialog.dismiss();
-      SmartDialog.showToast('下发失败，请重新下发');
+      SmartDialog.showToast(tr('nfc.senderror'));
     }
   }
   if (!isSendSuccess && errorTime < 5) {

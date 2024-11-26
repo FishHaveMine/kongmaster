@@ -2,7 +2,7 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-04-26 11:09:27
  * @LastEditors: hanlf2 751174479@qq.com
- * @LastEditTime: 2024-11-06 20:24:12
+ * @LastEditTime: 2024-11-25 10:49:37
  * @FilePath: /kong_matser/lib/views/page/NFC/page/ddssettting/inddexModel.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  * 
@@ -227,7 +227,7 @@ Future<bool> toLoginDDS(context) async {
     islogin = true;
     SmartDialog.dismiss();
   } catch (e) {
-    SmartDialog.showToast('登录设备失败，请重新尝试。');
+    SmartDialog.showToast(tr('logindeviceerror'));
     if (deviceToken == "") {
       SmartDialog.dismiss();
       bool? back = await ResultConfirm.show<bool>(context, false,
@@ -340,7 +340,9 @@ toPostDDSConfig(List<int> bin_u8_arr, context) async {
     }
   } catch (e) {
     SmartDialog.dismiss();
-    await divTipConfirmDialog(context, confirmDescription: '缓存配置失败:$e');
+    await divTipConfirmDialog(context, confirmDescription: tr('saveconfigerror',namedArgs: {
+      "val":"$e"
+    }));
 
     return false;
   }
@@ -404,7 +406,7 @@ toSetDebug(queryParameters, context) async {
           }));
       var status = json.decode(back.data);
       if (status['status'] == 'OK') {
-        divTipConfirmDialog(context, confirmDescription: '下发指令成功');
+        divTipConfirmDialog(context, confirmDescription: tr('sendconsuccess'));
         //  queryParameters['outofs'] = 0;
         //   _dio.post('/debug',
         //     data: queryParameters,
@@ -413,11 +415,15 @@ toSetDebug(queryParameters, context) async {
         //       'Authorization': "Bearer $deviceToken"
         //   }));
       } else {
-        divTipConfirmDialog(context, confirmDescription: '下发指令失败');
+        divTipConfirmDialog(context, confirmDescription: tr('sendconerror',namedArgs: {
+          "val":""
+        }));
       }
       SmartDialog.dismiss();
     } catch (e) {
-      divTipConfirmDialog(context, confirmDescription: '下发指令失败:$e');
+      divTipConfirmDialog(context, confirmDescription: tr('sendconerror',namedArgs: {
+          "val":':$e'
+        }));
       // AwesomeDialog(
       //   context: context,
       //   animType: AnimType.SCALE,
@@ -450,7 +456,7 @@ createFile(fileName, data, {type = ''}) async {
   print('/**根据文件名创建文件 ${fileName}*/');
   _createDir(type: type);
   if (isMockConfig) {
-    fileName = fileName + "(模拟配置)";
+    fileName = fileName + tr("configfile");
   }
   try {
     Directory documentsDirectory = await getApplicationDocumentsDirectory();
@@ -626,7 +632,7 @@ postConfigBin(context, configBase, WebViewController controller, doNext) async {
             }
           } else {
               items = items
-              .where((item) =>
+              .where((item) => 
                   item['property'] != 'hwInputConvert')
               .toList();
           }
@@ -662,10 +668,16 @@ postConfigBin(context, configBase, WebViewController controller, doNext) async {
           }
         }
 
+
+        // 将处理后的项添加到最终结果中
+  items = items
+              .where((item) => nodeNameList.contains("${item["nodeName"]}.${item['property']}"))
+              .toList();
         // 将处理后的项添加到最终结果中
         processedData.addAll(items);
       }
-
+      // 保存补全后的配置
+      sendDeviceItem['config'] = processedData;
       sendDevice.add({
         'name': sendDeviceItem['name'],
         'dev_name': sendDeviceItem['name'],
@@ -681,9 +693,9 @@ postConfigBin(context, configBase, WebViewController controller, doNext) async {
     }
     String objectString = json.encode(sendDevice);
 
-    createFile(
-        "sendDevice_${DateTime.now().hour}${DateTime.now().minute}${DateTime.now().second}",
-        json.encode(sendDevice));
+    // createFile(
+    //     "sendDevice_${DateTime.now().hour}${DateTime.now().minute}${DateTime.now().second}",
+    //     json.encode(sendDevice));
     final expression = "getbin_ex(${objectString})";
     var message;
     if (Platform.isAndroid) {
@@ -693,7 +705,7 @@ postConfigBin(context, configBase, WebViewController controller, doNext) async {
       if (!backCheck['scuccess']) {
         SmartDialog.dismiss();
         divTipConfirmDialog(context,
-            confirmDescription: '生成数据包失败:${backCheck['msg']}');
+            confirmDescription: '${tr("binerror")}:${backCheck['msg']}');
         // AwesomeDialog(
         //   context: context,
         //   animType: AnimType.SCALE,
@@ -726,7 +738,7 @@ postConfigBin(context, configBase, WebViewController controller, doNext) async {
       } catch (e) {
         message = json.encode({'scuccess': false, 'bin_ex': ''});
         SmartDialog.dismiss();
-        divTipConfirmDialog(context, confirmDescription: '生成数据包失败');
+        divTipConfirmDialog(context, confirmDescription: tr('binerror'));
         // AwesomeDialog(
         //   context: context,
         //   animType: AnimType.SCALE,
@@ -781,10 +793,10 @@ postConfigBin(context, configBase, WebViewController controller, doNext) async {
         //   ).show();
         // }
         if (backPost != null) {
-          await divTipConfirmDialog(context, confirmDescription: '下发Bin数据成功');
+          await divTipConfirmDialog(context, confirmDescription: tr('sendbinsuccess'));
           postErrorTime = 0;
-          createFile("BIN_${DateTime.now().millisecondsSinceEpoch}",
-              json.encode(bin_exObject));
+          // createFile("BIN_${DateTime.now().millisecondsSinceEpoch}",
+          //     json.encode(bin_exObject));
           doNext();
         } else {
           print('下发bin数组 失败: ${postErrorTime}');
@@ -795,7 +807,7 @@ postConfigBin(context, configBase, WebViewController controller, doNext) async {
           } else {
             postErrorTime = 0;
             await divTipConfirmDialog(context,
-                confirmDescription: '下发Bin数据失败，接口异常');
+                confirmDescription: tr('sendbinerror'));
           }
         }
       } else {
@@ -805,7 +817,7 @@ postConfigBin(context, configBase, WebViewController controller, doNext) async {
     }
   } catch (e) {
     SmartDialog.dismiss();
-    divTipConfirmDialog(context, confirmDescription: '下发Bin数据失败，请重新尝试。($e)');
+    divTipConfirmDialog(context, confirmDescription: '${tr("sendbinerror1")} ($e)');
     // AwesomeDialog(
     //   context: context,
     //   animType: AnimType.SCALE,
@@ -857,7 +869,7 @@ _toFinish(context, configBase, iscomply, doNext) async {
     animType: AnimType.SCALE,
     dialogType: DialogType.NO_HEADER,
     btnOkColor: Theme.of(context).toggleableActiveColor,
-    btnOkText: '确认',
+    btnOkText: tr('exportConfig'),
     buttonsBorderRadius: const BorderRadius.all(
       Radius.circular(8),
     ),
@@ -868,7 +880,7 @@ _toFinish(context, configBase, iscomply, doNext) async {
         child: loadingPresent(),
       ),
     ),
-    title: '设备服务重启中，请稍后',
+    title: tr('serverestart'),
     desc: '',
   );
   loadingPresent.changePresent(0);

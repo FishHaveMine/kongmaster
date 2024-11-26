@@ -51,7 +51,7 @@ class _scencePagestate extends State<scencePage> {
   _initList() async {
     print('_scencePagestate _initList');
     if (_vrfsetttingController.devices.isEmpty && !_vrfsetttingController.devices_Loaded.value) {
-      SmartDialog.showLoading(msg: "请求设备数据中....");
+      SmartDialog.showLoading(msg:tr("vrfsettting.getdate"));
       try {
         var back = await udpService?.post({
           "op": "get_config_deviceList",
@@ -78,7 +78,7 @@ class _scencePagestate extends State<scencePage> {
     }
 
     if (_vrfsetttingController.scenes.isEmpty && !_vrfsetttingController.scenes_Loaded.value) {
-      SmartDialog.showLoading(msg: "请求场景数据中....");
+      SmartDialog.showLoading(msg:tr("vrfsettting.getsceneList"));
       try {
         var back = await udpService?.post({
           "op": "get_config_sceneList",

@@ -58,7 +58,7 @@ class _scenceShowState extends State<scenceShow> {
   int errorTime = 0;
   _getCurrentScene() async {
     try {
-      SmartDialog.showLoading(msg: "获取设备当前运行场景中....");
+      SmartDialog.showLoading(msg: tr("vrfsettting.getsceneList"));
       var back = await udpService?.post({"op": "get_current_scene"});
       setState(() {
         activeScenceIdx = int.parse(back['scIdx'].toString());
@@ -79,7 +79,7 @@ class _scenceShowState extends State<scenceShow> {
 
   _SetCurrentScene(idx) async {
     try {
-      SmartDialog.showLoading(msg: "同步场景中....");
+      SmartDialog.showLoading(msg: tr("vrfsettting.getsceneList"));
       var back = await udpService?.post({
         "op": "set_current_scene",
         "scIdx": idx,
@@ -144,7 +144,10 @@ class _scenceShowState extends State<scenceShow> {
 
   void changeScence(item) async {
     bool isChange = await divConfirmDialog(context,
-        confirmDescription: '是否切换场景至: ${item['n']}');
+        confirmDescription: tr("vrfsettting.changeScence",
+        namedArgs: {
+          "item":'${item['n']}'
+        }));
     if (isChange) {
       _SetCurrentScene(int.parse(item['idx'].toString()));
       // setState(() {
@@ -254,7 +257,7 @@ class _scenceShowState extends State<scenceShow> {
                                     ),
                                     child: Center(
                                       child: Text(
-                                        item['n'].toString().substring(0, 2),
+                                        item['n'].length > 2 ? item['n'].toString().substring(0, 2) : item['n'],
                                         style: TextStyle(
                                             color:
                                                 activeScenceIdx == item['idx']
@@ -295,7 +298,8 @@ class _scenceShowState extends State<scenceShow> {
                                 child: Center(
                                   child: Container(
                                     height: 41,
-                                    width: 64,
+                                    width: 200.w,
+                                padding: const EdgeInsets.symmetric(horizontal: 8),
                                     decoration: BoxDecoration(
                                       color: activeScenceIdx == item['idx']
                                           ? Theme.of(context)
@@ -307,8 +311,9 @@ class _scenceShowState extends State<scenceShow> {
                                     ),
                                     child: Center(
                                       child: Text(
-                                        item['n'].toString().substring(0, 2) +
-                                            "$index",
+                                        item['n'].toString(),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                             color:
                                                 activeScenceIdx == item['idx']

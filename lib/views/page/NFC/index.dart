@@ -43,7 +43,7 @@ class _nfcIndexViewState extends State<nfcIndexView> {
     super.initState();
     clearNFC();
     setState(() {
-      _status = _pageStatus.getPageStatus();
+      _status = 0;
     });
   }
 
@@ -58,11 +58,58 @@ class _nfcIndexViewState extends State<nfcIndexView> {
       print('释放NFC资源失败：${e}');
     }
   }
-  String mockJson =
-      '{"kongbus":{"bd":9600,"py":0,"sb":1,"rD":10,"rT":100},"msgVersion":1,"AI5":0,"AO6":0,"DO7":0,"DI1":0,"DI2":0,"DI3":0,"DI4":0,"upflag":0,"slaveAddr":1,"TR":0,"uptime":"000000000000","model":"MK4511-P1","forceEn":0,"forceTime":0,"mutiFunc":0,"stepMotorType":3,"stepMotorFreq":"100","stepMotorStep":0,"X8":131,"X9":14,"X10":56,"X11":224,"sn":"004A00544B31500B20363856","ver":"V1.0_20231121182210"}';
+  var mockJson = {
+  "sn": "CCMDDSEE0EFE0FB27D160F11B53E6E",
+  "eth": {
+    "ip": [192, 168, 100, 185],
+    "netmask": [255, 255, 255, 0],
+    "gw": [192, 168, 100, 1],
+    "mac": [192, 73, 239, 232, 129, 3],
+    "dhcp": 0
+  },
+  "wifi": {
+    "on": 0,
+    "mo": 0,
+    "ap": {
+      "ssid": "dds_c049efe88103",
+      "password": "12345678",
+      "am": 4,
+      "mac": [192, 73, 239, 232, 129, 1]
+    },
+    "sta": {
+      "ssid": "kong_wifi",
+      "password": "12345678",
+      "mac": [192, 73, 239, 232, 129, 0]
+    }
+  },
+  "bacnet": {
+    "devName": "kong_dds",
+    "devInstance": 43210,
+    "bbmdEnable": 0,
+    "bbmdPort": 48562,
+    "bbmdTTL": 300,
+    "bbmdIP": [192, 168, 100, 66]
+  },
+  "system": {"pincode": "123AB@ab"},
+  "modbus": {
+    "baud": 9600,
+    "parity": 0,
+    "stopbit": 1,
+    "reqDelay": 10,
+    "respTimeout": 100
+  },
+  "kongbus": {
+    "baud": 9600,
+    "parity": 0,
+    "stopbit": 1,
+    "reqDelay": 10,
+    "respTimeout": 100
+  },
+  "uptime": "202304171041498"
+};
 
   toMockJson() async {
-    var dataBack = await Get.to(nfcConfigEditForm(JsonString: mockJson,isOnLine: true,));
+    var dataBack = await Get.to(nfcConfigEditForm(JsonString: json.encode( mockJson),isOnLine: true,));
     print(dataBack);
   }
 

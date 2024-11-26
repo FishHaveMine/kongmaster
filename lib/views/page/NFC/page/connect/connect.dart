@@ -49,7 +49,7 @@ class NFCConnectPageState extends State<NFCConnectPage> {
         next();
       } else {
         bool isback = await divConfirmDialog(context,
-            confirmTitle: '提示', confirmDescription: '该页面需要开启手机NFC功能');
+            confirmTitle: tr('tiptitle'), confirmDescription: tr('tipNfc'));
         if (isback) {
         } else {
           try {
@@ -571,7 +571,7 @@ class NFCConnectPageState extends State<NFCConnectPage> {
                                                           }  
                                                         },
                                                         child:
-                                                            const Text("重新写入")
+                                                            const Text("sendagain")
                                                                 .tr()),
                                                   ),
                                                 if (connectStatus.value == 6)
@@ -609,7 +609,7 @@ class NFCConnectPageState extends State<NFCConnectPage> {
                                                           // tryToCheckJsonIsUpdata(context);
                                                         },
                                                         child:
-                                                            const Text("获取实时数据")
+                                                            const Text("onlinedata")
                                                                 .tr()),
                                                   )
                                               ],

@@ -1,8 +1,8 @@
 /*
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-05-08 09:15:59
- * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-03-25 15:58:56
+ * @LastEditors: hanlf2 751174479@qq.com
+ * @LastEditTime: 2024-11-25 11:15:55
  * @FilePath: /kong_matser/lib/views/page/NFC/page/ddssettting/page/deviceConfig/dds_monitor.dart
  * @Description: 配置设备“参数信息”  主要修改节点的 swInputDefault 属性
  * 
@@ -235,7 +235,7 @@ class _dds_monitorState extends State<dds_monitor> {
                                         var postData = {
                                           'devid': element['index'],
                                           'nodeid': nodeIDbyName,
-                                          'outofs': 1,
+                                          'outofs': 0,
                                           'value': double.parse(
                                               _nodeValue[changeKey]!),
                                         };
@@ -268,7 +268,7 @@ class _dds_monitorState extends State<dds_monitor> {
                                       decoration: InputDecoration(
                                           border: InputBorder.none,
                                           hintText:
-                                              '请输入${tr(value.toString())}',
+                                              '${tr("inputTip")}{tr(value.toString())}',
                                           hintStyle: listInput(context)),
                                       validator: (String? value) {
                                         return null;
@@ -331,7 +331,7 @@ class _dds_monitorState extends State<dds_monitor> {
                 //                         var postData = {
                 //                           'devid': element['index'],
                 //                           'nodeid': nodeIDbyName,
-                //                           'outofs': 1,
+                //                           'outofs': 0,
                 //                           'value': _nodeValue[changeKey],
                 //                         };
                 //                         await toSetDebug(postData);

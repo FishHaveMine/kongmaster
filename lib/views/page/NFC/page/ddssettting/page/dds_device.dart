@@ -83,7 +83,7 @@ class _ddsDevicestate extends State<ddsDevice> {
     bool isAdd = item == devicesAddList.length;
     int MaxIndex = 0;
     for (int i = 0; i < devicesAddList.length; i++) {
-      devicesAddList[i]['name'] = "设备${i + 1}";
+      devicesAddList[i]['name'] = "${tr("device")}{i + 1}";
       devicesAddList[i]['dev_idx'] = i;
     }
     MaxIndex = devicesAddList.length + 1;
@@ -93,7 +93,7 @@ class _ddsDevicestate extends State<ddsDevice> {
     var _formKey = GlobalKey<FormState>();
     var editItem = isAdd
         ? {
-            "name": "设备$MaxIndex",
+            "name": "${tr("device")}$MaxIndex",
             "description": "",
             "dev_idx": MaxIndex - 1,
             "app_idx": "--",
@@ -155,7 +155,7 @@ class _ddsDevicestate extends State<ddsDevice> {
                                   for (int i = 0;
                                       i < devicesAddList.length;
                                       i++) {
-                                    devicesAddList[i]['name'] = "设备${i + 1}";
+                                    devicesAddList[i]['name'] = "${tr("device")}${i + 1}";
                                     devicesAddList[i]['dev_idx'] = i;
                                   }
                                   setState(() {
@@ -559,9 +559,9 @@ class _ddsDevicestate extends State<ddsDevice> {
                     },
                     icon: const Icon(Icons.add_circle_outline,
                         color: Color.fromRGBO(51, 51, 51, 1)),
-                    label: const Text(
-                      '添加设备',
-                      style: TextStyle(
+                    label:  Text(
+                      tr('addDevice'),
+                      style: const TextStyle(
                           color: Color.fromRGBO(51, 51, 51, 1), fontSize: 16),
                     )));
           } else {
@@ -620,10 +620,10 @@ class _ddsDevicestate extends State<ddsDevice> {
                                                                 133,
                                                                 25,
                                                                 0.1),
-                                                            child: const Center(
+                                                            child:  Center(
                                                               child: Text(
-                                                                '待完成',
-                                                                style: TextStyle(
+                                                                tr('nofinish'),
+                                                                style: const TextStyle(
                                                                     fontSize:
                                                                         12,
                                                                     color: Color
@@ -717,12 +717,12 @@ class _ddsDevicestate extends State<ddsDevice> {
                           },
                           icon: const Icon(Icons.add_circle_outline,
                               color: Color.fromRGBO(51, 51, 51, 1)),
-                          label: const Text(
-                            '添加设备',
+                          label:  const Text(
+                            'addDevice',
                             style: TextStyle(
                                 color: Color.fromRGBO(51, 51, 51, 1),
                                 fontSize: 16),
-                          ))
+                          ).tr())
                   ],
                 ));
           }

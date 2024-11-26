@@ -741,7 +741,7 @@ class nfcLocalConfigListWidgetState extends State<nfcLocalConfigListWidget> {
                                             borderRadius:
                                                 BorderRadius.circular(15))),
                                     icon: const Icon(Icons.share),
-                                    label: Text("分享${tr('config')}"),
+                                    label: Text("${tr('share')}{tr('config')}"),
                                     onPressed: () async {
                                       if (chooseIndexList.length > 0) {
                                         Directory? dir = Platform.isAndroid

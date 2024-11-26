@@ -5,6 +5,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -90,15 +91,15 @@ class BluetoothOffScreen extends StatelessWidget {
                   color: Colors.white54,
                 ),
                 Text(
-                  '蓝牙服务尚未启动',
+                  'BluetoothOffScreen.bluetooth_disabled',
                   style: Theme.of(context)
                       .primaryTextTheme
                       .titleSmall
                       ?.copyWith(color: Colors.white),
-                ),
+                ).tr(),
                 if (Platform.isAndroid)
                   ElevatedButton(
-                    child: const Text('打开'),
+                    child: const Text('BluetoothOffScreen.turnOn').tr(),
                     onPressed: () async {
                       try {
                         if (Platform.isAndroid) {
@@ -158,7 +159,7 @@ class _FindDevicesScreenState extends State<FindDevicesScreen> {
               ),
             ),
           ),
-          title: const Text('发现设备'),
+          title: const Text('BluetoothOffScreen.title').tr(),
         ),
         body: RefreshIndicator(
           onRefresh: () {
@@ -195,7 +196,7 @@ class _FindDevicesScreenState extends State<FindDevicesScreen> {
                                   if (snapshot.data ==
                                       BluetoothConnectionState.connected) {
                                     return ElevatedButton(
-                                      child: const Text('打开'),
+                                      child: const Text('BluetoothOffScreen.turnOn').tr(),
                                       onPressed: () => {
                                         Navigator.of(context).push(
                                             MaterialPageRoute(
@@ -209,7 +210,7 @@ class _FindDevicesScreenState extends State<FindDevicesScreen> {
                                   if (snapshot.data ==
                                       BluetoothConnectionState.disconnected) {
                                     return ElevatedButton(
-                                        child: const Text('连接'),
+                                        child: const Text('BluetoothOffScreen.connect').tr(),
                                         onPressed: () async {
                                           Navigator.of(context).push(
                                               MaterialPageRoute(
@@ -333,7 +334,7 @@ class _FindDevicesScreenState extends State<FindDevicesScreen> {
               );
             } else {
               return FloatingActionButton(
-                  child: const Text("扫描"),
+                  child: const Text("BluetoothOffScreen.startScan").tr(),
                   onPressed: () async {
                     try {
                       if (FlutterBluePlus.isScanningNow == false) {

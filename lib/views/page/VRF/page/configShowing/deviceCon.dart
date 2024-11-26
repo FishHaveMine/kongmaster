@@ -54,9 +54,10 @@ class _deviceConState extends State<deviceCon> {
       });
       List data = back['data']['deviceList'];
       for (var element in data) {
-        if (element['pm25'] == null && element['co2'] == null) {
-          environment[element['idx']] = element;
-        }
+        // if (element['pm25'] == null && element['co2'] == null) {
+        //   environment[element['idx']] = element;
+        // }
+        environment[element['idx']] = element;
       }
       setState(() {
         keyID = DateTime.now().toString();
@@ -117,7 +118,7 @@ class _deviceConState extends State<deviceCon> {
     devicesIdx = [];
     if (_vrfsetttingController.devices.isEmpty &&
         !_vrfsetttingController.devices_Loaded.value) {
-      SmartDialog.showLoading(msg: "请求设备数据中....");
+      SmartDialog.showLoading(msg:tr("vrfsettting.getdate"));
       try {
         var back = await udpService?.post({
           "op": "get_config_deviceList",
@@ -290,7 +291,8 @@ class _deviceConState extends State<deviceCon> {
       return;
     }
     var _formKey = GlobalKey<FormState>();
-    var editItem = devicesIdx.length == 1
+    print("environment: $environment");print("devicesIdx: $devicesIdx");
+    var editItem = devicesIdx.length == 1 && environment[devicesIdx[0]] != null
         ? jsonDecode(jsonEncode(environment[devicesIdx[0]]))
         : {};
     bool? back = await showModalBottomSheet(
@@ -322,7 +324,10 @@ class _deviceConState extends State<deviceCon> {
                     ),
                     Center(
                       child: Text(
-                        '已选${devicesIdx.length}台设备',
+                        tr("vrfsettting.devicesIdx",namedArgs: {
+                          "val":"${devicesIdx.length}"
+                        }),
+                        
                         style: getBottomSheetTitleStyle(context),
                       ),
                     ),
@@ -401,7 +406,7 @@ class _deviceConState extends State<deviceCon> {
                               onPressed: () {
                                 if (_formKey.currentState!.validate()) {
                                   _formKey.currentState?.save();
-
+print("editItem: $editItem");
                                   var sending = {
                                     "onoff": editItem['onoff'],
                                     "mode": editItem['mode'],

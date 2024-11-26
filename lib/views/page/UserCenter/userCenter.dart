@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
+import 'package:kong/globalData.dart';
 import 'package:kong/unit/confirm.dart';
 import 'package:kong/unit/style.dart';
 import 'package:kong/views/api/Api.dart';
@@ -18,6 +19,7 @@ import 'package:kong/views/wukongHome.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../NFC/ddsHome.dart';
+import '../VRF/index.dart';
 import 'aboutUs.dart';
 
 // ignore: camel_case_types
@@ -62,9 +64,8 @@ class _userPageState extends State<userPage> {
       SmartDialog.showLoading(msg: tr("layoutTip"));
       final prefs = await SharedPreferences.getInstance();
       try {
-        final response = await HttpUtildio.post(Api.LOGINOUT,parameters:{
-          token:access_token
-        });
+        final response = await HttpUtildio.post(Api.LOGINOUT,
+            parameters: {token: access_token});
         await prefs.remove('token');
         await prefs.remove('otaToken');
 
@@ -84,6 +85,11 @@ class _userPageState extends State<userPage> {
     }
   }
 
+  final publicController _selfController = Get.put(publicController());
+  static List _devicetype = [
+  tr('welcomeDeviceType1'), tr('welcomeDeviceType2'), tr('welcomeDeviceType3'),
+       
+  ];
   @override
   Widget build(BuildContext context) {
     // Get MediaQueryData object for current context
@@ -138,8 +144,8 @@ class _userPageState extends State<userPage> {
                                   color: Colors.white,
                                   border: null,
                                   image: DecorationImage(
-                                      image:
-                                          AssetImage('images/public/kongSmall.png'),
+                                      image: AssetImage(
+                                          'images/public/kongSmall.png'),
                                       fit: BoxFit.cover),
                                   shape: BoxShape.circle),
                             ),
@@ -185,9 +191,13 @@ class _userPageState extends State<userPage> {
                               trailing: Wrap(
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
-                                  Text('DDS系列',
+                                  Text(
+                                      _devicetype[(_selfController
+                                          .showingdevicetype.value)],
                                       style: getSelectConStyle(context)),
-                                  const Icon(Icons.chevron_right,size: 24,color: Color.fromRGBO(153, 153, 153, 1))
+                                  const Icon(Icons.chevron_right,
+                                      size: 24,
+                                      color: Color.fromRGBO(153, 153, 153, 1))
                                   // const SizedBox(
                                   //   width: 24,
                                   // )
@@ -196,7 +206,7 @@ class _userPageState extends State<userPage> {
                             ),
                             ListTile(
                               onTap: () {
-                                // changeLocale(context);
+                                changeLocale(context);
                               },
                               horizontalTitleGap: 2,
                               leading: Padding(
@@ -216,7 +226,7 @@ class _userPageState extends State<userPage> {
                                   Text(laMap[context.locale.toString()]!,
                                       style: getSelectConStyle(context)),
                                   // const Icon(Icons.chevron_right)
-                                   const SizedBox(
+                                  const SizedBox(
                                     width: 24,
                                   )
                                 ],
@@ -240,35 +250,40 @@ class _userPageState extends State<userPage> {
                                   Text('浅色一',
                                       style: getSelectConStyle(context)),
                                   // Icon(Icons.chevron_right)
-                                   const SizedBox(
+                                  const SizedBox(
                                     width: 24,
                                   )
                                 ],
                               ),
                             ),
-                             ListTile(
+                            ListTile(
                               horizontalTitleGap: 2,
                               onTap: () {
                                 Get.to(const resetPw());
                               },
-                              leading:  Padding(
+                              leading: Padding(
                                 padding:
                                     const EdgeInsets.fromLTRB(10, 10, 0, 10),
-                                child: Icon(Icons.password,color: Theme.of(context).toggleableActiveColor,size: 16,),
+                                child: Icon(
+                                  Icons.password,
+                                  color:
+                                      Theme.of(context).toggleableActiveColor,
+                                  size: 16,
+                                ),
                               ),
-                              title:
-                                  Text('passwordReset', style: getTipTitle(context))
-                                      .tr(),
+                              title: Text('passwordReset',
+                                      style: getTipTitle(context))
+                                  .tr(),
                               trailing: Wrap(
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
                                   Text('', style: getSelectConStyle(context)),
-                                  const Icon(Icons.chevron_right,size: 24,color: Color.fromRGBO(153, 153, 153, 1))
+                                  const Icon(Icons.chevron_right,
+                                      size: 24,
+                                      color: Color.fromRGBO(153, 153, 153, 1))
                                 ],
                               ),
                             ),
-                            
-                            
                             ListTile(
                               horizontalTitleGap: 2,
                               onTap: () {
@@ -289,12 +304,12 @@ class _userPageState extends State<userPage> {
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
                                   Text('', style: getSelectConStyle(context)),
-                                  const Icon(Icons.chevron_right,size: 24,color: Color.fromRGBO(153, 153, 153, 1))
+                                  const Icon(Icons.chevron_right,
+                                      size: 24,
+                                      color: Color.fromRGBO(153, 153, 153, 1))
                                 ],
                               ),
                             ),
-
-                           
                             Divider(
                               height: 1, // Divider 组件高度
                               thickness: 1, // 分割线线宽，分割线居于 Divider 中心
@@ -322,7 +337,9 @@ class _userPageState extends State<userPage> {
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
                                   Text('', style: getSelectConStyle(context)),
-                                  const Icon(Icons.chevron_right,size: 24,color: Color.fromRGBO(153, 153, 153, 1))
+                                  const Icon(Icons.chevron_right,
+                                      size: 24,
+                                      color: Color.fromRGBO(153, 153, 153, 1))
                                 ],
                               ),
                             ),
@@ -332,19 +349,20 @@ class _userPageState extends State<userPage> {
                     ],
                   ),
                 ))),
-       if(widget.showBack) Positioned(
-          left: 10,
-          top: 56,
-          child: IconButton(
-            icon:  Icon(
-              Platform.isAndroid ? Icons.arrow_back : Icons.arrow_back_ios,
-              color: Colors.white,
+        if (widget.showBack)
+          Positioned(
+            left: 10,
+            top: 56,
+            child: IconButton(
+              icon: Icon(
+                Platform.isAndroid ? Icons.arrow_back : Icons.arrow_back_ios,
+                color: Colors.white,
+              ),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
             ),
-            onPressed: () {
-              Navigator.of(context).pop();
-            },
           ),
-        ),
       ],
     ));
   }
@@ -393,32 +411,8 @@ Container buildContainer(BuildContext context) {
 }
 
 Future<void> changeDeviceType(context) async {
-  // showDialog(
-  //   context: context,
-  //   barrierDismissible: false,
-  //   builder: (BuildContext context) {
-  //     return SimpleDialog(
-  //       title: const Text("switchdevice").tr(),
-  //       children: <Widget>[
-  //         SimpleDialogOption(
-  //           onPressed: () {
-  //             Navigator.of(context).pop();
-  //             Get.off( ddsHome());
-  //           },
-  //           child: const Text("welcomeDeviceType1").tr(),
-  //         ),
-  //         SimpleDialogOption(
-  //           onPressed: () {
-  //             Navigator.of(context).pop();
-  //             Get.off(HomePage());
-  //           },
-  //           child: const Text("welcomeDeviceType2").tr(),
-  //         ),
-  //       ],
-  //     );
-  //   },
-  // );
-
+  
+  final publicController _selfController = Get.put(publicController());
   Future<sheetBack?> selectedIndex = await showCustomModalBottomSheet(
       isMultiple: false,
       context,
@@ -426,23 +420,31 @@ Future<void> changeDeviceType(context) async {
         {
           'label': tr('welcomeDeviceType1'),
           'name': tr('welcomeDeviceType1'),
-          'value': 1
+          'value': 0
         },
         {
           'label': tr('welcomeDeviceType2'),
           'name': tr('welcomeDeviceType2'),
+          'value': 1
+        },
+        {
+          'label': tr('welcomeDeviceType3'),
+          'name': tr('welcomeDeviceType3'),
           'value': 2
         },
       ],
-      baseValue: ['1'],
+      baseValue: ['${(_selfController.showingdevicetype )}'],
       titleName: tr('switchdevice'));
   selectedIndex.then((value) => {
         if (value != null)
           {
+                          _selfController.setshowingdevicetype(int.parse(value.baseValue![0])),
             if (value.baseValue![0] == '1')
               {Get.off(const ddsHome())}
             else if (value.baseValue![0] == '2')
               {Get.off(const FlutterBlueApp())}
+            else if (value.baseValue![0] == '0')
+              {Get.off(const vrfHome())}
           }
       });
 }

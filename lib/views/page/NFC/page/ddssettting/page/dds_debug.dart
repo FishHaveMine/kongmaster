@@ -245,7 +245,7 @@ class _dds_debugState extends State<dds_debug> {
                                         var postData = {
                                           'devid': element['index'],
                                           'nodeid': nodeIDbyName,
-                                          'outofs': 1,
+                                          'outofs': 0,
                                           'value': _nodeValue[changeKey],
                                         };
                                         await toSetDebug(postData, context);
@@ -276,7 +276,7 @@ class _dds_debugState extends State<dds_debug> {
                                       decoration: InputDecoration(
                                           border: InputBorder.none,
                                           hintText:
-                                              '请输入${tr(value.toString())}',
+                                              '${tr("inputTip")}${tr(value.toString())}',
                                           hintStyle: listInput(context)),
                                       validator: (String? value) {
                                         return null;

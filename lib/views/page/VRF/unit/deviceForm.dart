@@ -227,7 +227,7 @@ class _deviceFormState extends State<deviceForm> {
   }
 
   _initAcBus() async {
-    SmartDialog.showLoading(msg: "搜索协议总线可用地址中,请稍等....");
+    SmartDialog.showLoading(msg: tr("vrfsettting.getaclist"));
     try {
       var back = await udpService?.post({
         "op": "get_ac_list",
@@ -254,14 +254,12 @@ class _deviceFormState extends State<deviceForm> {
   _reloadAcBus() async {
     try {
       if (t != null) {
-      try {
-        t.cancel();
-      } catch (e) {}
-    }
-    } catch (e) {
-      
-    }
-    SmartDialog.showLoading(msg: "搜索协议总线可用地址中,请稍等....");
+        try {
+          t.cancel();
+        } catch (e) {}
+      }
+    } catch (e) {}
+    SmartDialog.showLoading(msg: tr("vrfsettting.getaclist"));
     try {
       const busmap = {
         "devtype_xye_idu": "xye",
@@ -292,8 +290,10 @@ class _deviceFormState extends State<deviceForm> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text('搜索协议总线可用地址中..',
-                      style: TextStyle(color: Colors.white)),
+                  const Text('vrfsettting.getaclist',
+                      style: TextStyle(color: Colors.white)).tr(
+
+                      ),
                   loadingPresent(),
                 ],
               ),
@@ -318,7 +318,7 @@ class _deviceFormState extends State<deviceForm> {
         _reloadAcBus();
       } else {
         SmartDialog.dismiss();
-        divTipConfirmDialog(context, confirmDescription: '搜索指令下发失败，请重新尝试');
+        divTipConfirmDialog(context, confirmDescription: tr('vrfsettting.getaclistovertime'));
       }
     }
   }
@@ -382,6 +382,13 @@ class _deviceFormState extends State<deviceForm> {
     });
   }
 
+  String limitLength(String? input) {
+    if (input == null) {
+      return "";
+    }
+    return input!.length > 4 ? input.substring(0, 4) : input;
+  }
+
   @override
   void initState() {
     // TODO: implement initState
@@ -397,6 +404,7 @@ class _deviceFormState extends State<deviceForm> {
     if (deviceItemType != 2 && editItem['a'] == -1) {
       editItem['a'] = 1;
     }
+    editItem['n'] = limitLength(editItem['n']);
     setState(() {
       editItem;
       editItem_t;
@@ -462,6 +470,7 @@ class _deviceFormState extends State<deviceForm> {
                 height: 12,
               ),
               TextFormField(
+                  maxLength: 4,
                   initialValue: editItem['n'].toString(),
                   keyboardType: TextInputType.text,
                   decoration: InputDecoration(
@@ -557,20 +566,24 @@ class _deviceFormState extends State<deviceForm> {
                                                   int.parse(v.toString())) ||
                                           deviceTypeSetting[editItem['t']]['a']
                                               .contains(v.toString()))) {
-                                    return '该${tr('S0device_a')}已使用,请输入其他${tr('S0device_a')}';
+                                    return tr("vrfsettting.containsKeycheck",
+                                        namedArgs: {
+                                          "val": tr('S0device_a'),
+                                          "val1": tr('S0device_a'),
+                                        });
                                   } else {
                                     return null;
                                   }
                                 } else {
                                   if ((v == null || v.isEmpty)) {
-                                    return '输入不能为空';
+                                    return tr('validateTip');
                                   } else {
                                     return null;
                                   }
                                 }
                               } catch (e) {
                                 if ((v == null || v.isEmpty)) {
-                                  return '输入不能为空';
+                                  return tr('validateTip');
                                 } else {
                                   return null;
                                 }
@@ -602,20 +615,24 @@ class _deviceFormState extends State<deviceForm> {
                                                 int.parse(v.toString())) ||
                                         deviceTypeSetting[editItem['t']]['a']
                                             .contains(v.toString()))) {
-                                  return '该${tr('S0device_a')}已使用,请输入其他${tr('S0device_a')}';
+                                  return tr("vrfsettting.containsKeycheck",
+                                      namedArgs: {
+                                        "val": tr('S0device_a'),
+                                        "val1": tr('S0device_a'),
+                                      });
                                 } else {
                                   return null;
                                 }
                               } else {
                                 if ((v == null || v.isEmpty)) {
-                                  return '输入不能为空';
+                                  return tr('validateTip');
                                 } else {
                                   return null;
                                 }
                               }
                             } catch (e) {
                               if ((v == null || v.isEmpty)) {
-                                return '输入不能为空';
+                                return tr('validateTip');
                               } else {
                                 return null;
                               }
@@ -624,9 +641,9 @@ class _deviceFormState extends State<deviceForm> {
                           optionsList: List.generate(
                               31,
                               (index) => {
-                                    'text': (index+1).toString(),
-                                    'label': (index+1).toString(),
-                                    'value': (index+1).toString()
+                                    'text': (index + 1).toString(),
+                                    'label': (index + 1).toString(),
+                                    'value': (index + 1).toString()
                                   }),
                           initValue: editItem['a'].toString(),
                           changeCallBack: (value) => {
@@ -646,7 +663,7 @@ class _deviceFormState extends State<deviceForm> {
                         });
                       },
                       child: Text(
-                        !isAinput ? "手动输入" : "下拉选择",
+                        !isAinput ? tr('textinput') : tr('selectinput'),
                         style: deviceCardDescription(context),
                       ))
                 ]),
@@ -661,27 +678,27 @@ class _deviceFormState extends State<deviceForm> {
                           validator: (String? v) {
                             try {
                               if ((v == null || v.isEmpty)) {
-                                return '输入不能为空';
+                                return tr('validateTip');
                               }
                               if (isinput) {
                                 //**手动输入限制判断 */
                                 int val = int.parse(v);
                                 if (editItem['t'] == 6) {
                                   if (val < 1 || val > 64) {
-                                    return '可输入地址范围是：1-64';
+                                    return tr('textinputLimit1');
                                   }
                                 }
                                 if (editItem['t'] == 1 ||
                                     editItem['t'] == 2 ||
                                     editItem['t'] == 7) {
                                   if (val < 0 || val > 63) {
-                                    return '可输入地址范围是：0-63';
+                                    return tr('textinputLimit2');
                                   }
                                 }
 
                                 if (editItem['t'] == 3 || editItem['t'] == 5) {
                                   if (val < 1 || val > 32) {
-                                    return '可输入地址范围是：1-32';
+                                    return tr('textinputLimit3');
                                   }
                                 }
 // 86A, 86M,:   1-32
@@ -694,7 +711,11 @@ class _deviceFormState extends State<deviceForm> {
                                           .contains(int.parse(v.toString())) ||
                                       deviceTypeSetting[editItem['t']]['a']
                                           .contains(v.toString()))) {
-                                return '该${tr('S0device_a')}已使用,请输入其他${tr('S0device_a')}';
+                                return tr("vrfsettting.containsKeycheck",
+                                    namedArgs: {
+                                      "val": tr('S0device_a'),
+                                      "val1": tr('S0device_a'),
+                                    });
                               } else {
                                 return null;
                               }
@@ -721,7 +742,11 @@ class _deviceFormState extends State<deviceForm> {
                                           .contains(int.parse(v.toString())) ||
                                       deviceTypeSetting[editItem['t']]['a']
                                           .contains(v.toString()))) {
-                                return '该${tr('S0device_a')}已使用,请输入其他${tr('S0device_a')}';
+                                return tr("vrfsettting.containsKeycheck",
+                                    namedArgs: {
+                                      "val": tr('S0device_a'),
+                                      "val1": tr('S0device_a'),
+                                    });
                               } else {
                                 return null;
                               }
@@ -749,7 +774,7 @@ class _deviceFormState extends State<deviceForm> {
                           });
                         },
                         child: Text(
-                          !isinput ? "手动输入" : "下拉选择",
+                          !isinput ? tr('textinput') : tr('selectinput'),
                           style: deviceCardDescription(context),
                         ))
                   ],
@@ -789,13 +814,17 @@ class _deviceFormState extends State<deviceForm> {
                               ),
                               validator: (v) {
                                 if ((v == null || v.isEmpty)) {
-                                  return '输入不能为空';
+                                  return tr('validateTip');
                                 } else if (deviceTypeSetting
                                         .containsKey(editItem['t']) &&
                                     deviceTypeSetting[editItem['t']]['a2']
                                         .contains(
                                             '${editItem['a'].toString()}_${v}')) {
-                                  return '该${tr('S0device_a2')}已使用,请输入其他${tr('S0device_a2')}';
+                                  return tr("vrfsettting.containsKeycheck",
+                                      namedArgs: {
+                                        "val": tr('S0device_a2'),
+                                        "val1": tr('S0device_a2'),
+                                      });
                                 }
                                 return validateLength(v, 10);
                               },
@@ -809,40 +838,46 @@ class _deviceFormState extends State<deviceForm> {
                       if (isA2input)
                         SizedBox(
                             width: 375.w - 40 - 86,
-                            child:MyDropdownButtonFormField(
-                          isRequired: true,
-                          key: ValueKey('editItem_a2select_$editItem_t'),
-                          divValidator: (String? v) {
-                            if ((v == null || v.isEmpty)) {
-                                  return '输入不能为空';
+                            child: MyDropdownButtonFormField(
+                              isRequired: true,
+                              key: ValueKey('editItem_a2select_$editItem_t'),
+                              divValidator: (String? v) {
+                                if ((v == null || v.isEmpty)) {
+                                  return tr('validateTip');
                                 } else if (deviceTypeSetting
                                         .containsKey(editItem['t']) &&
                                     deviceTypeSetting[editItem['t']]['a2']
                                         .contains(
                                             '${editItem['a'].toString()}_${v}')) {
-                                  return '该${tr('S0device_a2')}已使用,请输入其他${tr('S0device_a2')}';
+                                  return tr("vrfsettting.containsKeycheck",
+                                      namedArgs: {
+                                        "val": tr('S0device_a'),
+                                        "val1": tr('S0device_a'),
+                                      });
                                 }
                                 return validateLength(v, 10);
-                          },
-                          optionsList: List.generate(
-                              2,
-                              (index) => {
-                                    'text': (index == 0 ? "DO4" : "DO5").toString(),
-                                    'label': (index == 0 ? "DO4" : "DO5").toString(),
-                                    'value': (index+1).toString()
-                                  }),
-                          initValue: editItem['a'].toString(),
-                          changeCallBack: (value) => {
-                            if (value != null)
-                              {
-                                setState(() {
-                                editItem['a2'] = int.parse(value.toString());
-                                })
-                              }
-                          },
-                          title: '',
-                        )
-                            ),
+                              },
+                              optionsList: List.generate(
+                                  2,
+                                  (index) => {
+                                        'text': (index == 0 ? "DO4" : "DO5")
+                                            .toString(),
+                                        'label': (index == 0 ? "DO4" : "DO5")
+                                            .toString(),
+                                        'value': (index + 1).toString()
+                                      }),
+                              initValue: editItem['a'].toString(),
+                              changeCallBack: (value) => {
+                                if (value != null)
+                                  {
+                                    setState(() {
+                                      editItem['a2'] =
+                                          int.parse(value.toString());
+                                    })
+                                  }
+                              },
+                              title: '',
+                            )),
                       TextButton(
                           onPressed: () {
                             setState(() {
@@ -850,7 +885,7 @@ class _deviceFormState extends State<deviceForm> {
                             });
                           },
                           child: Text(
-                            !isA2input ? "手动输入" : "下拉选择",
+                            !isA2input ? tr('textinput') : tr('selectinput'),
                             style: deviceCardDescription(context),
                           ))
                     ])

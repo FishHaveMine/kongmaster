@@ -1,8 +1,8 @@
 /*
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2024-04-29 16:43:58
- * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-05-09 17:17:44
+ * @LastEditors: hanlf2 751174479@qq.com
+ * @LastEditTime: 2024-11-25 13:59:29
  * @FilePath: /kong_matser/lib/views/page/VRF/page/configSetting/senceEditPage.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -41,6 +41,14 @@ class _senceEditPageState extends State<senceEditPage> {
 
   List sceneDevice = [];
   Map deviceIdxMap = {};
+
+  String limitLength(String? input) {
+     if (input == null) {
+    return "";
+  }
+  return input.length > 3 ? input.substring(0, 3) : input;
+}
+
   @override
   void initState() {
     super.initState();
@@ -56,19 +64,19 @@ class _senceEditPageState extends State<senceEditPage> {
     {
       idx = scenes.map((e) => e['idx']).reduce((a, b) => a > b ? a : b) + 1;
     }
-    String scenceName = '自定义场景';
+    String scenceName = '自定义';
     switch (scenes.length) {
         case 0:
-          scenceName = '营业场景';
+          scenceName = '营业';
           break;
         case 1:
-          scenceName = '打烊场景';
+          scenceName = '打烊';
           break;
         case 2:
-          scenceName = '店员场景';
+          scenceName = '店员';
           break;
         default:
-          scenceName = '自定义场景';
+          scenceName = '自定义';
       }
     editItem = scenes.length == widget.editItemIndex
         ? {"idx": idx, "n": scenceName, "des": "", "turnon": [], "turnoff": []}
@@ -78,6 +86,12 @@ class _senceEditPageState extends State<senceEditPage> {
         sceneDevice.add({'idx': element, 'onOff': 'turnon'});
       }
     }
+
+    editItem['n'] = limitLength(editItem['n']);
+    if(editItem['des'] == null) {
+      editItem['des'] = "";
+    }
+
 
     if (editItem['turnoff'] != null) {
       for (var element in editItem['turnoff']) {
@@ -179,9 +193,8 @@ class _senceEditPageState extends State<senceEditPage> {
                 body: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
+                      Expanded(child: Container(
                         width: 375.w,
-                        height: contentHeight - 78,
                         decoration: BoxDecoration(
                           color: const Color.fromRGBO(243, 243, 243, 1),
                           border:
@@ -191,7 +204,8 @@ class _senceEditPageState extends State<senceEditPage> {
                           ),
                         ),
                         padding: const EdgeInsets.fromLTRB(17, 17, 17, 0),
-                        child: Column(
+                        child: SingleChildScrollView(
+                          child: Column(
                           children: [
                             Padding(
                                 padding: const EdgeInsets.fromLTRB(0, 0, 0, 15),
@@ -204,6 +218,8 @@ class _senceEditPageState extends State<senceEditPage> {
                                         height: 12,
                                       ),
                                       TextFormField(
+
+                                            maxLength: 3,
                                           initialValue:
                                               editItem['n'].toString(),
                                           decoration: InputDecoration(
@@ -300,7 +316,7 @@ class _senceEditPageState extends State<senceEditPage> {
                                                   ? 95 * 2 + 25
                                                   : 95) -
                                               17 * 2 -
-                                              40,
+                                              70,
                                           child: ListView.builder(
                                             itemCount: sceneDevice.length,
                                             itemBuilder: (BuildContext context,
@@ -333,7 +349,7 @@ class _senceEditPageState extends State<senceEditPage> {
                                                                           index]
                                                                       [
                                                                       'idx']] ??
-                                                              '设备${sceneDevice[index]['idx']}',
+                                                              '${tr('device')}${sceneDevice[index]['idx']}',
                                                           style: getTipTitleAc(
                                                               context),
                                                         ),
@@ -414,7 +430,8 @@ class _senceEditPageState extends State<senceEditPage> {
                                     ]))
                           ],
                         ),
-                      ),
+                        ),
+                      )),
                       Container(
                           width: 375.w,
                           height: 48 + 30,

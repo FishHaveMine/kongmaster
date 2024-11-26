@@ -1,8 +1,8 @@
 /*
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-04-23 18:01:55
- * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-04-09 11:18:17
+ * @LastEditors: hanlf2 751174479@qq.com
+ * @LastEditTime: 2024-11-25 17:26:00
  * @FilePath: /kong_matser/lib/views/public/function/index.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -190,14 +190,14 @@ Future<void> loadTheBaseMsg(context) async {
                   .toList()
               : [];
           if (dataList.length == 0) {
-            SmartDialog.showToast("官方配置加载异常，请稍后尝试");
+            SmartDialog.showToast(tr("ddsOfficialConfigserror"));
             return;
           }
           await clearLocalDir();
           // documentsDirectory = await getApplicationDocumentsDirectory();
           await _createDir();
           await prefs.setString('adminProjectList', json.encode(dataList));
-          SmartDialog.showLoading(msg: "加载最新配置信息中");
+          SmartDialog.showLoading(msg: tr("ddsOfficialConfigsuccess"));
           for (var flieIndex in response.data['data']) {
             if (flieIndex['filename'].indexOf('.xml') == -1) {
               // SmartDialog.showLoading(msg: "开始加载${flieIndex['filename']}");
@@ -208,7 +208,7 @@ Future<void> loadTheBaseMsg(context) async {
                       .contains('"data":null,"success":false') ||
                   responseBack.toString().contains('"error":"invalid_token"')) {
                 SmartDialog.dismiss();
-                SmartDialog.showToast("登录失效，请重新登陆");
+                SmartDialog.showToast(tr("invalid_token"));
                 await prefs.remove('token');
                 await prefs.remove('otaToken');
                 break;
@@ -229,13 +229,13 @@ Future<void> loadTheBaseMsg(context) async {
           SmartDialog.dismiss();
         } else {
           SmartDialog.dismiss();
-          divTipConfirmDialog(context,confirmDescription:'加载官方默认流程失败');
+          divTipConfirmDialog(context,confirmDescription:tr('ddsOfficialConfigempty'));
         }
       }
     }
   } on SocketException catch (_) {
     SmartDialog.dismiss();
-    divTipConfirmDialog(context,confirmDescription:'加载官方默认流程失败');
+    divTipConfirmDialog(context,confirmDescription:tr('ddsOfficialConfigempty'));
   }
 }
 

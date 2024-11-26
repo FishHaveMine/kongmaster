@@ -99,7 +99,7 @@ class _ddsModelstate extends State<ddsModel> {
         ? {
             'modelLabel': '--',
             'modelname': '--',
-            'description': '模块${productAddList.length + 1}',
+            'description': '${tr("menu_model")}{productAddList.length + 1}',
             'address': productAddList.length,
             'property': {},
             "tag": [],
@@ -481,10 +481,10 @@ class _ddsModelstate extends State<ddsModel> {
                   icon: const Icon(Icons.add_circle_outline,
                       color: Color.fromRGBO(51, 51, 51, 1)),
                   label: const Text(
-                    '添加模块',
+                    'addModel',
                     style: TextStyle(
                         color: Color.fromRGBO(51, 51, 51, 1), fontSize: 16),
-                  )));
+                  ).tr()));
         } else {
           return SizedBox(
               width: double.infinity,
@@ -520,12 +520,17 @@ class _ddsModelstate extends State<ddsModel> {
                                       children: [
                                         Row(
                                           children: [
-                                            Text(
+                                           SizedBox(
+                                            width: 150,
+                                            child:  Text(
                                                 tr(productAddList[index]
                                                         ['description']
                                                     .toString()),
+                                                    maxLines: 1,
+                                                    overflow: TextOverflow.ellipsis,
                                                 style:
                                                     deviceCardTitle(context)),
+                                           ),
                                             const SizedBox(
                                               width: 8,
                                             ),
@@ -618,11 +623,11 @@ class _ddsModelstate extends State<ddsModel> {
                         icon: const Icon(Icons.add_circle_outline,
                             color: Color.fromRGBO(51, 51, 51, 1)),
                         label: const Text(
-                          '添加模块',
+                          'addModel',
                           style: TextStyle(
                               color: Color.fromRGBO(51, 51, 51, 1),
                               fontSize: 16),
-                        ))
+                        ).tr())
                 ],
               ));
         }

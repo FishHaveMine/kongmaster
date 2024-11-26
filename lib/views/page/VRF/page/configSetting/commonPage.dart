@@ -2,7 +2,7 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2024-05-09 14:31:22
  * @LastEditors: hanlf2 751174479@qq.com
- * @LastEditTime: 2024-11-06 20:17:40
+ * @LastEditTime: 2024-11-25 18:22:57
  * @FilePath: /kong_matser/lib/views/page/VRF/page/configSetting/commonPage.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -54,7 +54,7 @@ class _commonPageState extends State<commonPage> {
   String version = '--';
   _initList() async {
     if (!afterSetdatetime) {
-      SmartDialog.showLoading(msg: "获取设备时间中....");
+      SmartDialog.showLoading(msg:tr("vrfsettting.getdatetime"));
       try {
         DateTime now = DateTime.now();
         var time = await udpService?.post({
@@ -87,7 +87,7 @@ class _commonPageState extends State<commonPage> {
     }
     if (_vrfsetttingController.devices.isEmpty &&
         !_vrfsetttingController.devices_Loaded.value) {
-      SmartDialog.showLoading(msg: "请求设备数据中....");
+      SmartDialog.showLoading(msg:tr("vrfsettting.getdate"));
       try {
         var back = await udpService?.post({
           "op": "get_config_deviceList",
@@ -110,7 +110,7 @@ class _commonPageState extends State<commonPage> {
 
     if (_vrfsetttingController.scenes.isEmpty &&
         !_vrfsetttingController.scenes_Loaded.value) {
-      SmartDialog.showLoading(msg: "请求场景数据中....");
+      SmartDialog.showLoading(msg:tr("vrfsettting.getsceneList"));
       try {
         var back = await udpService?.post({
           "op": "get_config_sceneList",
@@ -133,7 +133,7 @@ class _commonPageState extends State<commonPage> {
 
     if (_vrfsetttingController.schedule.isEmpty &&
         !_vrfsetttingController.schedule_Loaded.value) {
-      SmartDialog.showLoading(msg: "请求日程数据中....");
+      SmartDialog.showLoading(msg:tr("vrfsettting.getscheduleList"));
       try {
         var back = await udpService?.post({
           "op": "get_config_scheduleList",
@@ -156,7 +156,7 @@ class _commonPageState extends State<commonPage> {
 
     if (_vrfsetttingController.common['isAutoLock'] == null &&
         !_vrfsetttingController.common_Loaded.value) {
-      SmartDialog.showLoading(msg: "请求配置数据中....");
+      SmartDialog.showLoading(msg:tr("vrfsettting.getcommon"));
       try {
         var back = await udpService?.post({
           "op": "get_config_common",
@@ -193,7 +193,10 @@ class _commonPageState extends State<commonPage> {
       DateTime now = DateTime.now();
       bool isback = await divConfirmDialog(context,
           confirmDescription:
-              "是否同步时间：${now.year}-${now.month}-${now.day} ${now.hour}:${now.minute}:${now.second} 到设备？");
+            tr("vrfsettting.setdatetime",namedArgs: {
+              "val":"${now.year}-${now.month}-${now.day} ${now.hour}:${now.minute}:${now.second}"
+            })
+             );
       if (isback) {
         await udpService?.post({
           "op": "setdatetime",
@@ -207,7 +210,7 @@ class _commonPageState extends State<commonPage> {
         });
         afterSetdatetime = true;
         errorTime = 0;
-        SmartDialog.showLoading(msg: "同步时间中....");
+        SmartDialog.showLoading(msg: tr("vrfsettting.setdatetimeop"));
         SmartDialog.dismiss();
 
         SmartDialog.show(
@@ -221,9 +224,9 @@ class _commonPageState extends State<commonPage> {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 alignment: Alignment.center,
-                child: const Text(
-                  '同步时间成功',
-                  style: TextStyle(color: Colors.white),
+                child:  Text(
+                  tr("vrfsettting.setdatetimesuccess"),
+                  style: const TextStyle(color: Colors.white),
                 ),
               );
             },
@@ -258,8 +261,8 @@ class _commonPageState extends State<commonPage> {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 alignment: Alignment.center,
-                child: const Text(
-                  '同步时间超时',
+                child:  Text(
+                  tr('vrfsettting.setdatetimeerror'),
                   style: TextStyle(color: Colors.white),
                 ),
               );
@@ -311,8 +314,8 @@ class _commonPageState extends State<commonPage> {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 alignment: Alignment.center,
-                child: const Text(
-                  '请输入正确的URL',
+                child:  Text(
+                  tr('vrfsettting.urlcheck'),
                   style: TextStyle(color: Colors.white),
                 ),
               );
@@ -324,7 +327,7 @@ class _commonPageState extends State<commonPage> {
   }
 
   toSendOTAURL() async {
-    SmartDialog.showLoading(msg: "下发OTA URL中....");
+    SmartDialog.showLoading(msg: tr("vrfsettting.otatip"));
     try {
       DateTime now = DateTime.now();
       var back = await udpService?.post({
@@ -333,7 +336,7 @@ class _commonPageState extends State<commonPage> {
       });
       errorTime = 0;
       SmartDialog.dismiss();
-      showPresent(tip: '更新OTA中: ');
+      showPresent(tip: tr('vrfsettting.otashowPresent'));
       loadingPresent.setunit('%');
       loadingPresent.changePresent(0);
       Future.delayed(const Duration(seconds: 1), () {
@@ -382,9 +385,9 @@ class _commonPageState extends State<commonPage> {
                 ),
                 alignment: Alignment.center,
                 child: const Text(
-                  'OTA 服务正在运行中',
+                  'vrfsettting.otainit',
                   style: TextStyle(color: Colors.white),
-                ),
+                ).tr(),
               );
             },
             displayTime: const Duration(seconds: 5),
@@ -403,9 +406,9 @@ class _commonPageState extends State<commonPage> {
                 ),
                 alignment: Alignment.center,
                 child: const Text(
-                  'OTA 失败',
+                  'vrfsettting.otaerror',
                   style: TextStyle(color: Colors.white),
-                ),
+                ).tr(),
               );
             },
             displayTime: const Duration(seconds: 5),
@@ -424,9 +427,9 @@ class _commonPageState extends State<commonPage> {
                 ),
                 alignment: Alignment.center,
                 child: const Text(
-                  'OTA 成功',
+                  'vrfsettting.otasuccess',
                   style: TextStyle(color: Colors.white),
-                ),
+                ).tr(),
               );
             },
             displayTime: const Duration(seconds: 5),
@@ -446,9 +449,9 @@ class _commonPageState extends State<commonPage> {
                   ),
                   alignment: Alignment.center,
                   child: const Text(
-                    'OTA 成功',
+                    'vrfsettting.otasuccess',
                     style: TextStyle(color: Colors.white),
-                  ),
+                  ).tr(),
                 );
               },
               displayTime: const Duration(seconds: 5),
@@ -485,9 +488,9 @@ class _commonPageState extends State<commonPage> {
                 ),
                 alignment: Alignment.center,
                 child: const Text(
-                  '获取OTA状态超时',
+                  'vrfsettting.otaovertime',
                   style: TextStyle(color: Colors.white),
-                ),
+                ).tr(),
               );
             },
             displayTime: const Duration(seconds: 5),
@@ -498,7 +501,7 @@ class _commonPageState extends State<commonPage> {
 
   toRestSystem() async {
     bool isback = await divConfirmDialog(context,
-        confirmTitle: '', confirmDescription: "是否重启系统？");
+        confirmTitle: '', confirmDescription: tr("vrfsettting.restartask"));
     if (isback) {
       errorTime = 0;
       sendRestSystem();
@@ -506,7 +509,7 @@ class _commonPageState extends State<commonPage> {
   }
 
   sendRestSystem() async {
-    SmartDialog.showLoading(msg: "下发重启指令中....");
+    SmartDialog.showLoading(msg: tr("vrfsettting.restarting"));
     try {
       await udpService?.post({"op": "ota", "url": "restart"});
       errorTime = 0;
@@ -524,9 +527,9 @@ class _commonPageState extends State<commonPage> {
               ),
               alignment: Alignment.center,
               child: const Text(
-                '下发成功',
+                'vrfsettting.consucess',
                 style: TextStyle(color: Colors.white),
-              ),
+              ).tr(),
             );
           },
           displayTime: const Duration(seconds: 5),
@@ -551,9 +554,9 @@ class _commonPageState extends State<commonPage> {
                 ),
                 alignment: Alignment.center,
                 child: const Text(
-                  '下发超时',
+                  'vrfsettting.conovertime',
                   style: TextStyle(color: Colors.white),
-                ),
+                ).tr(),
               );
             },
             displayTime: const Duration(seconds: 5),
@@ -641,12 +644,10 @@ class _commonPageState extends State<commonPage> {
                                                                 common['isAutoLock'] =
                                                                     val;
                                                               });
-                                                              var commondata =
+                                                            var commondata =
                                                                   jsonDecode(jsonEncode(
-                                                                      _vrfsetttingController
-                                                                          .common));
-                                                              commondata =
-                                                                  common;
+                                                                      common));
+                                                                      print(commondata);
                                                               _vrfsetttingController
                                                                   .setCommon(
                                                                       commondata);
@@ -671,6 +672,7 @@ class _commonPageState extends State<commonPage> {
                                                       ],
                                                     ),
                                                   ),
+                                                        
                                                 if (common['isAutoLock'] !=
                                                     null)
                                                   const Padding(
@@ -678,11 +680,85 @@ class _commonPageState extends State<commonPage> {
                                                           EdgeInsets.all(8)),
                                                 if (common['isAutoLock'] !=
                                                     null)
-                                                  Text('common.isAutoLockTip',
+                                                  SizedBox(
+                                                    width: 240,
+                                                    child: Expanded(child: Text('common.isAutoLockTip',
                                                           style:
                                                               deviceCardDescription(
                                                                   context))
-                                                      .tr(),
+                                                      .tr()),
+                                                  ),
+
+                                                if (common['bgColor'] !=
+                                                    null)
+                                                  const Padding(
+                                                      padding:
+                                                          EdgeInsets.all(8)),
+                                                 if (common['bgColor'] !=
+                                                    null)
+                                                  SizedBox(
+                                                    width: 270.w,
+                                                    child: Row(
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .spaceBetween,
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment
+                                                              .center,
+                                                      children: [
+                                                        Container(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                      .fromLTRB(
+                                                                  0, 10, 0, 0),
+                                                          child: Center(
+                                                            child: Text(
+                                                                    'common.bgColor',
+                                                                    style: deviceCardTitle(
+                                                                        context))
+                                                                .tr(),
+                                                          ),
+                                                        ),
+                                                        ToggleSwitch(
+                                                            initialLabelIndex:
+                                                                common[
+                                                                    'bgColor'],
+                                                            onToggle: (val) {
+                                                              setState(() {
+                                                                common['bgColor'] =
+                                                                    val;
+                                                              });
+                                                              var commondata =
+                                                                  jsonDecode(jsonEncode(
+                                                                      common));
+                                                                      print(commondata);
+                                                              _vrfsetttingController
+                                                                  .setCommon(
+                                                                      commondata);
+                                                            },
+                                                            activeBgColor:
+                                                                Theme.of(
+                                                                        context)
+                                                                    .colorScheme
+                                                                    .secondary,
+                                                            activeTextColor:
+                                                                Colors.white,
+                                                            icons: [],
+                                                            inactiveBgColor: Theme
+                                                                    .of(context)
+                                                                .unselectedWidgetColor,
+                                                            inactiveTextColor:
+                                                                Colors.white,
+                                                            labels: [
+                                                              tr('common.bgColor0'),
+                                                              tr('common.bgColor1')
+                                                            ])
+                                                      ],
+                                                    ),
+                                                  ),
+                                                
+                                                
+                                        
                                                 const Padding(
                                                     padding: EdgeInsets.all(8)),
                                                 Container(
@@ -831,7 +907,7 @@ class _commonPageState extends State<commonPage> {
                                                                 CrossAxisAlignment
                                                                     .start,
                                                             children: [
-                                                              Text('设备时间：',
+                                                              Text('vrfsettting.devicetime',
                                                                       style: deviceCardTitle(
                                                                           context))
                                                                   .tr(),

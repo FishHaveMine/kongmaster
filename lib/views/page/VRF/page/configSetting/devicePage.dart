@@ -113,7 +113,7 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
 
     if (_vrfsetttingController.devices.isEmpty &&
         !_vrfsetttingController.devices_Loaded.value) {
-      SmartDialog.showLoading(msg: "请求设备数据中....");
+      SmartDialog.showLoading(msg:tr("vrfsettting.getdate"));
       try {
         var back = await udpService?.post({
           "op": "get_config_deviceList",
@@ -149,7 +149,7 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
 
     if (_vrfsetttingController.scenes.isEmpty &&
         !_vrfsetttingController.scenes_Loaded.value) {
-      SmartDialog.showLoading(msg: "请求场景数据中....");
+      SmartDialog.showLoading(msg:tr("vrfsettting.getsceneList"));
       try {
         var back = await udpService?.post({
           "op": "get_config_sceneList",
@@ -173,7 +173,7 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
 
     if (_vrfsetttingController.schedule.isEmpty &&
         !_vrfsetttingController.schedule_Loaded.value) {
-      SmartDialog.showLoading(msg: "请求日程数据中....");
+      SmartDialog.showLoading(msg:tr("vrfsettting.getscheduleList"));
       try {
         var back = await udpService?.post({
           "op": "get_config_scheduleList",
@@ -197,7 +197,7 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
 
     if (_vrfsetttingController.common['isAutoLock'] == null &&
         !_vrfsetttingController.common_Loaded.value) {
-      SmartDialog.showLoading(msg: "请求配置数据中....");
+      SmartDialog.showLoading(msg:tr("vrfsettting.getcommon"));
       try {
         var back = await udpService?.post({
           "op": "get_config_common",

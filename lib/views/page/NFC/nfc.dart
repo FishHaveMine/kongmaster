@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:ffi';
 import 'dart:typed_data';
 
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_nfc_kit/flutter_nfc_kit.dart';
@@ -59,9 +60,9 @@ class _nfcDemoState extends State<nfcDemo> {
           JosnString.add(Json_String.toString());
           JosnStringMap[MAC] = JosnString.length;
         }
-        SmartDialog.showToast('读取成功');
+        SmartDialog.showToast(tr('nfc.readsuccess'));
       } catch (e) {
-        SmartDialog.showToast('读取失败');
+        SmartDialog.showToast(tr('nfc.readerror'));
       }
     });
   }
@@ -82,7 +83,7 @@ class _nfcDemoState extends State<nfcDemo> {
             body: this.JosnString.length == 0
                 ? Container(
                     child: Center(
-                      child: Text('请点击绿色按钮开启扫描NFC设备'),
+                      child: Text('nfc.clicktip').tr(),
                     ),
                   )
                 : ListView.builder(
@@ -99,7 +100,7 @@ class _nfcDemoState extends State<nfcDemo> {
                 Column(mainAxisAlignment: MainAxisAlignment.end, children: [
               FloatingActionButton(
                 heroTag: 'ConfirmNFC',
-                tooltip: '读取',
+                tooltip: tr('nfc.read'),
                 onPressed: () async {
                   toPass(() => readNfc());
                 },
@@ -112,7 +113,7 @@ class _nfcDemoState extends State<nfcDemo> {
               ),
               FloatingActionButton(
                 heroTag: 'ConfirmTest',
-                tooltip: '重置密码',
+                tooltip: tr('nfc.toSetThePassWord'),
                 onPressed: () async {
                   // clearError();
                   toPass(() => toSetThePassWord());
@@ -127,7 +128,7 @@ class _nfcDemoState extends State<nfcDemo> {
               ),
               FloatingActionButton(
                 heroTag: 'ConfirmTest',
-                tooltip: '下发',
+                tooltip: tr('nfc.sendCodeToNfc'),
                 onPressed: () async {
                   // clearError();
                   toPass(() => sendCodeToNfc(nfcMock));
@@ -142,7 +143,7 @@ class _nfcDemoState extends State<nfcDemo> {
               ),
               FloatingActionButton(
                 heroTag: 'ConfigListShow',
-                tooltip: '本地配置',
+                tooltip: tr('nfc.nfcConfigList'),
                 onPressed: () async {
                   var dataBack = await Get.to(nfcConfigList());
                   print(dataBack);
@@ -210,7 +211,7 @@ class _NFCcardState extends State<NFCcard> {
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(30))),
                         icon: Icon(Icons.edit),
-                        label: Text("编辑"),
+                        label: Text("nfc.edit").tr(),
                         onPressed: () async {
                           var dataBack = await Get.to(nfcConfigEditForm(
                               JsonString: json.encode((configItem)),isOnLine: true,));
@@ -228,7 +229,7 @@ class _NFCcardState extends State<NFCcard> {
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(30))),
                         icon: Icon(Icons.delete_forever),
-                        label: Text("删除"),
+                        label: Text("nfc.delete").tr(),
                         onPressed: () {
                           widget.onDelect();
                         },
@@ -242,7 +243,7 @@ class _NFCcardState extends State<NFCcard> {
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(30))),
                         icon: Icon(Icons.send),
-                        label: Text("下发"),
+                        label: Text("nfc.send").tr(),
                         onPressed: () {
                           clearError();
                           toPass(() => sendCodeToNfc(configItem));

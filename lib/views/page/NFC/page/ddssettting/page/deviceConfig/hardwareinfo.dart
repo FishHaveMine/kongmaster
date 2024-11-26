@@ -2,7 +2,7 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-05-05 16:15:18
  * @LastEditors: hanlf2 751174479@qq.com
- * @LastEditTime: 2024-11-06 20:26:06
+ * @LastEditTime: 2024-11-25 11:21:40
  * @FilePath: /kong_matser/lib/views/page/NFC/page/ddssettting/page/deviceConfig/hardwareinfo.dart
  * @Description: 按配置信息 生成”硬件信息“ 配置页面 主要修改节点的 hwExpander / hwChannelIndex 属性
  */
@@ -85,8 +85,10 @@ class _hardwareinfoState extends State<hardwareinfo> {
       for (var element in [..._editingKey, ...needRemove]) {
         try {
           if (configMap['$pageKey|$element'] != null) {
-            int removeTypeIndex =
-                int.parse(configMap['$pageKey|$element']['index'].toString());
+                int removeTypeIndex = editingDevice['config'].indexWhere(
+                              (item) =>
+                                  item['nodeName'] == pageKey &&
+                                  item['property'] == element);
             editingDevice['config'].removeAt(removeTypeIndex);
             configMap.remove('$pageKey|$pageKey');
           }
@@ -124,14 +126,18 @@ class _hardwareinfoState extends State<hardwareinfo> {
     errorItem.add(index);
   }
 
+  _init() async {
+    _initModel();
+    await _initSelectOp();
+    _initTable();
+    _initTableValue();
+  }
+
   @override
   void initState() {
     super.initState();
     print('```` initState `````');
-    _initModel();
-    _initSelectOp();
-    _initTable();
-    _initTableValue();
+    _init();
     streamSubscription = widget.streamController.stream.listen((value) {
       var command = value.toString().split(':');
       switch (command[0]) {
@@ -246,12 +252,20 @@ class _hardwareinfoState extends State<hardwareinfo> {
         return;
       } else {
         item['page'].forEach((key, pageKey) {
-          int hwExpanderIndex = configMap['$pageKey|hwExpander']['index'];
-          int hwChannelIndexIndex =
-              configMap['$pageKey|hwChannelIndex']['index'];
+          int hwExpanderIndex = editingDevice['config'].indexWhere(
+                              (item) =>
+                                  item['nodeName'] == pageKey &&
+                                  item['property'] == 'hwExpander');
+          int hwChannelIndexIndex =editingDevice['config'].indexWhere(
+                              (item) =>
+                                  item['nodeName'] == pageKey &&
+                                  item['property'] == 'hwChannelIndex');
 
           setState(() => {
-                editingDevice['config'][hwExpanderIndex]['value'] =
+                editingDevice['config'][editingDevice['config'].indexWhere(
+                              (item) =>
+                                  item['nodeName'] == pageKey &&
+                                  item['property'] == 'hwExpander')]['value'] =
                     int.parse(value),
                 configMap['$pageKey|hwExpander']['value'] = int.parse(value),
                 isDisabelModel[item['label']] = false,
@@ -342,6 +356,7 @@ class _hardwareinfoState extends State<hardwareinfo> {
   _initTableValue() {
     try {
       if (editingDevice['config'] != null) {
+        print(editingDevice['config']);
         for (int index = 0; index < editingDevice['config'].length; index++) {
           var item = editingDevice['config'][index];
           if (!_nodeList.contains(item['nodeName'])) {
@@ -350,6 +365,7 @@ class _hardwareinfoState extends State<hardwareinfo> {
           String Key = '${item['nodeName']}|${item['property']}';
           configMap[Key] = {'value': item['value'], 'index': index};
         }
+        print(configMap);
         afterInitTableValue = true;
         setState(() {
           _nodeList;
@@ -361,7 +377,7 @@ class _hardwareinfoState extends State<hardwareinfo> {
     } catch (e) {}
   }
 
-  _initSelectOp() {
+  _initSelectOp() async {
     /**
      * 遍历内存配置对象“widget.configBase” 获取已经添加的模块，生成下拉选项
      */
@@ -390,7 +406,7 @@ class _hardwareinfoState extends State<hardwareinfo> {
     }
   }
 
-  _addChannelOp(address, _addChannelOpkey, value) {
+  _addChannelOp(address, _addChannelOpkey, value) async {
     // address 对应模块的地址、 value 支持的channel列表
     if (value['support'] == null) {
       return false;
@@ -432,7 +448,10 @@ class _hardwareinfoState extends State<hardwareinfo> {
           // _checkConfigItem(key, 'hwExpander');
           // _checkConfigItem(key, 'hwChannelIndex');
           if (configMap['$key|hwExpander'] != null) {
-            int hwExpanderIndex = configMap['$key|hwExpander']['value'];
+            int hwExpanderIndex = editingDevice['config'].indexWhere(
+                              (item) =>
+                                  item['nodeName'] == key &&
+                                  item['property'] == 'hwExpander');
             int hwChannelIndexValue = configMap['$key|hwChannelIndex']['value'];
             if (_hwExpanderChooseMap[hwExpanderIndex] == null) {
               _hwExpanderChooseMap[hwExpanderIndex] = [];
@@ -450,7 +469,10 @@ class _hardwareinfoState extends State<hardwareinfo> {
     _checkConfigItem(key, 'hwChannelIndex');
     List<Map<String, dynamic>> itemChannel = [];
     try {
-      int hwExpanderIndex = configMap['$key|hwExpander']['value'];
+      int hwExpanderIndex = editingDevice['config'].indexWhere(
+                              (item) =>
+                                  item['nodeName'] == key &&
+                                  item['property'] == 'hwExpander');
       int hwChannelIndexValue = configMap['$key|hwChannelIndex']['value'] ?? -1;
 
       // ignore: prefer_typing_uninitialized_variables
@@ -540,6 +562,11 @@ class _hardwareinfoState extends State<hardwareinfo> {
   _checkConfigItem(node, key) {
     int val = 0;
     if (_editingKey.contains(key) || needValue.contains(key)) {
+      print(
+          "_checkConfigItem :  $node  $key  ------------------------- >>>>>>>>>>>>  ${configMap['$node|$key']}");
+      if (configMap['$node|$key'] != null) {
+        return;
+      }
       List<dynamic> _datas = nodeMap[node]['fields']
           .where((_fieldsItem) => _fieldsItem['name'] == key)
           .toList();
@@ -562,6 +589,9 @@ class _hardwareinfoState extends State<hardwareinfo> {
         'index': editingDevice['config'].length - 1
       };
     }
+
+    // print(
+    //     "_checkConfigItem :  $node  $key     <<<<<<<<<<<<<<<<< -------------------------");
   }
 
   //创建配置
@@ -589,11 +619,24 @@ class _hardwareinfoState extends State<hardwareinfo> {
          */
         _checkConfigItem(pageKey, 'hwExpander');
         _checkConfigItem(pageKey, 'hwChannelIndex');
+        int hwExpanderIndex = editingDevice['config'].indexWhere(
+                              (item) =>
+                                  item['nodeName'] == pageKey &&
+                                  item['property'] == 'hwExpander');
 
-        int hwExpanderIndex = configMap['$pageKey|hwExpander']['index'];
         modelyRefresh[configMap['$pageKey|hwExpander']['value'].toString()] =
             DateTime.now().microsecondsSinceEpoch.toString();
-        int hwChannelIndexIndex = configMap['$pageKey|hwChannelIndex']['index'];
+        int hwChannelIndexIndex = editingDevice['config'].indexWhere(
+                              (item) =>
+                                  item['nodeName'] == pageKey &&
+                                  item['property'] == 'hwChannelIndex');
+
+
+        print("editingDevice['config'][${hwChannelIndexIndex}]['value'] : ${editingDevice['config'][hwChannelIndexIndex]
+                            ['value']}");
+
+        print(_getChannelOp(pageKey, mapping));
+        
         config.add(TableRow(
             key: ValueKey(pageKey + pageKeyMap[pageKey]),
             decoration: const BoxDecoration(
@@ -606,7 +649,8 @@ class _hardwareinfoState extends State<hardwareinfo> {
               Padding(
                   padding: const EdgeInsets.fromLTRB(0, 10, 0, 10),
                   child: Text(
-                    tr(pageKey) + (isRequried ? "*" : ''),
+                    tr(pageKey) + (isRequried ? "*" : '') ,
+                    // "editingDevice['config'][${hwChannelIndexIndex}]['value']",
                     style: const TextStyle(
                       fontFamily: 'APPLE MID',
                     ),
@@ -625,25 +669,43 @@ class _hardwareinfoState extends State<hardwareinfo> {
                   setErrorItem(item['index']);
                 },
                 initValue:
-                    editingDevice['config'][hwExpanderIndex]['value'] == null
+                    editingDevice['config'][editingDevice['config'].indexWhere(
+                              (item) =>
+                                  item['nodeName'] == pageKey &&
+                                  item['property'] == 'hwExpander')]['value'] == null
                         ? []
-                        : [editingDevice['config'][hwExpanderIndex]['value']],
+                        : [editingDevice['config'][editingDevice['config'].indexWhere(
+                              (item) =>
+                                  item['nodeName'] == pageKey &&
+                                  item['property'] == 'hwExpander')]['value']],
                 changeCallBack: (value) => {
                   widget.streamController.sink.add('FormEditBack:2'),
                   if (value != null)
                     {
-                      editingDevice['config'][hwExpanderIndex]['value'] =
+                      editingDevice['config'][editingDevice['config'].indexWhere(
+                              (item) =>
+                                  item['nodeName'] == pageKey &&
+                                  item['property'] == 'hwExpander')]['value'] =
                           int.parse(value),
                       configMap['$pageKey|hwExpander']['value'] =
                           int.parse(value),
                       handelChannelSetting(
                           pageKey,
-                          hwChannelIndexIndex,
-                          editingDevice['config'][hwChannelIndexIndex]['value']
+                          editingDevice['config'].indexWhere(
+                              (item) =>
+                                  item['nodeName'] == pageKey &&
+                                  item['property'] == 'hwChannelIndex'),
+                          editingDevice['config'][editingDevice['config'].indexWhere(
+                              (item) =>
+                                  item['nodeName'] == pageKey &&
+                                  item['property'] == 'hwChannelIndex')]['value']
                               .toString(),
                           _getChannelOp(pageKey, mapping)),
                       setState(() => {
-                            editingDevice['config'][hwExpanderIndex]['value'] =
+                            editingDevice['config'][editingDevice['config'].indexWhere(
+                              (item) =>
+                                  item['nodeName'] == pageKey &&
+                                  item['property'] == 'hwExpander')]['value'] =
                                 int.parse(value),
                             configMap['$pageKey|hwExpander']['value'] =
                                 int.parse(value)
@@ -651,10 +713,16 @@ class _hardwareinfoState extends State<hardwareinfo> {
                     }
                   else
                     {
-                      editingDevice['config'][hwExpanderIndex]['value'] = null,
+                      editingDevice['config'][editingDevice['config'].indexWhere(
+                              (item) =>
+                                  item['nodeName'] == pageKey &&
+                                  item['property'] == 'hwExpander')]['value'] = null,
                       configMap['$pageKey|hwExpander']['value'] = -1,
                       setState(() => {
-                            editingDevice['config'][hwExpanderIndex]['value'] =
+                            editingDevice['config'][editingDevice['config'].indexWhere(
+                              (item) =>
+                                  item['nodeName'] == pageKey &&
+                                  item['property'] == 'hwExpander')]['value'] =
                                 null,
                             configMap['$pageKey|hwExpander']['value'] = -1
                           })
@@ -678,16 +746,25 @@ class _hardwareinfoState extends State<hardwareinfo> {
                 onValidator: () {
                   setErrorItem(item['index']);
                 },
-                initValue: editingDevice['config'][hwChannelIndexIndex]
+                initValue: editingDevice['config'][editingDevice['config'].indexWhere(
+                              (item) =>
+                                  item['nodeName'] == pageKey &&
+                                  item['property'] == 'hwChannelIndex')]
                             ['value'] ==
                         null
                     ? []
                     : [
-                        editingDevice['config'][hwChannelIndexIndex]['value']
+                        editingDevice['config'][editingDevice['config'].indexWhere(
+                              (item) =>
+                                  item['nodeName'] == pageKey &&
+                                  item['property'] == 'hwChannelIndex')]['value']
                             .toString()
                       ],
                 changeCallBack: (value) => {
-                  handelChannelSetting(pageKey, hwChannelIndexIndex, value,
+                  handelChannelSetting(pageKey, editingDevice['config'].indexWhere(
+                              (item) =>
+                                  item['nodeName'] == pageKey &&
+                                  item['property'] == 'hwChannelIndex'), value,
                       _getChannelOp(pageKey, mapping))
                 },
               ),
@@ -696,16 +773,12 @@ class _hardwareinfoState extends State<hardwareinfo> {
             ]));
 
         if (configMap['$pageKey|hwChannelIndex']['value'] != -1) {
-          if (
-              configMap['$pageKey|hwInputMode'] != null &&
+          if (configMap['$pageKey|hwInputMode'] != null &&
                   inputNeeedExpansion.contains(
                       configMap['$pageKey|hwInputMode']['value'].toString()) ||
-
               configMap['$pageKey|hwOutputMode'] != null &&
                   outputNeeedExpansion.contains(
-                      configMap['$pageKey|hwOutputMode']['value'].toString())
-                      ) {
-
+                      configMap['$pageKey|hwOutputMode']['value'].toString())) {
             int type = configMap['$pageKey|hwInputMode'] != null &&
                     inputNeeedExpansion.contains(
                         configMap['$pageKey|hwInputMode']['value'].toString())
@@ -734,7 +807,7 @@ class _hardwareinfoState extends State<hardwareinfo> {
                             width: 1,
                             style: BorderStyle.solid))),
                 children: [
-                  const TableCell(child: Text('最小值')),
+                  TableCell(child: Text('engMin').tr()),
                   TableCell(child: Container()),
                   TableCell(
                       child: Padding(
@@ -754,7 +827,7 @@ class _hardwareinfoState extends State<hardwareinfo> {
                                 TextStyle(color: Colors.black, fontSize: 12.0)),
                         validator: (v) {
                           if (v == null || v.isEmpty) {
-                            return '输入不能为空';
+                            return tr('validateTip');
                           }
                           return null;
                         },
@@ -789,7 +862,7 @@ class _hardwareinfoState extends State<hardwareinfo> {
                             width: 1,
                             style: BorderStyle.solid))),
                 children: [
-                  const TableCell(child: Text('最大值')),
+                   TableCell(child: Text('engMax').tr()),
                   TableCell(child: Container()),
                   TableCell(
                       child: Padding(
@@ -809,7 +882,7 @@ class _hardwareinfoState extends State<hardwareinfo> {
                                 TextStyle(color: Colors.black, fontSize: 12.0)),
                         validator: (v) {
                           if (v == null || v.isEmpty) {
-                            return '输入不能为空';
+                            return tr('validateTip');
                           }
                           return null;
                         },
@@ -856,7 +929,7 @@ class _hardwareinfoState extends State<hardwareinfo> {
                             width: 1,
                             style: BorderStyle.solid))),
                 children: [
-                  const TableCell(child: Text('单位')),
+                   TableCell(child: Text('unit').tr()),
                   TableCell(child: Container()),
                   TableCell(
                       child: Padding(
@@ -905,7 +978,10 @@ class _hardwareinfoState extends State<hardwareinfo> {
     /** 清空属性 */
     if (targetOp == null) {
       clearSetting(pageKey);
-      editingDevice['config'][hwChannelIndexIndex]['value'] = null;
+      editingDevice['config'][editingDevice['config'].indexWhere(
+                              (item) =>
+                                  item['nodeName'] == pageKey &&
+                                  item['property'] == 'hwChannelIndex')]['value'] = null;
       setState(() => {configMap['$pageKey|hwChannelIndex']['value'] = -1});
       return;
     }
@@ -918,7 +994,10 @@ class _hardwareinfoState extends State<hardwareinfo> {
         int.parse(configMap['$pageKey|$nodeOpType']['index'].toString());
     widget.streamController.sink.add('FormEditBack:2');
     if (value != null) {
-      editingDevice['config'][hwChannelIndexIndex]['value'] = int.parse(value);
+      editingDevice['config'][editingDevice['config'].indexWhere(
+                              (item) =>
+                                  item['nodeName'] == pageKey &&
+                                  item['property'] == 'hwChannelIndex')]['value'] = int.parse(value);
       editingDevice['config'][nodeOpTypeIndex]['value'] =
           int.parse(targetOp['channelType'][1]);
       setState(() => {
@@ -928,8 +1007,14 @@ class _hardwareinfoState extends State<hardwareinfo> {
           });
     } else {
       configMap.remove('$pageKey|$nodeOpType');
-      editingDevice['config'][hwChannelIndexIndex]['value'] = null;
-      int hwExpanderIndex = configMap['$pageKey|hwExpander']['value'];
+      editingDevice['config'][editingDevice['config'].indexWhere(
+                              (item) =>
+                                  item['nodeName'] == pageKey &&
+                                  item['property'] == 'hwChannelIndex')]['value'] = null;
+      int hwExpanderIndex = editingDevice['config'].indexWhere(
+                              (item) =>
+                                  item['nodeName'] == pageKey &&
+                                  item['property'] == 'hwExpander');
       _hwExpanderChooseMap.remove(hwExpanderIndex);
       setState(() => {configMap['$pageKey|hwChannelIndex']['value'] = -1});
     }

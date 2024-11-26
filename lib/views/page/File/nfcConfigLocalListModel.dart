@@ -94,7 +94,7 @@ class SendCommentPage extends StatelessWidget {
               margin: const EdgeInsets.fromLTRB(0, 25, 0, 0),
               padding: const EdgeInsets.fromLTRB(0, 15, 0, 15),
               width: double.infinity,
-              child: Center(child: Text('设置文件名',style: getBottomSheetTitleStyle(context),)),
+              child: Center(child: Text(tr('setfilename'),style: getBottomSheetTitleStyle(context),)),
             ),
             Container(
                 padding: const EdgeInsets.fromLTRB(25, 10, 25, 10),

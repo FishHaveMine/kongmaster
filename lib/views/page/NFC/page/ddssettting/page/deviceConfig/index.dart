@@ -1,8 +1,8 @@
 /*
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-05-05 14:11:23
- * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-09-29 11:32:07
+ * @LastEditors: hanlf2 751174479@qq.com
+ * @LastEditTime: 2024-11-25 11:22:42
  * @FilePath: /kong_matser/lib/views/page/NFC/page/ddssettting/page/deviceConfig/index.dart
  * @Description: 设备配置页面
  * ---- 20230915>原设置为 tab切换页面 分为 硬件、参数、调试，布局流程优化后仅保留硬件页面，参数、调试页整合成一页，新整合的页面通过流程部署之后切换到”调试“页面点击对应的设备进入
@@ -210,7 +210,7 @@ class _ddsDeviceConfigSettingState extends State<ddsDeviceConfigSetting>
                           editingDevice['isCompleted'];
                     },
                     child: const Text(
-                      "校验",
+                      "isCompleted",
                       style: TextStyle(color: Colors.white),
                     ).tr())
               ]),
@@ -283,9 +283,9 @@ class _ddsDeviceConfigSettingState extends State<ddsDeviceConfigSetting>
                                     padding:
                                         const EdgeInsets.fromLTRB(0, 23, 0, 10),
                                     child: Text(
-                                      "应用模式",
+                                      "appidx",
                                       style: getTipTitle(context),
-                                    )),
+                                    ).tr()),
                                 Container(
                                     height: 48,
                                     decoration: BoxDecoration(

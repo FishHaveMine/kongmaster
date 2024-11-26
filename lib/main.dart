@@ -1,8 +1,8 @@
 /*
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-09-26 09:44:41
- * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-05-16 17:55:23
+ * @LastEditors: hanlf2 751174479@qq.com
+ * @LastEditTime: 2024-11-26 10:14:26
  * @FilePath: /kong_matser/lib/main.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -16,6 +16,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:kong/views/welcomeHome.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import './globalData.dart';
 import './router/index.dart';
@@ -48,7 +49,7 @@ void main() async {
     EasyLocalization(
         supportedLocales: const [ Locale('zh', 'CN'),Locale('en', 'US')],
         path:
-            'assets/translations', // <-- change the path of the translation files
+            'http://192.168.100.134:3000/translations', // <-- change the path of the translation files
         fallbackLocale: const Locale('zh', 'CN'),
         child: MyApp()),
   );
@@ -83,9 +84,21 @@ class MyAppRe extends StatefulWidget {
   MyAppState createState() => MyAppState();
 }
 class MyAppState extends State<MyAppRe> {
+String _appVersion = 'Unknown';
+String _buildNumber = 'Unknown';
+   Future<void> _fetchAppVersion() async {
+    final packageInfo = await PackageInfo.fromPlatform();
+    setState(() {
+      _appVersion = packageInfo.version; // 应用版本号
+     _buildNumber =  packageInfo.buildNumber; //可获取构建号
+    });
+    print("_appVersion: $_appVersion  _buildNumber:$_buildNumber ");
+  }
+
   @override
   void initState() {
     super.initState();
+    _fetchAppVersion();
     // FlutterNativeSplash.remove();
     // loadTheBaseMsg(context);
   }

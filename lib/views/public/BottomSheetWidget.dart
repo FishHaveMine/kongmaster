@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 double hc_ScreenWidth() {
@@ -56,7 +57,7 @@ class _BottomSheetWidgetState extends State<BottomSheetWidget> {
     }
     var cancelContainer = Container(
         height: itemHeight,
-        margin: EdgeInsets.only(left: 10, right: 10),
+        margin: const EdgeInsets.only(left: 10, right: 10),
         decoration: BoxDecoration(
           color: Colors.white, // 底色
           borderRadius: BorderRadius.circular(circular),
@@ -66,15 +67,15 @@ class _BottomSheetWidgetState extends State<BottomSheetWidget> {
             onTap: () {
               Navigator.pop(context);
             },
-            child: Text(
-              "取消",
+            child: const Text(
+              "cancel",
               style: TextStyle(
                   fontFamily: 'Robot',
                   fontWeight: FontWeight.normal,
                   decoration: TextDecoration.none,
                   color: Color(0xff333333),
                   fontSize: 18),
-            ),
+            ).tr(),
           ),
         ));
     var listview = ListView.builder(
@@ -113,7 +114,7 @@ class _BottomSheetWidgetState extends State<BottomSheetWidget> {
     var text = widget.list[index];
     var contentText = Text(
       text,
-      style: TextStyle(
+      style: const TextStyle(
           fontWeight: FontWeight.normal,
           decoration: TextDecoration.none,
           color: Color(0xFF333333),
@@ -136,25 +137,25 @@ class _BottomSheetWidgetState extends State<BottomSheetWidget> {
       decoration = BoxDecoration(
           color: Colors.white, // 底色
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(width: 1, color: Color(0xffe5e5e5)));
+          border: Border.all(width: 1, color: const Color(0xffe5e5e5)));
     } else if (listLength > 1) {
       if (index == 0) {
         decoration = BoxDecoration(
           color: Colors.white, // 底色
-          borderRadius: BorderRadius.only(
+          borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(10), topRight: Radius.circular(10)),
-          border: Border.all(width: 1, color: Color(0xffe5e5e5)),
+          border: Border.all(width: 1, color: const Color(0xffe5e5e5)),
         );
       } else if (index == listLength - 1) {
         decoration = BoxDecoration(
           color: Colors.white, // 底色
-          borderRadius: BorderRadius.only(
+          borderRadius: const BorderRadius.only(
               bottomLeft: Radius.circular(10),
               bottomRight: Radius.circular(10)),
-          border: Border.all(width: 1, color: Color(0xffe5e5e5)),
+          border: Border.all(width: 1, color: const Color(0xffe5e5e5)),
         );
       } else {
-        decoration = BoxDecoration(
+        decoration = const BoxDecoration(
           color: Colors.white, // 底色
           border: Border(
               left: BorderSide(color: Colors.white, width: 1),
@@ -165,7 +166,7 @@ class _BottomSheetWidgetState extends State<BottomSheetWidget> {
     }
     itemContainer = Container(
         height: itemHeight,
-        margin: EdgeInsets.only(left: 10, right: 10),
+        margin: const EdgeInsets.only(left: 10, right: 10),
         decoration: decoration,
         child: center);
 

@@ -1,8 +1,8 @@
 /*
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-05-08 09:15:59
- * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-09-29 10:50:58
+ * @LastEditors: hanlf2 751174479@qq.com
+ * @LastEditTime: 2024-11-25 11:19:51
  * @FilePath: /kong_matser/lib/views/page/NFC/page/ddssettting/page/deviceConfig/debugpage.dart
  * @Description: 配置设备“参数信息”  主要修改节点的 swInputDefault 属性
  */
@@ -141,13 +141,13 @@ class _debugpageState extends State<debugpage> {
 
   _setNodeValue(nodeID, nodeName, newValue) async {
     bool isback = await divConfirmDialog(context,
-        confirmTitle: "是否下发修改",
-        confirmDescription: "${nodeName} 修改至：${newValue}");
+        confirmTitle: tr("debugTip"),
+        confirmDescription: "${nodeName} ${tr("debugTipTo")} {newValue}");
     if (isback) {
       var postData = {
         'devid': widget.editItemIndex,
         'nodeid': nodeID,
-        'outofs': 1,
+        'outofs': 0,
         'value': newValue,
       };
       await toSetDebug(postData, context);
@@ -461,7 +461,10 @@ class _debugpageState extends State<debugpage> {
                                   _setNodeValue(nodeIDbyName, value, Setting);
                                 } else {
                                   SmartDialog.showToast(
-                                      tr('请输入$minValue至$maxValue范围内值'));
+                                      tr('inputlimit',namedArgs: {
+                                        "minValue":"$minValue",
+                                        "maxValue":"$maxValue"
+                                      }));
                                 }
                               }
                             },
@@ -484,7 +487,7 @@ class _debugpageState extends State<debugpage> {
                                         color: Colors.black, fontSize: 12.0)),
                                 validator: (v) {
                                   if (v == null || v.isEmpty) {
-                                    return '输入不能为空';
+                                    return tr('value.isEmpty');
                                   }
                                   return null;
                                 },

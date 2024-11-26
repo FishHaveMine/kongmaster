@@ -2,10 +2,12 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-03-01 16:27:06
  * @LastEditors: hanlf2 751174479@qq.com
- * @LastEditTime: 2024-11-06 20:40:15
+ * @LastEditTime: 2024-11-25 17:21:26
  * @FilePath: /kong_matser/lib/globalData.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
@@ -14,8 +16,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:kong/unit/confirm.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:get/get.dart' hide Response;
+
 String version = '1.0.13';
 String versionTime = '_0424';
+
 class GlobalData with ChangeNotifier, DiagnosticableTreeMixin {
   //是否已经登录
   bool _hasLogin = false;
@@ -25,33 +30,39 @@ class GlobalData with ChangeNotifier, DiagnosticableTreeMixin {
 
   Future<void> initLogin() async {
     final prefs = await SharedPreferences.getInstance();
-    if(prefs.getString('kongclubeusername') != null)kongclubeusername = prefs.getString('kongclubeusername')!;
+    if (prefs.getString('kongclubeusername') != null)
+      kongclubeusername = prefs.getString('kongclubeusername')!;
     _hasLogin = prefs.getString('token') != null &&
         prefs.getString('kongLogName') != null;
     notifyListeners();
   }
+
   void userIsLogin(value) {
     _hasLogin = value;
     notifyListeners();
   }
+
   // NFC连接状态
   int NFCStatus = 0;
   void increment(value) {
     NFCStatus = value;
     notifyListeners();
   }
+
   String _deviceToken = "";
   String get deviceToken => this._deviceToken;
   void setTheDeviceToken(value) {
     _deviceToken = value;
     notifyListeners();
   }
+
   //缓存设备配置JSON
   late Map<String, dynamic> _deviceConfig;
   void UpdateDeviceConfig(Map<String, dynamic> config) {
     _deviceConfig = config;
     notifyListeners();
   }
+
   //dds编辑中的设备 对应的 config 地址对象
   late Map<String, dynamic> _ddsDeviceConfigMap;
   Map<String, dynamic> get ddsDeviceConfigMap => this._ddsDeviceConfigMap;
@@ -59,8 +70,8 @@ class GlobalData with ChangeNotifier, DiagnosticableTreeMixin {
     print("缓存设备配置");
     _ddsDeviceConfigMap = config;
   }
-  Map<String, dynamic> get deviceConfig => this._deviceConfig;
 
+  Map<String, dynamic> get deviceConfig => this._deviceConfig;
 
   var vrf_common = [];
   var vrf_devices = [];
@@ -92,11 +103,10 @@ class GlobalData with ChangeNotifier, DiagnosticableTreeMixin {
   }
 }
 
-
 String apiHost = "btri-dev.midea.com";
 String file_Url = '';
 String externalVersion = '1.0.1';
-String internalVersion = '10';
+String internalVersion = '18';
 final options = BaseOptions(
   baseUrl: 'https://${apiHost}/api/apps-version-manager/',
   connectTimeout: const Duration(seconds: 30),
@@ -109,17 +119,18 @@ void _launchURL(String url) async {
 }
 
 checkversion(context) async {
+  bool isAndroid = Platform.isAndroid;
+  print("isAndroid: $isAndroid");
   try {
     Response response = await dio.post('/v1/app/use/getLatest', data: {
       "appId": "com.midea.kong",
-      "channelId": "4",
+      "channelId": isAndroid ? "4" : "2",
     });
-    print(response);
     if (response.data['success']) {
-      if(response.data['data'] == null ) {
+      if (response.data['data'] == null) {
         return;
       }
-      file_Url = response.data['data']['fileUrl'];
+      file_Url = isAndroid ? response.data['data']['fileUrl'] :response.data['data']['appStoreUrl'];
       String external_Version = response.data['data']['externalVersion'];
       String internal_Version = response.data['data']['internalVersion'];
       String upgrade = response.data['data']['upgrade'].toString();
@@ -183,5 +194,13 @@ checkversion(context) async {
     }
   } catch (e) {
     print(e);
+  }
+}
+
+class publicController extends GetxController {
+  RxInt showingdevicetype = 1.obs;
+  void setshowingdevicetype(val) {
+    showingdevicetype.value = val;
+    update();
   }
 }

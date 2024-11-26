@@ -813,7 +813,7 @@ toComplectWrite(String jsonString, bool isShowConfirm, context) async {
         NFCConnectPageState.reset();
         _finish();
         bool? back = await ResultConfirm.show<bool>(context, true,
-            tip_Title: '写入成功', tip_Description: '');
+            tip_Title: tr('writersuccess'), tip_Description: '');
         return true;
       } else {
         return true;
@@ -837,7 +837,7 @@ toWriteTheJSON(String jsonString, context) async {
     isFinsh = await toComplectWrite(jsonString, true, context);
     if (ErrorTime > 5) {
       bool? back = await ResultConfirm.show<bool>(context, false,
-          tip_Title: '写入失败', tip_Description: '');
+          tip_Title: tr('writererror'), tip_Description: '');
       ErrorTime = 0;
       NFCConnectPageState.reset();
       return false;
@@ -897,7 +897,7 @@ Future<String> toConfigEdit(context, isAutoComply) async {
       NFCConnectPageState.reset();
       _finish();
       bool? back = await ResultConfirm.show<bool>(context, false,
-          tip_Title: '数据解析失败', tip_Description: '');
+          tip_Title: tr('nfcreaderror'), tip_Description: '');
     }
     var data = json.decode(jsonString);
     print(data);
@@ -980,7 +980,7 @@ Future<void> toReadTheSensor(context, {String jsonString = ""}) async {
       bool? back = await ResultConfirm.show<bool>(
         context,
         false,
-        tip_Title: '写入失败',
+        tip_Title: tr('writererror'),
       );
       ErrorTime = 0;
       NFCConnectPageState.reset();
@@ -1010,23 +1010,23 @@ Future<void> toReadTheSensor(context, {String jsonString = ""}) async {
     if (getFirstString == "") {
       try {
         getFirstString = await _toConfigEdit(context);
-        sendingPresent.changeTip("成功读取配置信息，开始写入");
+        sendingPresent.changeTip(tr("nfcwriter"));
         await Future.delayed(const Duration(seconds: 1));
       } catch (e) {
-        sendingPresent.changeTip("读取配置信息失败，重新读取");
+        sendingPresent.changeTip(tr("nfcreadagain"));
         ErrorTime++;
         await Future.delayed(const Duration(seconds: 1));
         return true;
       }
     } else {
-      sendingPresent.changeTip("开始数据解析");
+      sendingPresent.changeTip(tr("nfcdatatranslate"));
     }
 
     if (getFirstString != '' && !isWriteFinsh) {
       try {
         var data = json.decode(getFirstString);
       } catch (e) {
-        sendingPresent.changeTip("数据解析失败,尝试重新读取");
+        sendingPresent.changeTip(tr("nfcdatatranslateerror"));
         ErrorTime++;
         getFirstString = '';
         return true;
@@ -1067,7 +1067,9 @@ Future<void> toReadTheSensor(context, {String jsonString = ""}) async {
 
     await Future.delayed(const Duration(milliseconds: 500));
     sendingPresent.changePresent(0);
-    sendingPresent.changeTip("尝试获取实时环境值第（${ErrorTime + 1}）次");
+    sendingPresent.changeTip(tr("nfctryread",namedArgs: {
+      "ErrorTime":"${ErrorTime + 1}"
+    }));
 
     if (ErrorTime > 10) {
       NFCConnectPageState.reset();
@@ -1133,7 +1135,7 @@ Future<void> toSensor(context) async {
         barrierDismissible: false, // user must tap button!
         builder: (BuildContext context) {
           return AlertDialog(
-              title: Text('传感器数据'),
+              title: Text('sensortitle').tr(),
               content: SingleChildScrollView(child: Text(jsonString)),elevation: 0,
               actions: <Widget>[
                 TextButton(

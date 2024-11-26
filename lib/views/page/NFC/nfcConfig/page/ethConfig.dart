@@ -75,9 +75,10 @@ Widget createSwitchItem(context, key,
               // // height: 35,
               alignment: Alignment.centerLeft,
               child: Text(
+                childop != "" ? tr(childop) :
                 tr(op) == ""
                     ? key == 'TR'
-                        ? '状态'
+                        ? tr('statustitle')
                         : op
                     : tr(op),
                 textAlign: TextAlign.left,
@@ -264,17 +265,17 @@ Widget _createItemWidget(
           onTap: () {
             if (!isEnabled) {
               Clipboard.setData(ClipboardData(text: callValue.toString()));
-              SmartDialog.showToast("已复制内容");
+              SmartDialog.showToast(tr("copytip"));
             }
           },
           child: TextFormField(
               enabled: !isDisable && isEnabled,
               validator: (v) {
                 if (v == null || v.isEmpty) {
-                  return '请输入';
+                  return tr('inpttip');
                 }
                 if (callKey == 'pw' && (v.length < 8 || v.length > 63)) {
-                  return '请输入8~63位密码';
+                  return tr('inpttip.pw');
                 }
                 return null;
               },
@@ -329,7 +330,7 @@ Widget _createItemWidget(
           onTap: () {
             if (!isEnabled) {
               Clipboard.setData(ClipboardData(text: callValue.toString()));
-              SmartDialog.showToast("已复制内容");
+              SmartDialog.showToast(tr("copytip"));
             }
           },
           child: TextFormField(
@@ -598,7 +599,7 @@ List<Widget> eth_page(NFC_APConfig, context, StreamController streamController,
                   tr(element) +
                       (baseConfig[element].runtimeType.toString() ==
                               '_InternalLinkedHashMap<String, dynamic>'
-                          ? "配置"
+                          ? tr("configtitle")
                           : ''),
                   style: baseConfig[element].runtimeType.toString() ==
                           '_InternalLinkedHashMap<String, dynamic>'
@@ -750,7 +751,7 @@ List<Widget> eth_page(NFC_APConfig, context, StreamController streamController,
                                         Clipboard.setData(ClipboardData(
                                             text: baseConfig[element]
                                                 .toString()));
-                                        SmartDialog.showToast("已复制内容");
+                                        SmartDialog.showToast(tr("copytip"));
                                       }
                                     },
                                     child: ['X8', 'X9', 'X10', 'X11'].contains(element) &&
@@ -765,17 +766,17 @@ List<Widget> eth_page(NFC_APConfig, context, StreamController streamController,
                                                     10, 10, 0, 0),
                                             title: '',
                                             borderColor: Colors.transparent,
-                                            optionsList: const [
+                                            optionsList:  [
                                               {
-                                                'text': '断开',
-                                                'name': '断开',
-                                                'label': '断开',
+                                                'text': tr('mutiFunc0'),
+                                                'name':  tr('mutiFunc0'),
+                                                'label':  tr('mutiFunc0'),
                                                 'value': 0
                                               },
                                               {
-                                                'text': '导通',
-                                                'name': '导通',
-                                                'label': '导通',
+                                                'text':  tr('mutiFunc1'),
+                                                'name':  tr('mutiFunc1'),
+                                                'label':  tr('mutiFunc1'),
                                                 'value': 1
                                               }
                                             ],
@@ -796,7 +797,7 @@ List<Widget> eth_page(NFC_APConfig, context, StreamController streamController,
                                         : TextFormField(
                                             validator: (v) {
                                               if (v == null || v.isEmpty) {
-                                                return '请输入';
+                                                return tr('self.input');
                                               }
                                               return null;
                                             },
@@ -1198,7 +1199,7 @@ List<Widget> eth_page(NFC_APConfig, context, StreamController streamController,
                 //TextBaseline.ideographic：文字基线是表意字基线；
                 //如果字符本身超出了alphabetic 基线，那么ideograhpic基线位置在字符本身的底部。
                 textBaseline: TextBaseline.alphabetic),
-          ),
+          ).tr(),
           const SizedBox(
             height: 15,
           )

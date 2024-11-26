@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+<body>
+  <div id="mock"></div>
+  <script>
+    // 创建WebSocket连接
+    const socket = new WebSocket('ws://192.168.100.134:8888/');
+
+    // 连接成功时触发
+    socket.addEventListener('open', (event) => {
+      console.log('WebSocket connected');
+      
+      // 发送消息
+      socket.send('Hello, server!');
+    });
+
+    // 接收到消息时触发
+    socket.addEventListener('message', (event) => {
+      console.log('Received message:', event.data);
+      document.getElementById('mock').innerHTML =  event.data;
+    });
+
+    // 连接关闭时触发
+    socket.addEventListener('close', (event) => {
+      console.log('WebSocket closed:', event.code, event.reason);
+    });
+
+    // 连接出错时触发
+    socket.addEventListener('error', (event) => {
+      console.error('WebSocket error:', event);
+    });
+
+    setInterval(() => {
+      socket.send(new Date().getTime());
+    }, 10000);
+  </script>
+</body>
+</html>

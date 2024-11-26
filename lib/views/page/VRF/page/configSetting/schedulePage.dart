@@ -65,7 +65,7 @@ class _schedulePageState extends State<schedulePage> {
 
     print('_scencePagestate _initList');
     if (_vrfsetttingController.devices.isEmpty && !_vrfsetttingController.devices_Loaded.value) {
-      SmartDialog.showLoading(msg: "请求设备数据中....");
+      SmartDialog.showLoading(msg:tr("vrfsettting.getdate"));
       try {
         var back = await udpService?.post({
           "op": "get_config_deviceList",
@@ -87,7 +87,7 @@ class _schedulePageState extends State<schedulePage> {
     }
 
     if (_vrfsetttingController.scenes.isEmpty && !_vrfsetttingController.scenes_Loaded.value) {
-      SmartDialog.showLoading(msg: "请求场景数据中....");
+      SmartDialog.showLoading(msg:tr("vrfsettting.getsceneList"));
       try {
         var back = await udpService?.post({
           "op": "get_config_sceneList",
@@ -109,7 +109,7 @@ class _schedulePageState extends State<schedulePage> {
     }
 
     if (_vrfsetttingController.schedule.isEmpty && !_vrfsetttingController.schedule_Loaded.value) {
-      SmartDialog.showLoading(msg: "请求日程数据中....");
+      SmartDialog.showLoading(msg:tr("vrfsettting.getscheduleList"));
       try {
         var back = await udpService?.post({
           "op": "get_config_scheduleList",
@@ -142,7 +142,7 @@ class _schedulePageState extends State<schedulePage> {
   _intMap() {
     if (_vrfsetttingController.scenes.isNotEmpty) {
       for (var element in _vrfsetttingController.scenes) {
-        scenes[element['idx']] = element;
+        scenes[element['idx'].toString()] = element;
       }
     }
     setState(() {
@@ -331,18 +331,18 @@ class _schedulePageState extends State<schedulePage> {
                                                             children: [
                                                               Text(
                                                                   schedule[index]['t'] ??
-                                                                      '',
+                                                                      '--',
                                                                   style: deviceCardDescription(
                                                                       context)),
                                                               const SizedBox(
                                                                 width: 14,
                                                               ),
                                                               Text(
-                                                                  scenes[schedule[index]['scIdx']] ==
+                                                                  scenes[schedule[index]['scIdx'].toString()] ==
                                                                           null
                                                                       ? ''
                                                                       : scenes[schedule[index]
-                                                                              ['scIdx']]
+                                                                              ['scIdx'].toString()]
                                                                           ['n'],
                                                                   style: deviceCardDescriptionBlack(
                                                                       context)),

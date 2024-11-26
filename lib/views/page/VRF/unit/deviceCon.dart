@@ -101,7 +101,7 @@ class _acConFormState extends State<acConForm> {
                 children: [
                   GestureDetector(
                       onTap: () {
-                        if (editItem['temp'] - 0.5 >= 16) {
+                        if ((double.parse(editItem['temp'].toString()) - 0.5) >= 17) {
                           setState(() {
                             editItem['temp'] = editItem['temp'] - 0.5;
                           });
@@ -145,7 +145,7 @@ class _acConFormState extends State<acConForm> {
                   ),
                   GestureDetector(
                       onTap: () {
-                        if (editItem['temp'] + 0.5 <= 36) {
+                        if ((double.parse(editItem['temp'].toString()) + 0.5) <= 30) {
                           setState(() {
                             editItem['temp'] = editItem['temp'] + 0.5;
                           });

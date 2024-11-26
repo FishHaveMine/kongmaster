@@ -1,8 +1,10 @@
+// ignore_for_file: use_build_context_synchronously
+
 /*
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-09-26 09:44:41
- * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-05-28 17:43:47
+ * @LastEditors: hanlf2 751174479@qq.com
+ * @LastEditTime: 2024-11-23 11:12:46
  * @FilePath: /kong_matser/lib/views/page/NFC/nfcConfig/nfcConfigForm.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -52,7 +54,7 @@ class _nfcConfigEditFormState extends State<nfcConfigEditForm> {
   final List<BottomNavigationBarItem> _barItem = [
     //底部选项列表
      BottomNavigationBarItem(
-        icon: Icon(Icons.settings_applications), label: tr('config')),
+        icon: const Icon(Icons.settings_applications), label: tr('config')),
   ];
 
   Map<String, dynamic> NFC_APConfig = {};
@@ -187,7 +189,7 @@ class _nfcConfigEditFormState extends State<nfcConfigEditForm> {
               //判断是否编辑过
               if (isHaveEdit.value) {
                 bool isback = await divConfirmDialog(context,
-                    confirmDescription: '是否退出当前配置？');
+                    confirmDescription: tr('nfcConfigEditForm.WillPopScope'));
                 if (isback) {
                   // if (_formKey.currentState!.validate()) {
                   //   _formKey.currentState?.save();
@@ -347,7 +349,7 @@ class _nfcConfigEditFormState extends State<nfcConfigEditForm> {
                                                                     15),
                                                             child:
                                                                 TextFormField(
-                                                                    validator: (value) {if (value == null || value.isEmpty) {return '输入不能为空';}return null;},
+                                                                    validator: (value) {if (value == null || value.isEmpty) {return tr('value.isEmpty');}return null;},
                                                                     decoration:
                                                                         InputDecoration(
                                                                       labelText:
@@ -379,7 +381,7 @@ class _nfcConfigEditFormState extends State<nfcConfigEditForm> {
                                                                     15),
                                                             child:
                                                                 TextFormField(
-                                                                    validator: (value) {if (value == null || value.isEmpty) {return '输入不能为空';}return null;},
+                                                                    validator: (value) {if (value == null || value.isEmpty) {return tr('value.isEmpty');}return null;},
                                                                     decoration:
                                                                         InputDecoration(
                                                                       labelText:
@@ -502,9 +504,9 @@ class _nfcConfigEditFormState extends State<nfcConfigEditForm> {
                                 HttpUtil HttpUtildio = new HttpUtil();
                                 var response = await HttpUtildio.post(Api.ADDDSDevice,parameters: postData);
                                 if (response.data['success']) {
-                                  await divTipConfirmDialog(context,confirmDescription:'上传云端成功');
+                                  await divTipConfirmDialog(context,confirmDescription:tr('nfcConfigEditForm.cloudUpload'));
                                 } else {
-                                  await divTipConfirmDialog(context,confirmDescription:'该设备已同步云端');
+                                  await divTipConfirmDialog(context,confirmDescription:tr('nfcConfigEditForm.cloudUploadOn'));
                                 }
                               }
                             }),
@@ -633,14 +635,14 @@ class _nfcConfigEditFormState extends State<nfcConfigEditForm> {
                                                             width: 320.w,
                                                             height: 50.h,
                                                             child: Column(
-                                                              children: const [
-                                                                Padding(
+                                                              children:  [
+                                                                const Padding(
                                                                   padding:
                                                                       EdgeInsets
                                                                           .all(
                                                                               15),
                                                                 ),
-                                                                Text("是否完成编辑？"),
+                                                                const Text("nfcConfigEditForm.finish").tr(),
                                                               ],
                                                             ),
                                                           ),
@@ -678,7 +680,7 @@ class _nfcConfigEditFormState extends State<nfcConfigEditForm> {
                                                                           Navigator.of(context)
                                                                               .pop(false);
                                                                         },
-                                                                        child: const Text("取消"))),
+                                                                        child: const Text("nfcConfigEditForm.cancel").tr())),
                                                                 SizedBox(
                                                                     width: 120
                                                                         .w, // 宽度值必须设置为double.infinity
@@ -695,7 +697,7 @@ class _nfcConfigEditFormState extends State<nfcConfigEditForm> {
                                                                           Navigator.of(context)
                                                                               .pop(true);
                                                                         },
-                                                                        child: const Text("确定")))
+                                                                        child: const Text("nfcConfigEditForm.sbumit").tr()))
                                                               ],
                                                             )
                                                           ],
@@ -754,7 +756,7 @@ class _nfcConfigEditFormState extends State<nfcConfigEditForm> {
                                                       }
                                                     }
                                                   },
-                                                  child: const Text("写入配置")),
+                                                  child: const Text("nfcConfigEditForm.commit").tr()),
                                             )))
                                   ]),
                             ),

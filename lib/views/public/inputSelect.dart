@@ -79,7 +79,7 @@ class _inputSelectState extends State<inputSelect> {
             {labelList.add(item['label'].toString())}
         });
     myController.text =
-        labelList.toString().replaceAll('[', '').replaceAll(']', '');
+        tr(labelList.toString().replaceAll('[', '').replaceAll(']', ''));
   }
 
   @override
@@ -100,12 +100,12 @@ class _inputSelectState extends State<inputSelect> {
         // [ isMultiple ] 为 true 多选，显示多个标签
         if (widget.isMultiple) {
           myController.text += value != -1 && _options[value!] != null
-              ? _options[value!]['label'].toString().tr() + ','
+              ? tr(_options[value!]['label'].toString()) + ','
               : '';
         } else {
           // [ isMultiple ] 为 false 单选，显示单个标签
           myController.text = value != -1 && _options[value!] != null
-              ? _options[value!]['label'].toString().tr()
+              ? tr(_options[value!]['label'].toString())
               : '';
         }
       });
@@ -136,7 +136,6 @@ class _inputSelectState extends State<inputSelect> {
               baseValue: initValueState,
               titleName: widget.title);
           int choose = 0;
-          print(selectedIndex);
           selectedIndex.then((value) => {handelBack(value, _options)});
         }
       },
@@ -150,7 +149,7 @@ class _inputSelectState extends State<inputSelect> {
           ? showBorder
               ? InputDecoration(
                   labelText: tr(widget.title),
-                  hintText: "请输入" + tr(widget.title),
+                  hintText: tr("inputTip") + tr(widget.title),
                   labelStyle: getTipContent(context),
                   filled: true,
                   fillColor: Theme.of(context).backgroundColor,
@@ -159,7 +158,7 @@ class _inputSelectState extends State<inputSelect> {
                   ))
               : InputDecoration(
                   labelText: tr(widget.title),
-                  hintText: "请输入" + tr(widget.title),
+                  hintText: tr("inputTip") + tr(widget.title),
                   labelStyle: getTipContent(context),
                   focusedBorder: UnderlineInputBorder(
                       borderSide: BorderSide(color: widget.borderColor)),
@@ -192,7 +191,7 @@ class _inputSelectState extends State<inputSelect> {
         if (widget.isRequired) {
           if (value == null || value.isEmpty || myController.text == '') {
             widget.onValidator();
-            return '请选择';
+            return tr('selectisRequired');
           } else {
             return null;
           }

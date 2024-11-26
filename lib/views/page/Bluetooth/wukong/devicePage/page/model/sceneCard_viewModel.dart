@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -179,9 +180,9 @@ class _iconSelectBottomState extends State<iconSelectBottom> {
             children: [
               Center(
                 child: Text(
-                  '图标选择',
+                  'iconselect',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.0),
-                ),
+                ).tr(),
               ),
             ],
           ),

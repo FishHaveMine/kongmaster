@@ -1,8 +1,8 @@
 /*
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-09-09 10:36:56
- * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-10-30 11:32:49
+ * @LastEditors: hanlf2 751174479@qq.com
+ * @LastEditTime: 2024-11-25 18:11:08
  * @FilePath: /kong_matser/lib/views/public/DropdownList.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -58,9 +58,12 @@ class _MyDropdownButtonFormFieldState extends State<MyDropdownButtonFormField> {
     stringItems = items.map((item) {
       return DropdownMenuItem<String>(
         value: item!['value'].toString(), // 假设 Map 中有一个名为 value 的键
-        child:  widget.needTr
+        child: SizedBox(
+          width: 240,
+          child:  widget.needTr
             ? Text(tr(item!['label']))
             : Text(item!['label']),
+        ),
          // 假设 Map 中有一个名为 label 的键
       );
     }).toList();
@@ -71,14 +74,15 @@ class _MyDropdownButtonFormFieldState extends State<MyDropdownButtonFormField> {
 
   @override
   Widget build(BuildContext context) {
-    return IgnorePointer(
+    return Container(
+      child: IgnorePointer(
         ignoring: widget.isDisable,
         child:DropdownButtonFormField<String>(
           // menuMaxHeight: 240,
           validator: (String? value) {
             if (widget.isRequired) {
               if (value == null || value.isEmpty) {
-                return '请选择';
+                return tr('selectisRequired');
               } else {
                 return widget.divValidator(value);
               }
@@ -88,7 +92,7 @@ class _MyDropdownButtonFormFieldState extends State<MyDropdownButtonFormField> {
           },
           decoration: InputDecoration(
             labelText: widget.title == '' ? null : widget.title,
-            hintText: "请输入${widget.title}",
+            hintText: "${tr("self.input")}${widget.title}",
             labelStyle: getTipContent(context),
             filled: widget.title == '',
             fillColor: const Color.fromRGBO(243, 243, 243, 1),
@@ -118,6 +122,7 @@ class _MyDropdownButtonFormFieldState extends State<MyDropdownButtonFormField> {
             return stringItems;
           },
         ),
-        );
+        ),
+    );
   }
 }

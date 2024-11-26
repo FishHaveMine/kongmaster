@@ -231,7 +231,7 @@ class _resetPwState extends State<resetPw> {
     var digest = md5.convert(content);
     try {
       PhoneCode.value = '';
-      SmartDialog.showLoading(msg: '请求获取验证码中，请稍后');
+      SmartDialog.showLoading(msg: tr('login.sendTheCodetip'));
       Dio dio = Dio();
       dio.options
         ..baseUrl = Api.BASE_URL
@@ -544,18 +544,20 @@ class _resetPwState extends State<resetPw> {
                                             },
                                             selfvalidate: (value) {
                                               if (value.isEmpty) {
-                                                return '输入不能为空';
+                                                return tr('value.isEmpty');
                                               }
                                               if (value.length < 10) {
-                                                return '长度不能少于10';
+                                                return tr('value.length',namedArgs: {
+                                                  "val":"10"
+                                                });
                                               }
                                               if (value.contains(' ')) {
-                                                return '密码不能包含空格';
+                                                return tr('value.contains');
                                               }
                                               if (!RegExp(
                                                       r'^(?![a-zA-Z0-9]+$)[a-zA-Z0-9\W_]{8,}$')
                                                   .hasMatch(value)) {
-                                                return '密码需包含数字、英文及特殊字符';
+                                                return tr('value.password');
                                               }
                                               return null;
                                             }))),
@@ -625,10 +627,10 @@ class _resetPwState extends State<resetPw> {
                                             },
                                             selfvalidate: (value) {
                                               if (value.isEmpty) {
-                                                return '输入不能为空';
+                                                return tr('value.isEmpty');
                                               }
                                               if (value != UserPassword.value) {
-                                                return '请输入正确密码';
+                                                return tr('value.passwordcheck');
                                               }
                                               return null;
                                             }))),

@@ -10,14 +10,14 @@ import 'package:kong/views/page/Class/deviceTypeList.dart';
 showAlertDialog(BuildContext context, VoidCallback submitFunction) {
   // set up the buttons
   Widget cancelButton = TextButton(
-    child: const Text("确定"),
+    child: const Text("determine").tr(),
     onPressed: () {
       submitFunction();
       Navigator.pop(context);
     },
   );
   Widget continueButton = TextButton(
-    child: const Text("取消"),
+    child: const Text("cancel").tr(),
     onPressed: () {
       Navigator.pop(context);
     },
@@ -25,8 +25,8 @@ showAlertDialog(BuildContext context, VoidCallback submitFunction) {
 
   AlertDialog alert = AlertDialog(
     title:
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: const [
-      Text('是否重置配置'),
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children:  [
+      Text('resetconfig').tr(),
     ]),
     titlePadding: const EdgeInsets.fromLTRB(15, 15, 0, 0), // 标题外间距
     // 标题样式 TextStyle
@@ -45,8 +45,8 @@ showAlertDialog(BuildContext context, VoidCallback submitFunction) {
     content: SizedBox(
       width: 320.w,
       height: 50,
-      child: const Center(
-        child: Text('重置配置会讲已经修改的配置恢复到默认配置，是否重置'),
+      child:  Center(
+        child: Text('resetconfig.tip').tr(),
       ),
     ),
 

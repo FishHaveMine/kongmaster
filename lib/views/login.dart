@@ -23,6 +23,8 @@ import 'loginUnit.dart';
 
 import 'package:encrypt/encrypt.dart' as encrypt;
 
+import 'userDel.dart';
+
 /// 1.输入手机号
 /// 2.检验手机号（通过 获取校验码 可用 、失败 获取校验码按钮失效）
 // ignore: camel_case_types
@@ -110,7 +112,7 @@ class _loginWebState extends State<loginWeb> {
               "password": encryptAES(Pass.value),
             });
       // SmartDialog.dismiss();
-      SmartDialog.showLoading(msg: "开始获取配置信息");
+      SmartDialog.showLoading(msg: tr("login.tip"));
       if (response.data['success']) {
         /**
          * 缓存登录信息
@@ -247,7 +249,7 @@ class _loginWebState extends State<loginWeb> {
     var digest = md5.convert(content);
     try {
       PhoneCode.value = '';
-      SmartDialog.showLoading(msg: '请求获取验证码中，请稍后');
+      SmartDialog.showLoading(msg: tr('login.sendTheCodetip'));
       await prefs.setString('userId', now.millisecondsSinceEpoch.toString());
       Dio dio = Dio();
       dio.options
@@ -806,7 +808,8 @@ class _loginWebState extends State<loginWeb> {
                                       // width: 120,
                                       // height: 65,
                                       child: Center(
-                                        child: TextButton(
+                                        child: Row(
+                                          children: [TextButton(
                                           child: Text(
                                             "userRegister",
                                             style: TextStyle(
@@ -832,7 +835,23 @@ class _loginWebState extends State<loginWeb> {
                                               });
                                             }
                                           },
-                                        ),
+                                        ), if (!Platform.isAndroid)TextButton(
+                                          child: Text(
+                                            "userDel",
+                                            style: TextStyle(
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w400,
+                                                color: Theme.of(context)
+                                                    .focusColor),
+                                          ).tr(),
+                                          onPressed: () async {
+                                            var phoneBack =
+                                                await Get.to(userDel(
+                                              loginPhone: UserName.value,
+                                            ));
+                                          },
+                                        ),],
+                                        )
                                       ),
                                     ),
                                     if (!Platform.isAndroid) SizedBox(
@@ -841,7 +860,7 @@ class _loginWebState extends State<loginWeb> {
                                       child: Center(
                                         child: TextButton(
                                           child: Text(
-                                            "账号密码登录",
+                                            "login.userlogin",
                                             style: TextStyle(
                                                 fontSize: 14,
                                                 fontWeight: FontWeight.w400,
@@ -1296,7 +1315,7 @@ class _loginWebState extends State<loginWeb> {
                                     SizedBox(
                                       child: TextButton(
                                         child: Text(
-                                          "手机验证码登录",
+                                          "login.phonelogin",
                                           style: TextStyle(
                                               fontSize: 14,
                                               fontWeight: FontWeight.w400,

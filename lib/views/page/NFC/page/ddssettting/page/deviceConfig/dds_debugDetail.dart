@@ -1,8 +1,8 @@
 /*
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-05-05 14:11:23
- * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-04-18 17:16:09
+ * @LastEditors: hanlf2 751174479@qq.com
+ * @LastEditTime: 2024-11-25 11:16:42
  * @FilePath: /kong_matser/lib/views/page/NFC/page/ddssettting/page/deviceConfig/index.dart
  * @Description: 设备配置页面  首先打开硬件信息配置，硬件配置完成后才能继续下一步操作
  */
@@ -185,7 +185,7 @@ class _dds_debugDetailState extends State<dds_debugDetail>
                                     ));
                     },
                     child: const Text(
-                      "原理图",
+                      "ddssettting.svgPrint",
                       style: TextStyle(color: Colors.white),
                     ).tr())
               ]),

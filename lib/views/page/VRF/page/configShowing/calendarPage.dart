@@ -294,7 +294,7 @@ class _scheduleListState extends State<scheduleList> {
                                                                         ['scIdx']
                                                                     .toString()]
                                                                 ['n']
-                                                            : '场景${ShowList[index]['scIdx']}',
+                                                            : '${tr("name.scene")}${ShowList[index]['scIdx']}',
                                                         style:
                                                             deviceCardDescriptionBlack(
                                                                 context))

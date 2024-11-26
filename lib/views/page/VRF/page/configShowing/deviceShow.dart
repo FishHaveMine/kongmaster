@@ -45,7 +45,7 @@ class _deviceShowState extends State<deviceShow> {
   Timer? t;
   _initTime() {
     _initStatus();
-    t = Timer.periodic(const Duration(seconds: 10), (timer) {
+    t = Timer.periodic(const Duration(seconds: 5), (timer) {
       _initStatus();
     });
   }
@@ -54,21 +54,24 @@ class _deviceShowState extends State<deviceShow> {
   int errorStatusTime = 0;
   _initStatus() async {
     try {
-      var back = await udpService?.post({
-        "op": "get_device_status",
-        "data": {"deviceList": devicesIdx},
-      });
-      List data = back['data']['deviceList'];
-      for (var element in data) {
-        if (element['pm25'] == null && element['co2'] == null) {
-          environment[element['idx']] = element;
+      print("_isMethodExecuted: $_isMethodExecuted");
+      if(_isMethodExecuted) {
+        var back = await udpService?.post({
+          "op": "get_device_status",
+          "data": {"deviceList": devicesIdx},
+        });
+        List data = back['data']['deviceList'];
+        for (var element in data) {
+          if (element['pm25'] == null && element['co2'] == null) {
+            environment[element['idx']] = element;
+          }
         }
+        setState(() {
+          keyID = DateTime.now().toString();
+          environment;
+        });
+        errorStatusTime = 0;
       }
-      setState(() {
-        keyID = DateTime.now().toString();
-        environment;
-      });
-      errorStatusTime = 0;
     } catch (e) {
       // print(e);
       // errorStatusTime++;
@@ -113,7 +116,7 @@ class _deviceShowState extends State<deviceShow> {
     devicesIdx = [];
     if (_vrfsetttingController.devices.isEmpty &&
         !_vrfsetttingController.devices_Loaded.value) {
-      SmartDialog.showLoading(msg: "请求设备数据中....");
+      SmartDialog.showLoading(msg:tr("vrfsettting.getdate"));
       try {
         var back = await udpService?.post({
           "op": "get_config_deviceList",
@@ -137,28 +140,12 @@ class _deviceShowState extends State<deviceShow> {
   }
 
 
- Timer? _throttleTimer; // 用于控制执行频率
-  bool _isMethodExecuted = false; // 用于标记方法是否已执行
+  bool _isMethodExecuted = true; // 用于标记方法是否已执行
 
   // 方法：设置 5 秒内只执行一次
   void _performAction(restart) {
-    if (_isMethodExecuted) return; // 如果方法已执行，则不再执行
-
-    // 设置方法执行标记为 true
     setState(() {
-      _isMethodExecuted = true;
-    });
-
-    // 执行你想要的方法逻辑
-    print("方法执行中...");
-     _cleanClock(restart);
-
-    // 设置 5 秒后重新允许方法执行
-    _throttleTimer = Timer(const Duration(seconds: 5), () {
-      setState(() {
-        _isMethodExecuted = false; // 5 秒后可以再次执行方法
-      });
-      print("方法可以重新执行了");
+      _isMethodExecuted = restart;
     });
   }
 
@@ -187,7 +174,6 @@ class _deviceShowState extends State<deviceShow> {
   void dispose() {
     try {
       t!.cancel();
-    _throttleTimer?.cancel(); // 页面销毁时取消定时器
     } catch (e) {}
     super.dispose();
   }
@@ -373,6 +359,7 @@ class _deviceItemState extends State<deviceItem> {
   }
 
   _sendAcStatus(item, context) async {
+    print( {'idx': Item['idx'], ...item});
     try {
       SmartDialog.showLoading(msg: tr('con_sending'));
       var back = await udpService?.post({
@@ -637,7 +624,7 @@ class _deviceItemState extends State<deviceItem> {
                                         ),
                                         ToggleSwitch(
                                             initialLabelIndex:
-                                                editItem['onoff'],
+                                                editItem['onoff'] ?? 0,
                                             onToggle: (val) {
                                               editItem['onoff'] = val;
                                             },
@@ -658,7 +645,7 @@ class _deviceItemState extends State<deviceItem> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        Text(tr('用电量：'),
+                                        Text(tr('vrfsettting.totalEnergy'),
                                             style: deviceCardTitle(context)),
                                         const SizedBox(
                                           height: 16,
@@ -689,7 +676,7 @@ class _deviceItemState extends State<deviceItem> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        Text(tr('功率：'),
+                                        Text(tr('vrfsettting.power'),
                                             style: deviceCardTitle(context)),
                                         const SizedBox(
                                           height: 16,
@@ -788,7 +775,11 @@ class _deviceItemState extends State<deviceItem> {
   _showonoff() async {
     widget.switechUpdate(false);
     bool isChange = await divConfirmDialog(context,
-        confirmDescription: '是否${isOn ? "关闭" : "开启"}该设备？');
+        confirmDescription: tr("vrfsettting.showonoff",namedArgs: {
+          "isOn":isOn ? tr("关闭") : tr("开启")
+        }));
+        
+       
     if (isChange) {
       errorStatusTime = 0;
       // ignore: use_build_context_synchronously
@@ -796,6 +787,46 @@ class _deviceItemState extends State<deviceItem> {
     }
 
     widget.switechUpdate(true);
+  }
+
+  _ERRORCHANGE(number){
+    if(number == null) {
+
+  return "--";
+    }
+    try{
+        // 定义范围和前缀列表
+  List<Map<String, dynamic>> ranges = [
+    {"start": 1, "end": 20, "prefix": "A"},
+    {"start": 21, "end": 40, "prefix": "b"},
+    {"start": 41, "end": 60, "prefix": "C"},
+    {"start": 61, "end": 80, "prefix": "E"},
+    {"start": 81, "end": 100, "prefix": "F"},
+    {"start": 101, "end": 120, "prefix": "H"},
+    {"start": 121, "end": 140, "prefix": "L"},
+    {"start": 141, "end": 160, "prefix": "J"},
+    {"start": 161, "end": 180, "prefix": "n"},
+    {"start": 181, "end": 200, "prefix": "P"},
+    {"start": 201, "end": 220, "prefix": "r"},
+    {"start": 221, "end": 240, "prefix": "t"},
+  ];
+
+  // 扩展的字符集合
+  List<String> suffixes = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", 
+                            "A", "B", "C", "D", "E", "F", "H", "L", "P", "U"];
+
+  for (var range in ranges) {
+    if (number >= range["start"] && number <= range["end"]) {
+      int index = number - range["start"];
+      String prefix = range["prefix"];
+      return "$prefix${suffixes[index]}";
+    }
+  }
+
+  return "--";
+    } catch(e){
+      return "--";
+    }
   }
 
   @override
@@ -852,10 +883,12 @@ class _deviceItemState extends State<deviceItem> {
                         width: 4,
                         height: double.infinity,
                       ),
-                      Text(
-                        Item['n'],
+                      Expanded(child: Text(
+                        "${Item['n']}",
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
                         style: deviceTitle(context),
-                      )
+                      ))
                     ],
                   )),
               const Divider(height: 1, color: Color.fromARGB(46, 0, 0, 0)),
@@ -996,7 +1029,7 @@ class _deviceItemState extends State<deviceItem> {
                                             status['error'] > 0 &&
                                             conable)
                                           Text(
-                                            'E${status['error']}',
+                                            '${_ERRORCHANGE(int.tryParse(status['error'].toString()))}',
                                             style:
                                                 deviceDescriptionError(context),
                                           ),

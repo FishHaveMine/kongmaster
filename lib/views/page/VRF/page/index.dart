@@ -93,8 +93,8 @@ class _vrfsetttingState extends State<vrfsettting>
               ),
               Text(
                 _vrfsetttingController.devices.isEmpty
-                    ? '请先创建设备并同步到控制器'
-                    : '请先同步配置到控制器',
+                    ? tr('vrfsettting.devicesisEmpty')
+                    : tr('vrfsettting.devicesisNotEmpty'),
                 style: const TextStyle(
                     color: Color.fromRGBO(38, 38, 38, 1),
                     fontSize: 16,
@@ -104,13 +104,13 @@ class _vrfsetttingState extends State<vrfsettting>
                 height: 12,
               ),
               const Text(
-                '完成配置同步后,可以进入展示页面',
+                'vrfsettting.isEditBtn',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     color: Color.fromRGBO(15, 17, 28, 0.5),
                     fontSize: 16,
                     fontWeight: FontWeight.w400),
-              ),
+              ).tr(),
               const SizedBox(
                 height: 24,
               ),
@@ -129,12 +129,12 @@ class _vrfsetttingState extends State<vrfsettting>
                 tip.dismiss();
               },
               child: const Text(
-                '我知道了',
+                'vrfsettting.iknow',
                 style: TextStyle(
                     color: Colors.white,
                     fontSize: 16,
                     fontWeight: FontWeight.w500),
-              ),
+              ).tr(),
             ),
           ),
           const SizedBox(
@@ -455,7 +455,7 @@ class _vrfsetttingState extends State<vrfsettting>
                                 if (tabActiveIndex == 0)
                                   kongButton(
                                     buttonSize: Size(167.w, 48),
-                                    label: '保存为快捷',
+                                    label: tr('vrfsettting.savebtn'),
                                     onPress: () async {
                                       bool isback = await divConfirmDialog(
                                           context,
@@ -487,7 +487,7 @@ class _vrfsetttingState extends State<vrfsettting>
                                 if (tabActiveIndex == 0)
                                   kongButton(
                                     buttonSize: Size(167.w, 48),
-                                    label: '同步到控制器',
+                                    label: tr('vrfsettting.savebtn1'),
                                     onPress: () {
                                       _uploadTheConfig(context);
                                     },
@@ -573,7 +573,7 @@ class _vrfsetttingState extends State<vrfsettting>
       _vrfsetttingController.setIsEdit();
       SmartDialog.dismiss();
       divTipConfirmDialog(context,
-          confirmTitle: "提示", confirmDescription: "同步超时，请稍后尝试");
+          confirmTitle: tr("tiptitle"), confirmDescription: tr("vrfsettting.sendovertime"));
       return;
     }
 
@@ -648,11 +648,15 @@ class _vrfsetttingState extends State<vrfsettting>
         "op": "set_config_common",
         "data": {"common": _vrfsetttingController.common}
       });
+      print({
+        "op": "set_config_common",
+        "data": {"common": _vrfsetttingController.common}
+      });
       _sendConigError = 0;
       SmartDialog.dismiss();
       _vrfsetttingController.resetIsEdit();
       // ignore: use_build_context_synchronously
-      SmartDialog.showToast('同步数据成功\n请注意：日程需要手动启动才能生效');
+      SmartDialog.showToast(tr('vrfsettting.sendaftertip'));
       // divTipConfirmDialog(context, confirmDescription: '同步数据成功\n请注意：日程需要手动启动才能生效');
     } catch (e) {
       print(e);
@@ -697,7 +701,7 @@ class _vrfsetttingState extends State<vrfsettting>
 
   _uploadTheConfig(context) {
     _sendConigError = 0;
-    SmartDialog.showLoading(msg: "同步数据中....");
+    SmartDialog.showLoading(msg: tr("vrfsettting.uploadTheConfig"));
     _sendConig();
     tosetdatetime();
   }

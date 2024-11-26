@@ -2,7 +2,7 @@
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-04-19 10:58:29
  * @LastEditors: hanlf2 751174479@qq.com
- * @LastEditTime: 2024-11-06 20:24:56
+ * @LastEditTime: 2024-11-25 18:05:16
  * @FilePath: /kong_matser/lib/views/page/NFC/page/DDSSettting/index.dart
  * @Description: DDS配置页面
  */
@@ -120,23 +120,23 @@ class _ddssetttingState extends State<ddssettting>
                 width: 120,
               ),
               const Text(
-                '请先完成设备部署',
+                'ddssettting.dialogtitle',
                 style: TextStyle(
                     color: Color.fromRGBO(38, 38, 38, 1),
                     fontSize: 16,
                     fontWeight: FontWeight.w500),
-              ),
+              ).tr(),
               const SizedBox(
                 height: 12,
               ),
               const Text(
-                '完成设备部署后,可以进入调试页面',
+                'ddssettting.dialogcontent',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     color: Color.fromRGBO(15, 17, 28, 0.5),
                     fontSize: 16,
                     fontWeight: FontWeight.w400),
-              ),
+              ).tr(),
               const SizedBox(
                 height: 24,
               ),
@@ -155,12 +155,12 @@ class _ddssetttingState extends State<ddssettting>
                 tip.dismiss();
               },
               child: const Text(
-                '我知道了',
+                'ddssettting.iknow',
                 style: TextStyle(
                     color: Colors.white,
                     fontSize: 16,
                     fontWeight: FontWeight.w500),
-              ),
+              ).tr(),
             ),
           ),
           const SizedBox(
@@ -347,7 +347,7 @@ class _ddssetttingState extends State<ddssettting>
                   mainModelv = {
                     'modelLabel': item['modelname'],
                     'modelname': item['modelname'],
-                    'description': '模块1',
+                    'description': tr('ddssettting.mainModedescription'),
                     'address': 0,
                     'property': item['property'],
                     "tag": item['tag'],
@@ -362,7 +362,7 @@ class _ddssetttingState extends State<ddssettting>
       await initAllFlowList(context);
     } catch (e) {
       divTipConfirmDialog(context,
-          confirmDescription: '官方配置加载异常,请连接网络后重新获取再配置');
+          confirmDescription: tr('ddssettting.getProduct_Modelerror'));
       // AwesomeDialog(
       //   context: context,
       //   animType: AnimType.SCALE,
@@ -408,16 +408,16 @@ class _ddssetttingState extends State<ddssettting>
         var bin_exObject = json.decode(data);
         print(bin_exObject);
         bool isback = await divConfirmDialog(context,
-            confirmDescription: '已读取文件bin数组，是否下发到设备？');
+            confirmDescription: tr('ddssettting.sendbinconfirmDescription'));
         if (isback) {
           var backPost = await toPostBin(bin_ex);
           if (backPost != null) {
-            await divTipConfirmDialog(context, confirmDescription: '下发Bin数据成功');
+            await divTipConfirmDialog(context, confirmDescription: tr('sendbinsuccess'));
           } else {
             print('下发bin数组 失败: ${postErrorTime}');
             await Future.delayed(const Duration(seconds: 1));
             await divTipConfirmDialog(context,
-                confirmDescription: '下发Bin数据失败，接口异常');
+                confirmDescription: tr('sendbinerror'));
           }
         }
       } else {
@@ -551,7 +551,7 @@ class _ddssetttingState extends State<ddssettting>
                       child: const Icon(Icons.reset_tv_sharp),
                       onPressed: () async {
                         bool isback = await divConfirmDialog(context,
-                            confirmDescription: '是否清空当前配置？');
+                            confirmDescription: tr('ddssettting.cleanconfig'));
                         if (isback) {
                           resetConfig();
                         }
@@ -875,7 +875,7 @@ class _ddssetttingState extends State<ddssettting>
                                     if (tabActiveIndex == 0)
                                       kongButton(
                                         buttonSize: Size(167.w, 48),
-                                        label: '保存到本地',
+                                        label: tr('createLocalConfigBtn'),
                                         onPress: () async {
                                           bool isback = await divConfirmDialog(
                                               context,
@@ -895,7 +895,7 @@ class _ddssetttingState extends State<ddssettting>
                                     if (tabActiveIndex == 0)
                                       kongButton(
                                         buttonSize: Size(167.w, 48),
-                                        label: '部署',
+                                        label: tr('deploy'),
                                         onPress: () {
                                           if (isMock) {
                                             finishConfig(context, configBase,
@@ -924,7 +924,7 @@ class _ddssetttingState extends State<ddssettting>
                                             } else {
                                               isDevicesFinish = false;
                                               divTipConfirmDialog(context,
-                                                  confirmDescription: '请添加设备');
+                                                  confirmDescription: tr('ddssettting.devicesaddtip'));
                                               // AwesomeDialog(
                                               //   context: context,
                                               //   animType: AnimType.SCALE,
@@ -952,7 +952,7 @@ class _ddssetttingState extends State<ddssettting>
                                             } else {
                                               divTipConfirmDialog(context,
                                                   confirmDescription:
-                                                      '请完成设备配置');
+                                                      tr('ddssettting.ispostBintip'));
                                               // AwesomeDialog(
                                               //   context: context,
                                               //   animType: AnimType.SCALE,
@@ -995,7 +995,7 @@ class _ddssetttingState extends State<ddssettting>
                                     if (tabActiveIndex == 1)
                                       kongButton(
                                         buttonSize: Size(375.w - 30, 48),
-                                        label: '完成调试',
+                                        label: tr('ddssettting.finish'),
                                         onPress: () {
                                           configBase['iscomply'] = true;
                                           finishConfig(

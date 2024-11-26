@@ -46,7 +46,8 @@ class _showingIndexState extends State<showingIndex>
     'pm25',
     'co2',
     'tvoc',
-    'hcho'
+    'hcho',
+    'pm10'
   ];
   int errorTime = 0;
   _initStatus() async {
@@ -404,7 +405,7 @@ class headerItem extends StatelessWidget {
             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
           ),
           const Padding(padding: EdgeInsets.all(2)),
-          Text(tr(titleValue),
+          Text(tr(titleValue).toUpperCase(),
               style: const TextStyle(
                   fontSize: 14,
                   color: Color.fromRGBO(0, 0, 0, 0.5),

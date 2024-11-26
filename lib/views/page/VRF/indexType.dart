@@ -44,7 +44,7 @@ class _vrfIndexViewState extends State<vrfIndexView> {
 
   initUDP(context) async {
     // clearSocket();
-    SmartDialog.showLoading(msg: "初始化网络服务中....");
+    SmartDialog.showLoading(msg: "${tr("udpinit")}....");
     try {
       final RawDatagramSocket socketSet =
           await RawDatagramSocket.bind(InternetAddress.anyIPv4, 8110);
@@ -98,8 +98,10 @@ class _vrfIndexViewState extends State<vrfIndexView> {
                 if (hasHost) {
                   IPToken.add({
                     'host': datagram.address.host,
-                    'token': backJson['token']
+                    'token': backJson['token'],
+                    'name': backJson['name'] ?? "--"
                   });
+                
                   setState(() {
                     IPToken;
                   });
@@ -113,7 +115,7 @@ class _vrfIndexViewState extends State<vrfIndexView> {
     } catch (e) {
       SmartDialog.dismiss();
       bool isback = await divConfirmDialog(context,
-          confirmDescription: '初始化网络服务失败，是否重新启动？');
+          confirmDescription: tr('udpiniterror'));
       if (isback) {
         initUDP(context);
       }
@@ -126,16 +128,16 @@ class _vrfIndexViewState extends State<vrfIndexView> {
     seq = Random().nextInt(100) + 50;
     token = '';
     IPToken = [];
-    SmartDialog.showLoading(msg: "搜索网络内VRF设备中....");
+    SmartDialog.showLoading(msg: "${tr("searhS0")}....");
     t = Timer(const Duration(seconds: 5), () {
       SmartDialog.dismiss();
       if (IPToken.isEmpty) {
-        divConfirmDialog(context, confirmDescription: '在当前网络下暂未发现VRF设备，是否重新扫描？')
+        divConfirmDialog(context, confirmDescription: tr('searhS0error'))
             .then((value) => {
                   if (value) {searhS0()}
                 });
       } else {
-        if (IPToken.length > 1) {
+        if (IPToken.length  > 1) {
           showDialog(
               context: context,
               builder: (BuildContext context) {
@@ -152,7 +154,7 @@ class _vrfIndexViewState extends State<vrfIndexView> {
                         ),
                         child: Column(
                           children: [
-                            Text('请选择需要配置的设备:',
+                            Text('${tr("selectS0")}:',
                                 style: getMainTitleStyle(context)),
                             Expanded(
                                 child: ListView.builder(
@@ -160,6 +162,7 @@ class _vrfIndexViewState extends State<vrfIndexView> {
                               itemBuilder: (BuildContext context, int index) {
                                 return TextButton(
                                   onPressed: () async {
+                                    Navigator.pop(context);
                                     ipAddress = IPToken[index]['host'];
                                     udpService = UdpService(
                                         address: InternetAddress(
@@ -167,7 +170,7 @@ class _vrfIndexViewState extends State<vrfIndexView> {
                                         port: 8101);
                                     Get.to(const vrfsettting());
                                   },
-                                  child: Text(IPToken[index]['host']),
+                                  child: Text(IPToken[index]['host']+"(${IPToken[index]['name']})"),
                                 );
                               },
                             ))

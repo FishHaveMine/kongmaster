@@ -26,8 +26,8 @@ class _configIndexState extends State<configIndex>
   List<Widget> tabView = [
     ddsDevicePage(),
     scencePage(),
-    schedulePage(),
-    commonPage(),
+    const schedulePage(),
+    const commonPage(),
   ];
 
   @override
@@ -99,16 +99,16 @@ class _configIndexState extends State<configIndex>
                           isScrollable: false,
                           tabs:  [
                             Tab(
-                              child: Text("sceneDevice").tr(),
+                              child: const Text("sceneDevice",maxLines: 1, overflow: TextOverflow.ellipsis,style: TextStyle(fontSize: 10),).tr(),
                             ),
                             Tab(
-                              child: Text("name.scene").tr(),
+                              child: const Text("name.scene",maxLines: 1, overflow: TextOverflow.ellipsis,style: TextStyle(fontSize: 10)).tr(),
                             ),
                             Tab(
-                              child: Text("schedule").tr(),
+                              child: const Text("schedule",maxLines: 1, overflow: TextOverflow.ellipsis,style: TextStyle(fontSize: 10)).tr(),
                             ),
                             Tab(
-                              child: Text("orther").tr(),
+                              child: const Text("orther",maxLines: 1, overflow: TextOverflow.ellipsis,style: TextStyle(fontSize: 10)).tr(),
                             ),
                           ],
                         ),

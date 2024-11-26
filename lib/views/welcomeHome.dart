@@ -212,7 +212,7 @@ class _welcomePgaeState extends State<welcomePgae> {
             child: IconButton(
               onPressed: () async {
                 bool isget = await divConfirmDialog(context,
-                    confirmDescription: '是否重新加载配置文件？');
+                    confirmDescription: tr('loadTheBaseMsg'));
                 if (isget) {
                   await getAppVersion(context);
                   loadTheBaseMsg(context);
@@ -232,7 +232,7 @@ class _welcomePgaeState extends State<welcomePgae> {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                '版本：v  $externalVersion($internalVersion)',
+                '${tr("internalVersion")}  $externalVersion($internalVersion)',
                 style: const TextStyle(color: Colors.black, fontSize: 12),
               ),
               const SizedBox(
@@ -268,6 +268,8 @@ class _cardPage extends StatelessWidget {
   });
   late final VoidCallback onBack;
   List<String> deviceType = ['DDS'];
+
+  final publicController _selfController = Get.put(publicController());
   List<Widget> _deviceTypePage(context) {
     List<Widget> list = [];
     for (int index = 0; index < deviceType.length; index++) {
@@ -297,14 +299,17 @@ class _cardPage extends StatelessWidget {
                       } else {
                         var toPage;
                         switch (index) {
-                          case 0:
-                            Get.put(pageStatusController()).setPageStatus(0);
+                          case 1:
+                          _selfController.setshowingdevicetype(1);
+                            Get.put(pageStatusController()).setPageStatus(1);
                             toPage = const ddsHome();
                             break;
-                          case 1:
+                          case 2:
+                          _selfController.setshowingdevicetype(2);
                             toPage = const FlutterBlueApp();
                             break;
-                          case 2:
+                          case 0:
+                          _selfController.setshowingdevicetype(0);
                             Get.put(pageStatusController()).setPageStatus(0);
                             toPage = const vrfHome();
                             break;
@@ -538,7 +543,7 @@ class _cardPage extends StatelessWidget {
     // if (Platform.isAndroid) {
     //   deviceType = ['DDS', 'WUKONG'];
     // }
-    deviceType = ['DDS', 'WUKONG', 'VRF'];
+    deviceType = [ 'VRF','DDS', 'WUKONG'];
     return SizedBox(
         width: 345.w,
         height: 560.h - 350,

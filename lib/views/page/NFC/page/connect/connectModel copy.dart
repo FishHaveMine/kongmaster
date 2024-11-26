@@ -153,7 +153,7 @@ Future<Uint8List> Ultra_ReadAll() async {
     }
   } catch (e) {
     print('NFC读取JSON 错误:${e}');
-    throw "读取NFC数据隐藏";
+    throw tr("readNfcError");
   }
   return Uint8List.fromList(back);
 }
@@ -544,7 +544,7 @@ toPass(context, doNext) async {
       });
     } else {
       bool? back = await ResultConfirm.show<bool>(context, false,
-          tip_Title: "连接失败", tip_Description: "设备通信解密失败，请重新尝试");
+          tip_Title: tr("connectError"), tip_Description: tr("connectErrorNfc"));
       if (back != null) {
         ErrorTime = 0;
         NFCConnectPageState.reset();
@@ -952,7 +952,7 @@ Future<void> toReadTheSensor(context) async {
     String send = json.encode(data);
     print('写入并释放NFC资源');
     await Ultra_WriteAll(Uint8List.fromList(send.codeUnits));
-    SmartDialog.showLoading(msg: "等待设备获取环境值...");
+    SmartDialog.showLoading(msg: tr("nfcloading"));
     /**发送UDP */
     Future.delayed(const Duration(milliseconds: 2000), () {
       toSensor(context);
@@ -974,7 +974,7 @@ Future<void> toSensor(context) async {
         barrierDismissible: false, // user must tap button!
         builder: (BuildContext context) {
           return AlertDialog(
-              title: Text('传感器数据'),
+              title: Text('sensortitle').tr(),
               content: SingleChildScrollView(child: Text(jsonString)),
               actions: <Widget>[
                 TextButton(

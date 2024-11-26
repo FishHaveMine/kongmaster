@@ -1,8 +1,8 @@
 /*
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-05-08 09:15:59
- * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-03-21 14:05:42
+ * @LastEditors: hanlf2 751174479@qq.com
+ * @LastEditTime: 2024-11-25 11:27:11
  * @FilePath: /kong_matser/lib/views/page/NFC/page/ddssettting/page/deviceConfig/dds_monitorDetail.dart
  * @Description: 配置设备“参数信息”  主要修改节点的 swInputDefault 属性
  */
@@ -256,7 +256,7 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
                 ),
               ),
               title: Text(
-                  '设备${selfConfigurationkeyIndex}(${selfConfigurationkey})'),
+                  '${tr("device")}{selfConfigurationkeyIndex}(${selfConfigurationkey})'),
               centerTitle: true,
             ),
             body: SingleChildScrollView(
@@ -315,13 +315,13 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
   _setNodeValue(nodeID, nodeName, newValue) async {
     isEding = true;
     bool isback = await divConfirmDialog(context,
-        confirmTitle: "是否下发修改",
-        confirmDescription: "${nodeName} 修改至：${newValue}");
+        confirmTitle: tr("debugTip"),
+        confirmDescription: "${nodeName} ${tr("debugTipTo")} ${newValue}");
     if (isback) {
       var postData = {
         'devid': _nodedevicesIds[nodeID],
         'nodeid': nodeID,
-        'outofs': 1,
+        'outofs': 0,
         'value': newValue,
       };
       await toSetDebug(postData, context);
@@ -450,6 +450,8 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
             case "3":
               double minValue = 0;
               double maxValue = 100;
+              bool isminValue =options['minValue'] != null;
+              bool ismaxValue =options['maxValue'] != null;
               int _step = 1;
               int _rolution = 1;
               try {
@@ -500,12 +502,18 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
                                 if (Setting == OldValue) {
                                   return;
                                 }
-                                if (maxValue >= Setting &&
-                                    Setting >= minValue) {
+                                if(!isminValue && !ismaxValue) {
+                                  _setNodeValue(nodeIDbyName, value, Setting);
+                                } else
+                                if ((ismaxValue && maxValue >= Setting) ||
+                                   (isminValue && Setting >= minValue)) {
                                   _setNodeValue(nodeIDbyName, value, Setting);
                                 } else {
                                   SmartDialog.showToast(
-                                      tr('请输入$minValue至$maxValue范围内值'));
+                                      tr('inputlimit',namedArgs: {
+                                        "minValue":"$minValue",
+                                        "maxValue":"$maxValue"
+                                      }));
                                 }
                               } else {
                                 isEding = true;
@@ -524,7 +532,7 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
                                       r'^\d+\.?\d{0,' +
                                           _rolution.toString() +
                                           '}')),
-                                  MinMaxTextInputFormatter(minValue, maxValue),
+                                  if(isminValue||ismaxValue)MinMaxTextInputFormatter(minValue, maxValue),
                                 ],
                                 decoration: const InputDecoration(
                                     border: InputBorder.none,
@@ -532,7 +540,7 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
                                         color: Colors.black, fontSize: 12.0)),
                                 validator: (v) {
                                   if (v == null || v.isEmpty) {
-                                    return '输入不能为空';
+                                    return tr('value.isEmpty');
                                   }
                                   return null;
                                 },
@@ -547,7 +555,11 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
                                   }
                                 },
                                 onChanged: (val) {
+                                  print("isminValue:$isminValue   ismaxValue:$ismaxValue");
                                   double Setting = double.parse(val.toString());
+                                  if(!isminValue && !ismaxValue) {
+                                 _nodeValue[changeKey] = val.toString();
+                                }  else 
                                   if (maxValue >= Setting &&
                                       Setting >= minValue) {
                                     _nodeValue[changeKey] = val.toString();
@@ -742,7 +754,7 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
             //                               var postData = {
             //                                 'devid': element['index'],
             //                                 'nodeid': nodeIDbyName,
-            //                                 'outofs': 1,
+            //                                 'outofs': 0,
             //                                 'value': _nodeValue[changeKey],
             //                               };
             //                               await toSetDebug(postData);

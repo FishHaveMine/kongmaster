@@ -1,8 +1,8 @@
 /*
  * @Author: FishHaveMine 751174479@qq.com
  * @Date: 2023-03-09 10:56:01
- * @LastEditors: FishHaveMine 751174479@qq.com
- * @LastEditTime: 2024-04-19 15:20:46
+ * @LastEditors: hanlf2 751174479@qq.com
+ * @LastEditTime: 2024-11-08 13:50:35
  * @FilePath: /kong_matser/lib/views/page/NFC/nfcConfig/page/com/configType.dart
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -54,7 +54,7 @@ var passKey = [
 
 Map<String, List<String>> ToggleSwitchLable = {
   'on': ["关闭", "开启"],
-  'mo': ["AP模式", "STA模式"],
+  'mo': ["热点模式", "WIFI模式"],
   'bE': ["禁用", "启用"],
   'dp': ["禁用", "启用"],
   'dhcp': ["禁用", "启用"],

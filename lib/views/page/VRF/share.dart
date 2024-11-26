@@ -60,7 +60,10 @@ class vrfsetttingController extends GetxController {
   void cleanHistory() {
     isEdit.value = false;
     acBus.value = {};
-    common.value = {};
+    common.value = { 
+      "isAutoLock":0,
+      "bgColor":0
+    };
     devices.value = [];
     scenes.value = [];
     schedule.value = [];
@@ -72,14 +75,26 @@ class vrfsetttingController extends GetxController {
       isEdit.value = true;
     }
 
-    if (val == null) {
+    if (val == null|| (val !=null && val.isEmpty)) {
       common_Loaded.value = true;
-      common.value = {};
+      common.value = {
+        "isAutoLock":0,
+        "bgColor":0
+      };
+
       update();
       return;
     }
     common_Loaded.value = true;
-    common.value = jsonDecode(jsonEncode(val));
+    
+    try {
+      common.value = { 
+        "isAutoLock":val["isAutoLock"] ?? 0,
+        "bgColor":val["bgColor"] ?? 0
+      };
+    } catch (e) {
+      
+    }
 
     update();
   }
