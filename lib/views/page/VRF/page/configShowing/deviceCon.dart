@@ -118,7 +118,7 @@ class _deviceConState extends State<deviceCon> {
     devicesIdx = [];
     if (_vrfsetttingController.devices.isEmpty &&
         !_vrfsetttingController.devices_Loaded.value) {
-      SmartDialog.showLoading(msg:tr("vrfsettting.getdate"));
+      SmartDialog.showLoading(msg: tr("vrfsettting.getdate"));
       try {
         var back = await udpService?.post({
           "op": "get_config_deviceList",
@@ -287,11 +287,12 @@ class _deviceConState extends State<deviceCon> {
   }
 
   _setAcStatus() async {
-    if(devicesIdx.isEmpty){
+    if (devicesIdx.isEmpty) {
       return;
     }
     var _formKey = GlobalKey<FormState>();
-    print("environment: $environment");print("devicesIdx: $devicesIdx");
+    print("environment: $environment");
+    print("devicesIdx: $devicesIdx");
     var editItem = devicesIdx.length == 1 && environment[devicesIdx[0]] != null
         ? jsonDecode(jsonEncode(environment[devicesIdx[0]]))
         : {};
@@ -324,10 +325,8 @@ class _deviceConState extends State<deviceCon> {
                     ),
                     Center(
                       child: Text(
-                        tr("vrfsettting.devicesIdx",namedArgs: {
-                          "val":"${devicesIdx.length}"
-                        }),
-                        
+                        tr("vrfsettting.devicesIdx",
+                            namedArgs: {"val": "${devicesIdx.length}"}),
                         style: getBottomSheetTitleStyle(context),
                       ),
                     ),
@@ -387,7 +386,7 @@ class _deviceConState extends State<deviceCon> {
                               onPressed: () {
                                 Navigator.of(context).pop(false);
                               },
-                              child: const Text('cancel').tr())),
+                              child: Text(tr('cancel').toUpperCase()))),
                       SizedBox(
                           width: 155.w, // 宽度值必须设置为double.infinity
                           height: 48,
@@ -397,7 +396,7 @@ class _deviceConState extends State<deviceCon> {
                                       Theme.of(context).colorScheme.secondary),
                                   //定义文本的样式 这里设置的文本颜色，但是是不会起作用的
                                   textStyle: MaterialStateProperty.all(
-                                      const TextStyle(fontSize: 16)),
+                                      const TextStyle(fontSize: 14)),
                                   // 设置按钮圆角大小
                                   shape: MaterialStateProperty.all(
                                       const RoundedRectangleBorder(
@@ -406,7 +405,7 @@ class _deviceConState extends State<deviceCon> {
                               onPressed: () {
                                 if (_formKey.currentState!.validate()) {
                                   _formKey.currentState?.save();
-print("editItem: $editItem");
+                                  print("editItem: $editItem");
                                   var sending = {
                                     "onoff": editItem['onoff'],
                                     "mode": editItem['mode'],
@@ -419,7 +418,7 @@ print("editItem: $editItem");
                                   Navigator.of(context).pop(true);
                                 }
                               },
-                              child: const Text('conSend').tr()))
+                              child: Text(tr('conSend').toUpperCase())))
                     ],
                   ))
             ],
@@ -656,18 +655,20 @@ print("editItem: $editItem");
                                 conButton(
                                     name: tr('device_conall'),
                                     onClick: () {
-                                     if(controlAllAblet) _setAcStatus();
+                                      if (controlAllAblet) _setAcStatus();
                                     },
-                                    disable: !controlAllAblet && devicesIdx.isEmpty,
-                                    IconStatus: controlAllAblet && devicesIdx.isNotEmpty
-                                        ? [
-                                            'images/icon/ic_con@3x.png',
-                                            'images/icon/ic_con@3x.png',
-                                          ]
-                                        : [
-                                            'images/icon/ic_condisabel@3x.png',
-                                            'images/icon/ic_condisabel@3x.png',
-                                          ])
+                                    disable:
+                                        !controlAllAblet && devicesIdx.isEmpty,
+                                    IconStatus:
+                                        controlAllAblet && devicesIdx.isNotEmpty
+                                            ? [
+                                                'images/icon/ic_con@3x.png',
+                                                'images/icon/ic_con@3x.png',
+                                              ]
+                                            : [
+                                                'images/icon/ic_condisabel@3x.png',
+                                                'images/icon/ic_condisabel@3x.png',
+                                              ])
                               ],
                             )
                           ],

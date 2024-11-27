@@ -241,7 +241,7 @@ class _parameterinfoState extends State<parameterinfo> {
     }
   }
 
-  List<Widget> _buildeItemNewStyle(element) {
+  List<Widget> _buildeItemNewStyle(element, languageCode) {
     List<Widget> page = [];
     if (element['page'] != null) {
       List<int> pageList = [];
@@ -255,12 +255,12 @@ class _parameterinfoState extends State<parameterinfo> {
             width: 345.w - 130,
             child: Text(
               element['page'][value.toString()],
-              maxLines: 1,
+              maxLines: languageCode == "en" ? 2 : 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                   fontFamily: 'APPLE MID',
                   color: Color.fromRGBO(102, 102, 102, 1),
-                  fontSize: 14,
+                  fontSize: languageCode == "en" ? 12 : 14,
                   fontWeight: FontWeight.w400),
             ).tr(),
           ),
@@ -274,6 +274,10 @@ class _parameterinfoState extends State<parameterinfo> {
 
   @override
   Widget build(BuildContext context) {
+    Locale currentLocale = context.locale;
+
+    // 获取语言代码和国家代码
+    String languageCode = currentLocale.languageCode;
     return Column(
       children: [
         ListView.separated(
@@ -313,7 +317,8 @@ class _parameterinfoState extends State<parameterinfo> {
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                       decoration: const BoxDecoration(),
                       child: Column(
-                        children: _buildeItemNewStyle(configuration[index]),
+                        children: _buildeItemNewStyle(
+                            configuration[index], languageCode),
                       ),
                     ),
                   ),
@@ -329,41 +334,41 @@ class _parameterinfoState extends State<parameterinfo> {
   int _checkConfigItem(node, key) {
     int index = editingDevice['config'].indexWhere(
         (item) => item['nodeName'] == node && item['property'] == key);
- 
-    if (index == -1) {
-    var val;
-    final raTPidIGain = editingDevice['json_str'].firstWhere(
-      (item) => item['name'] == node,
-      orElse: () => null,
-    );
 
-    if (raTPidIGain != null) {
-      final swInputDefaultField = raTPidIGain['fields'].firstWhere(
-        (field) => field['name'] == key,
+    if (index == -1) {
+      var val;
+      final raTPidIGain = editingDevice['json_str'].firstWhere(
+        (item) => item['name'] == node,
         orElse: () => null,
       );
 
-      if (swInputDefaultField != null) {
-        val = swInputDefaultField['options']['originalValue'];
-        print('$node 的 $key originalValue 值: $val');
+      if (raTPidIGain != null) {
+        final swInputDefaultField = raTPidIGain['fields'].firstWhere(
+          (field) => field['name'] == key,
+          orElse: () => null,
+        );
+
+        if (swInputDefaultField != null) {
+          val = swInputDefaultField['options']['originalValue'];
+          print('$node 的 $key originalValue 值: $val');
+        } else {
+          print('未找到 swInputDefault 字段');
+        }
       } else {
-        print('未找到 swInputDefault 字段');
+        print('未找到 $node');
       }
-    } else {
-      print('未找到 $node');
-    }
-    editingDevice['config']
-        .add({"nodeName": node, "property": key, "value": 0});
-    configMap[node + '|$key'] = {
-      'value': val ?? 0,
-      'index': editingDevice['config'].length - 1
-    };
-    setState(() {
-       configMap[node + '|$key'] = {
-      'value': val ?? 0,
-      'index': editingDevice['config'].length - 1
-    };
-    });
+      editingDevice['config']
+          .add({"nodeName": node, "property": key, "value": 0});
+      configMap[node + '|$key'] = {
+        'value': val ?? 0,
+        'index': editingDevice['config'].length - 1
+      };
+      setState(() {
+        configMap[node + '|$key'] = {
+          'value': val ?? 0,
+          'index': editingDevice['config'].length - 1
+        };
+      });
       int index = editingDevice['config'].indexWhere(
           (item) => item['nodeName'] == node && item['property'] == key);
 
@@ -384,7 +389,8 @@ class _parameterinfoState extends State<parameterinfo> {
   // 6、read_number:只读数值
   setNodeValue(nodeID, nodeName, newValue) async {
     bool isback = await divConfirmDialog(context,
-        confirmTitle: tr("debugTip"), confirmDescription: "$nodeName ${tr("debugTipTo")} $newValue");
+        confirmTitle: tr("debugTip"),
+        confirmDescription: "$nodeName ${tr("debugTipTo")} $newValue");
     if (isback) {
       var postData = {
         'devid': widget.editItemIndex,
@@ -642,11 +648,10 @@ class _parameterinfoState extends State<parameterinfo> {
                                 });
                             ;
                           } else {
-                            SmartDialog.showToast(
-                                tr('inputlimit',
-                                namedArgs: {
-                                  "minValue":"$minValue","maxValue":"$maxValue",
-                                }));
+                            SmartDialog.showToast(tr('inputlimit', namedArgs: {
+                              "minValue": "$minValue",
+                              "maxValue": "$maxValue",
+                            }));
                           }
                         }
                       },

@@ -65,13 +65,17 @@ Future<bool> divConfirmDialog(
     ),
     elevation: 0,
     // 内容控件
-    content: confirmWidget ?? SizedBox(
-            width: 320.w,
-            height: 50,
-            child: Center(
-              child: Text(confirmDescription,textAlign: TextAlign.center,),
+    content: confirmWidget ??
+        SizedBox(
+          width: 320.w,
+          height: 50,
+          child: Center(
+            child: Text(
+              confirmDescription,
+              textAlign: TextAlign.center,
             ),
           ),
+        ),
 
     backgroundColor: Colors.white, // 背景色
 
@@ -105,7 +109,7 @@ Future<bool> divConfirmDialog(
                       Navigator.of(context).pop(false);
                     } catch (e) {}
                   },
-                  child: Text(cancelText).tr())),
+                  child: Text(tr(cancelText).toUpperCase()))),
           SizedBox(
               width: 130.w - 10, // 宽度值必须设置为double.infinity
               height: 48,
@@ -115,7 +119,7 @@ Future<bool> divConfirmDialog(
                           Theme.of(context).colorScheme.secondary),
                       //定义文本的样式 这里设置的文本颜色，但是是不会起作用的
                       textStyle: MaterialStateProperty.all(
-                          const TextStyle(fontSize: 16)),
+                          const TextStyle(fontSize: 14)),
                       // 设置按钮圆角大小
                       shape: MaterialStateProperty.all(
                           const RoundedRectangleBorder(
@@ -131,7 +135,7 @@ Future<bool> divConfirmDialog(
                       Navigator.of(context).pop(true);
                     } catch (e) {}
                   },
-                  child: Text(confirmText).tr()))
+                  child: Text(tr(confirmText).toUpperCase()).tr()))
         ],
       )
     ],
@@ -183,7 +187,10 @@ Future<bool> divTipConfirmDialog(
       width: 320.w,
       height: 50,
       child: Center(
-        child: Text(confirmDescription,textAlign: TextAlign.center,),
+        child: Text(
+          confirmDescription,
+          textAlign: TextAlign.center,
+        ),
       ),
     ),
 
@@ -201,7 +208,7 @@ Future<bool> divTipConfirmDialog(
                       Theme.of(context).colorScheme.secondary),
                   //定义文本的样式 这里设置的文本颜色，但是是不会起作用的
                   textStyle:
-                      MaterialStateProperty.all(const TextStyle(fontSize: 16)),
+                      MaterialStateProperty.all(const TextStyle(fontSize: 14)),
                   // 设置按钮圆角大小
                   shape: MaterialStateProperty.all(const RoundedRectangleBorder(
                       borderRadius: BorderRadius.all(Radius.circular(8))))),
@@ -213,7 +220,7 @@ Future<bool> divTipConfirmDialog(
                 // );
                 Navigator.of(context).pop(true);
               },
-              child: Text(confirmText).tr()))
+              child: Text(tr(confirmText).toUpperCase())))
     ],
     // shape 形状
     shape: RoundedRectangleBorder(

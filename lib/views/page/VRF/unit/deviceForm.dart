@@ -291,9 +291,8 @@ class _deviceFormState extends State<deviceForm> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Text('vrfsettting.getaclist',
-                      style: TextStyle(color: Colors.white)).tr(
-
-                      ),
+                          style: TextStyle(color: Colors.white))
+                      .tr(),
                   loadingPresent(),
                 ],
               ),
@@ -318,7 +317,8 @@ class _deviceFormState extends State<deviceForm> {
         _reloadAcBus();
       } else {
         SmartDialog.dismiss();
-        divTipConfirmDialog(context, confirmDescription: tr('vrfsettting.getaclistovertime'));
+        divTipConfirmDialog(context,
+            confirmDescription: tr('vrfsettting.getaclistovertime'));
       }
     }
   }
@@ -538,7 +538,7 @@ class _deviceFormState extends State<deviceForm> {
                 Row(children: [
                   if (isAinput)
                     SizedBox(
-                        width: 375.w - 40 - 86,
+                        width: 375.w - 40 - 86 - 26,
                         child: TextFormField(
                             key: ValueKey('editItem_a_$editItem_t'),
                             initialValue: editItem['a'].toString(),
@@ -601,7 +601,7 @@ class _deviceFormState extends State<deviceForm> {
                             })),
                   if (!isAinput)
                     SizedBox(
-                        width: 375.w - 40 - 86,
+                        width: 375.w - 40 - 86 - 26,
                         child: MyDropdownButtonFormField(
                           isRequired: true,
                           key: ValueKey('editItem_aselect_$editItem_t'),
@@ -662,9 +662,13 @@ class _deviceFormState extends State<deviceForm> {
                           isAinput = !isAinput;
                         });
                       },
-                      child: Text(
-                        !isAinput ? tr('textinput') : tr('selectinput'),
-                        style: deviceCardDescription(context),
+                      child: SizedBox(
+                        width: 80.w,
+                        child: Text(
+                          !isAinput ? tr('textinput') : tr('selectinput'),
+                          textAlign: TextAlign.center,
+                          style: deviceCardDescription(context),
+                        ),
                       ))
                 ]),
               if (deviceItemType == 2)
@@ -672,7 +676,7 @@ class _deviceFormState extends State<deviceForm> {
                   children: [
                     if (isinput)
                       SizedBox(
-                        width: 375.w - 40 - 86,
+                        width: 375.w - 40 - 86 - 26,
                         child: TextFormField(
                           key: ValueKey('$acBusKey-$editItem_t'),
                           validator: (String? v) {
@@ -730,7 +734,7 @@ class _deviceFormState extends State<deviceForm> {
                       ),
                     if (!isinput)
                       SizedBox(
-                        width: 375.w - 40 - 60 - 80,
+                        width: 375.w - 40 - 60 - 80 - 20,
                         child: MyDropdownButtonFormField(
                           isRequired: true,
                           key: ValueKey('$acBusKey-$editItem_t'),
@@ -773,9 +777,13 @@ class _deviceFormState extends State<deviceForm> {
                             isinput = !isinput;
                           });
                         },
-                        child: Text(
-                          !isinput ? tr('textinput') : tr('selectinput'),
-                          style: deviceCardDescription(context),
+                        child: SizedBox(
+                          width: 80.w,
+                          child: Text(
+                            !isinput ? tr('textinput') : tr('selectinput'),
+                            textAlign: TextAlign.center,
+                            style: deviceCardDescription(context),
+                          ),
                         ))
                   ],
                 )
@@ -793,7 +801,7 @@ class _deviceFormState extends State<deviceForm> {
                     Row(children: [
                       if (!isA2input)
                         SizedBox(
-                            width: 375.w - 40 - 86,
+                            width: 375.w - 40 - 86 - 26,
                             child: TextFormField(
                               key: ValueKey('editItem_a2_$editItem_t'),
                               initialValue: editItem['a2'].toString(),
@@ -837,7 +845,7 @@ class _deviceFormState extends State<deviceForm> {
                             )),
                       if (isA2input)
                         SizedBox(
-                            width: 375.w - 40 - 86,
+                            width: 375.w - 40 - 86 - 26,
                             child: MyDropdownButtonFormField(
                               isRequired: true,
                               key: ValueKey('editItem_a2select_$editItem_t'),
@@ -884,9 +892,15 @@ class _deviceFormState extends State<deviceForm> {
                               isA2input = !isA2input;
                             });
                           },
-                          child: Text(
-                            !isA2input ? tr('textinput') : tr('selectinput'),
-                            style: deviceCardDescription(context),
+                          child: SizedBox(
+                            width: 80.w,
+                            child: Text(
+                              (!isA2input
+                                  ? tr('textinput')
+                                  : tr('selectinput')),
+                              textAlign: TextAlign.center,
+                              style: deviceCardDescription(context),
+                            ),
                           ))
                     ])
                   ])),

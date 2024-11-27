@@ -203,7 +203,7 @@ class _loginWebState extends State<registerWeb> {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 alignment: Alignment.center,
-                child:  Text(
+                child: Text(
                   tr("register.success"),
                   style: TextStyle(color: Colors.white),
                 ),
@@ -295,18 +295,18 @@ class _loginWebState extends State<registerWeb> {
       verifyCode.value = '';
       SmartDialog.showLoading(msg: tr('login.sendTheCodetip'));
       await prefs.setString('userId', now.millisecondsSinceEpoch.toString());
-     Dio dio = Dio();
+      Dio dio = Dio();
       dio.options
-      ..baseUrl = Api.BASE_URL
-      ..sendTimeout = const Duration(seconds: 60)
-      ..receiveTimeout = const Duration(seconds: 60)
-      ..validateStatus = (int? status) {
-        return status != null && status > 0;
-      }
-      ..headers = {
-        'Accept': 'application/json, text/plain, */*',
-        'Content-Type': 'application/json; charset=UTF-8',
-      };
+        ..baseUrl = Api.BASE_URL
+        ..sendTimeout = const Duration(seconds: 60)
+        ..receiveTimeout = const Duration(seconds: 60)
+        ..validateStatus = (int? status) {
+          return status != null && status > 0;
+        }
+        ..headers = {
+          'Accept': 'application/json, text/plain, */*',
+          'Content-Type': 'application/json; charset=UTF-8',
+        };
       await prefs.setString('userId', now.millisecondsSinceEpoch.toString());
       final response = await dio.post(Api.PHONECODE,
           data: {...send, 'sign': digest.toString().toUpperCase()});
@@ -393,6 +393,13 @@ class _loginWebState extends State<registerWeb> {
 
   @override
   Widget build(BuildContext context) {
+    // 获取当前的语言
+    Locale currentLocale = context.locale;
+
+    // 获取语言代码和国家代码
+    String languageCode = currentLocale.languageCode;
+    String countryCode = currentLocale.countryCode ?? '';
+
     return WillPopScope(
         onWillPop: () async {
           bool isback = await divConfirmDialog(context,
@@ -484,7 +491,8 @@ class _loginWebState extends State<registerWeb> {
                           child: Text("welcomeregister",
                                   style: TextStyle(
                                       // 文字颜色
-                                      color: Colors.black, fontFamily: 'APPLE MID',
+                                      color: Colors.black,
+                                      fontFamily: 'APPLE MID',
                                       // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
                                       decoration: TextDecoration.none,
                                       // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
@@ -530,7 +538,8 @@ class _loginWebState extends State<registerWeb> {
                                           style: TextStyle(
                                               // 文字颜色
                                               color: Theme.of(context)
-                                                  .indicatorColor, fontFamily: 'APPLE MID',
+                                                  .indicatorColor,
+                                              fontFamily: 'APPLE MID',
                                               // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
                                               decoration: TextDecoration.none,
                                               // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
@@ -541,7 +550,9 @@ class _loginWebState extends State<registerWeb> {
                                                   .colorScheme
                                                   .secondary,
                                               // 文字大小
-                                              fontSize: 16.0,
+                                              fontSize: languageCode == "en"
+                                                  ? 14
+                                                  : 16.0,
                                               // normal 正常，italic 斜体
                                               fontStyle: FontStyle.normal,
                                               // 字体的粗细
@@ -574,7 +585,7 @@ class _loginWebState extends State<registerWeb> {
                                         //         "${tr('self.input')}${tr('loginphone')}"),
                                         hintText:
                                             "${tr('self.input')}${tr('loginphone')}",
-                                            selfvalidate:validatePhone,
+                                        selfvalidate: validatePhone,
                                         onSetChanged: (back) {
                                           isPassPhone.value =
                                               validatePhone(back) == null;
@@ -613,7 +624,8 @@ class _loginWebState extends State<registerWeb> {
                                               style: TextStyle(
                                                   // 文字颜色
                                                   color: Theme.of(context)
-                                                      .indicatorColor, fontFamily: 'APPLE MID',
+                                                      .indicatorColor,
+                                                  fontFamily: 'APPLE MID',
                                                   // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
                                                   decoration:
                                                       TextDecoration.none,
@@ -626,7 +638,9 @@ class _loginWebState extends State<registerWeb> {
                                                           .colorScheme
                                                           .secondary,
                                                   // 文字大小
-                                                  fontSize: 16.0,
+                                                  fontSize: languageCode == "en"
+                                                      ? 14
+                                                      : 16.0,
                                                   // normal 正常，italic 斜体
                                                   fontStyle: FontStyle.normal,
                                                   // 字体的粗细
@@ -691,10 +705,11 @@ class _loginWebState extends State<registerWeb> {
                                             style: TextStyle(
                                                 fontSize: 14,
                                                 fontWeight: FontWeight.w400,
-                                                color: !isPassPhone.value ? Theme.of(
-                                                                      context)
-                                                                  .focusColor : Color.fromRGBO(
-                                                          15, 17, 28, 0.5)),
+                                                color: !isPassPhone.value
+                                                    ? Theme.of(context)
+                                                        .focusColor
+                                                    : Color.fromRGBO(
+                                                        15, 17, 28, 0.5)),
                                           ).tr()
                                         : countTime.value > 0
                                             ? Text(
@@ -709,10 +724,11 @@ class _loginWebState extends State<registerWeb> {
                                                         fontSize: 14,
                                                         fontWeight:
                                                             FontWeight.w400,
-                                                        color: isPassPhone.value ? Theme.of(
-                                                                      context)
-                                                                  .focusColor : Color.fromRGBO(
-                                                          15, 17, 28, 0.5)))
+                                                        color: isPassPhone.value
+                                                            ? Theme.of(context)
+                                                                .focusColor
+                                                            : Color.fromRGBO(15,
+                                                                17, 28, 0.5)))
                                                 .tr(),
                                     onPressed: () async {
                                       if (isPassVerity.value) {
@@ -736,7 +752,9 @@ class _loginWebState extends State<registerWeb> {
                                                         const EdgeInsets.all(
                                                             15),
                                                     decoration: BoxDecoration(
-                                                      color: const Color.fromRGBO(0, 0, 0, 0.6),
+                                                      color:
+                                                          const Color.fromRGBO(
+                                                              0, 0, 0, 0.6),
                                                       borderRadius:
                                                           BorderRadius.circular(
                                                               10),
@@ -782,7 +800,8 @@ class _loginWebState extends State<registerWeb> {
                                           style: TextStyle(
                                               // 文字颜色
                                               color: Theme.of(context)
-                                                  .indicatorColor, fontFamily: 'APPLE MID',
+                                                  .indicatorColor,
+                                              fontFamily: 'APPLE MID',
                                               // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
                                               decoration: TextDecoration.none,
                                               // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
@@ -793,7 +812,9 @@ class _loginWebState extends State<registerWeb> {
                                                   .colorScheme
                                                   .secondary,
                                               // 文字大小
-                                              fontSize: 16.0,
+                                              fontSize: languageCode == "en"
+                                                  ? 14
+                                                  : 16.0,
                                               // normal 正常，italic 斜体
                                               fontStyle: FontStyle.normal,
                                               // 字体的粗细
@@ -826,14 +847,14 @@ class _loginWebState extends State<registerWeb> {
                                               return tr('value.isEmpty');
                                             }
                                             if (value.length < 10) {
-                                              return tr('value.length',namedArgs: {
-                                                "val":"10"
-                                              });
+                                              return tr('value.length',
+                                                  namedArgs: {"val": "10"});
                                             }
                                             if (value.contains(' ')) {
                                               return tr('value.contains');
                                             }
-                                            if (!RegExp(r'^(?![a-zA-Z0-9]+$)[a-zA-Z0-9\W_]{8,}$')
+                                            if (!RegExp(
+                                                    r'^(?![a-zA-Z0-9]+$)[a-zA-Z0-9\W_]{8,}$')
                                                 .hasMatch(value)) {
                                               return tr('value.password');
                                             }
@@ -862,7 +883,8 @@ class _loginWebState extends State<registerWeb> {
                                           style: TextStyle(
                                               // 文字颜色
                                               color: Theme.of(context)
-                                                  .indicatorColor, fontFamily: 'APPLE MID',
+                                                  .indicatorColor,
+                                              fontFamily: 'APPLE MID',
                                               // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
                                               decoration: TextDecoration.none,
                                               // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
@@ -873,7 +895,9 @@ class _loginWebState extends State<registerWeb> {
                                                   .colorScheme
                                                   .secondary,
                                               // 文字大小
-                                              fontSize: 16.0,
+                                              fontSize: languageCode == "en"
+                                                  ? 14
+                                                  : 16.0,
                                               // normal 正常，italic 斜体
                                               fontStyle: FontStyle.normal,
                                               // 字体的粗细
@@ -920,7 +944,8 @@ class _loginWebState extends State<registerWeb> {
                                 backgroundColor: Userphone.value.isNotEmpty &&
                                         UserPassword.value.isNotEmpty &&
                                         verifyCode.value.isNotEmpty &&
-                                        checkboxSelected.value && isPassVerity.value
+                                        checkboxSelected.value &&
+                                        isPassVerity.value
                                     ? Theme.of(context).colorScheme.secondary
                                     : Theme.of(context).disabledColor,
                                 padding: const EdgeInsets.all(15),
@@ -930,17 +955,18 @@ class _loginWebState extends State<registerWeb> {
                             onPressed: () async {
                               if (Userphone.value.isNotEmpty &&
                                   UserPassword.value.isNotEmpty &&
-                                  isPassVerity.value && 
+                                  isPassVerity.value &&
                                   verifyCode.value.isNotEmpty &&
                                   UserPasswordcheck.value.isNotEmpty &&
                                   checkboxSelected.value) {
                                 if (UserPasswordcheck.value ==
                                     UserPassword.value) {
-                                    if (_formKeyisUsingPassWord.currentState!.validate()) {
-                                      _formKeyisUsingPassWord.currentState?.save();
-                                      toRegister();
-                                    }
-                                  
+                                  if (_formKeyisUsingPassWord.currentState!
+                                      .validate()) {
+                                    _formKeyisUsingPassWord.currentState
+                                        ?.save();
+                                    toRegister();
+                                  }
                                 } else {
                                   SmartDialog.show(
                                       builder: (_) {
@@ -949,7 +975,8 @@ class _loginWebState extends State<registerWeb> {
                                           width: 180,
                                           padding: const EdgeInsets.all(15),
                                           decoration: BoxDecoration(
-                                            color: const Color.fromRGBO(0, 0, 0, 0.6),
+                                            color: const Color.fromRGBO(
+                                                0, 0, 0, 0.6),
                                             borderRadius:
                                                 BorderRadius.circular(10),
                                           ),
@@ -973,7 +1000,8 @@ class _loginWebState extends State<registerWeb> {
                                           width: 180,
                                           padding: const EdgeInsets.all(15),
                                           decoration: BoxDecoration(
-                                            color: const Color.fromRGBO(0, 0, 0, 0.6),
+                                            color: const Color.fromRGBO(
+                                                0, 0, 0, 0.6),
                                             borderRadius:
                                                 BorderRadius.circular(10),
                                           ),
@@ -1235,6 +1263,12 @@ class AESUtil {
 }
 
 Future<bool?> showConfirm(context, tip) async {
+  // 获取当前的语言
+  Locale currentLocale = context.locale;
+
+  // 获取语言代码和国家代码
+  String languageCode = currentLocale.languageCode;
+  String countryCode = currentLocale.countryCode ?? '';
   return await showDialog<bool>(
     context: context,
     barrierDismissible: false, // user must tap button!
@@ -1260,7 +1294,7 @@ Future<bool?> showConfirm(context, tip) async {
                             decorationColor:
                                 Theme.of(context).colorScheme.secondary,
                             // 文字大小
-                            fontSize: 16.0,
+                            fontSize: languageCode == "en" ? 14 : 16.0,
                             // normal 正常，italic 斜体
                             fontStyle: FontStyle.normal,
                             // 字体的粗细
@@ -1285,7 +1319,7 @@ Future<bool?> showConfirm(context, tip) async {
                             decorationColor:
                                 Theme.of(context).colorScheme.secondary,
                             // 文字大小
-                            fontSize: 16.0,
+                            fontSize: languageCode == "en" ? 14 : 16.0,
                             // normal 正常，italic 斜体
                             fontStyle: FontStyle.normal,
                             // 字体的粗细

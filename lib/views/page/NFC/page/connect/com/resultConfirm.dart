@@ -60,12 +60,10 @@ class ResultConfirm extends StatelessWidget {
       focusNode.requestFocus();
     }));
 
-    Future.delayed(const Duration(seconds: 3),() {
-       try {
-         Navigator.pop(context, true);
-       } catch (e) {
-         
-       }
+    Future.delayed(const Duration(seconds: 3), () {
+      try {
+        Navigator.pop(context, true);
+      } catch (e) {}
     });
 
     return Center(
@@ -146,9 +144,15 @@ class ResultConfirm extends StatelessWidget {
 }
 
 TextStyle getTipTitle(context) {
+  // 获取当前的语言
+  Locale currentLocale = context.locale;
+
+  // 获取语言代码和国家代码
+  String languageCode = currentLocale.languageCode;
   TextStyle titleStyle = TextStyle(
       // 文字颜色
-      color: const Color.fromRGBO(38, 38, 38, 1),fontFamily: 'APPLE MID',
+      color: const Color.fromRGBO(38, 38, 38, 1),
+      fontFamily: 'APPLE MID',
       // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
       decoration: TextDecoration.none,
       // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
@@ -156,7 +160,7 @@ TextStyle getTipTitle(context) {
       // 装饰线的颜色
       decorationColor: Theme.of(context).colorScheme.secondary,
       // 文字大小
-      fontSize: 20.0,
+      fontSize: languageCode == "en" ? 16 : 20.0,
       // normal 正常，italic 斜体
       fontStyle: FontStyle.normal,
       // 字体的粗细
@@ -174,6 +178,11 @@ TextStyle getTipTitle(context) {
 }
 
 TextStyle getTipContent(context) {
+  // 获取当前的语言
+  Locale currentLocale = context.locale;
+
+  // 获取语言代码和国家代码
+  String languageCode = currentLocale.languageCode;
   TextStyle titleStyle = TextStyle(
       // 文字颜色
       color: const Color.fromRGBO(18, 80, 123, 1),
@@ -184,7 +193,7 @@ TextStyle getTipContent(context) {
       // 装饰线的颜色
       decorationColor: Theme.of(context).colorScheme.secondary,
       // 文字大小
-      fontSize: 16.0,
+      fontSize: languageCode == "en" ? 14 : 16.0,
       // normal 正常，italic 斜体
       fontStyle: FontStyle.normal,
       // 字体的粗细

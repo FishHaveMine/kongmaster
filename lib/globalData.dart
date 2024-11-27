@@ -105,8 +105,8 @@ class GlobalData with ChangeNotifier, DiagnosticableTreeMixin {
 
 String apiHost = "btri-dev.midea.com";
 String file_Url = '';
-String externalVersion = '1.0.1';
-String internalVersion = '18';
+String externalVersion = '';
+String internalVersion = '';
 final options = BaseOptions(
   baseUrl: 'https://${apiHost}/api/apps-version-manager/',
   connectTimeout: const Duration(seconds: 30),
@@ -119,8 +119,10 @@ void _launchURL(String url) async {
 }
 
 checkversion(context) async {
+  if (externalVersion == "" || internalVersion == "") {
+    return;
+  }
   bool isAndroid = Platform.isAndroid;
-  print("isAndroid: $isAndroid");
   try {
     Response response = await dio.post('/v1/app/use/getLatest', data: {
       "appId": "com.midea.kong",
@@ -130,7 +132,9 @@ checkversion(context) async {
       if (response.data['data'] == null) {
         return;
       }
-      file_Url = isAndroid ? response.data['data']['fileUrl'] :response.data['data']['appStoreUrl'];
+      file_Url = isAndroid
+          ? response.data['data']['fileUrl']
+          : response.data['data']['appStoreUrl'];
       String external_Version = response.data['data']['externalVersion'];
       String internal_Version = response.data['data']['internalVersion'];
       String upgrade = response.data['data']['upgrade'].toString();

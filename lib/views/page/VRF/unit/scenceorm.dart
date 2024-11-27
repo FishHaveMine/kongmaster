@@ -29,7 +29,8 @@ class sceneDeviceEdit extends StatefulWidget {
   Function(List) onDetermine;
   sceneDeviceEdit(
       {super.key,
-      required this.contentHeight, required this.sceneDevice,
+      required this.contentHeight,
+      required this.sceneDevice,
       required this.editDevice,
       required this.onDelect,
       required this.onDetermine});
@@ -55,9 +56,12 @@ class _sceneDeviceEditState extends State<sceneDeviceEdit> {
         : editItem['onOff'] == 'turnoff'
             ? 1
             : 9;
-            print(editItem);
+    print(editItem);
     List settingIdx = widget.sceneDevice.map((i) => i['idx']).toList();
-    deviceList = _vrfsetttingController.devices.where((p) => p['idx'] != editItem['idx'] && settingIdx.contains(p['idx']) ).toList();
+    deviceList = _vrfsetttingController.devices
+        .where(
+            (p) => p['idx'] != editItem['idx'] && settingIdx.contains(p['idx']))
+        .toList();
 
     setState(() {
       editItem;
@@ -167,12 +171,15 @@ class _sceneDeviceEditState extends State<sceneDeviceEdit> {
                                       Row(
                                         children: [
                                           RoundCheckBox(
-                                            isChecked: idxShare.length == deviceList.length,
+                                            isChecked: idxShare.length ==
+                                                deviceList.length,
                                             onTap: (selected) {
-                                              if(selected == true) {
-                                                idxShare = deviceList.map((e) => e['idx']).toList();
+                                              if (selected == true) {
+                                                idxShare = deviceList
+                                                    .map((e) => e['idx'])
+                                                    .toList();
                                               } else {
-                                               idxShare = [];
+                                                idxShare = [];
                                               }
                                               setState(() {
                                                 idxShare;
@@ -287,7 +294,7 @@ class _sceneDeviceEditState extends State<sceneDeviceEdit> {
                         onPressed: () {
                           Navigator.of(context).pop(false);
                         },
-                        child: const Text('cancel').tr())),
+                        child: Text(tr('cancel').toUpperCase()))),
                 SizedBox(
                     width: 155.w, // 宽度值必须设置为double.infinity
                     height: 48,
@@ -300,7 +307,7 @@ class _sceneDeviceEditState extends State<sceneDeviceEdit> {
                                     Theme.of(context).colorScheme.secondary),
                             //定义文本的样式 这里设置的文本颜色，但是是不会起作用的
                             textStyle: MaterialStateProperty.all(
-                                const TextStyle(fontSize: 16)),
+                                const TextStyle(fontSize: 14)),
                             // 设置按钮圆角大小
                             shape: MaterialStateProperty.all(
                                 const RoundedRectangleBorder(
@@ -312,7 +319,7 @@ class _sceneDeviceEditState extends State<sceneDeviceEdit> {
                             Navigator.of(context).pop(true);
                           }
                         },
-                        child: const Text('determine').tr()))
+                        child: Text(tr('determine').toUpperCase())))
               ],
             ))
       ],

@@ -489,7 +489,7 @@ class _ddsDevicestate extends State<ddsDevice> {
                                     onPressed: () {
                                       Navigator.of(context).pop(false);
                                     },
-                                    child: const Text('cancel').tr())),
+                                    child:  Text(tr('cancel').toUpperCase()) )),
                             SizedBox(
                                 width: 155.w, // 宽度值必须设置为double.infinity
                                 height: 48,
@@ -502,7 +502,7 @@ class _ddsDevicestate extends State<ddsDevice> {
                                                     .secondary),
                                         //定义文本的样式 这里设置的文本颜色，但是是不会起作用的
                                         textStyle: MaterialStateProperty.all(
-                                            const TextStyle(fontSize: 16)),
+                                            const TextStyle(fontSize: 14)),
                                         // 设置按钮圆角大小
                                         shape: MaterialStateProperty.all(
                                             const RoundedRectangleBorder(
@@ -528,7 +528,7 @@ class _ddsDevicestate extends State<ddsDevice> {
                                         Navigator.of(context).pop(true);
                                       }
                                     },
-                                    child: const Text('determine').tr()))
+                                    child:  Text(tr('determine').toUpperCase())))
                           ],
                         ))
                   ]),

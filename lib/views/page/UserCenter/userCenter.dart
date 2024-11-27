@@ -85,13 +85,25 @@ class _userPageState extends State<userPage> {
     }
   }
 
+  String limitText(String text, int maxLength) {
+    return text.length > maxLength
+        ? '${text.substring(0, maxLength)}...'
+        : text;
+  }
+
   final publicController _selfController = Get.put(publicController());
   static List _devicetype = [
-  tr('welcomeDeviceType1'), tr('welcomeDeviceType2'), tr('welcomeDeviceType3'),
-       
+    tr('welcomeDeviceType1'),
+    tr('welcomeDeviceType2'),
+    tr('welcomeDeviceType3'),
   ];
   @override
   Widget build(BuildContext context) {
+    _devicetype = [
+      tr('welcomeDeviceType1'),
+      tr('welcomeDeviceType2'),
+      tr('welcomeDeviceType3'),
+    ];
     // Get MediaQueryData object for current context
     MediaQueryData mediaQueryData = MediaQuery.of(context);
 
@@ -192,9 +204,12 @@ class _userPageState extends State<userPage> {
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
                                   Text(
-                                      _devicetype[(_selfController
-                                          .showingdevicetype.value)],
-                                      style: getSelectConStyle(context)),
+                                          limitText(
+                                              _devicetype[(_selfController
+                                                  .showingdevicetype.value)],
+                                              12),
+                                          style: getSelectConStyle(context))
+                                      .tr(),
                                   const Icon(Icons.chevron_right,
                                       size: 24,
                                       color: Color.fromRGBO(153, 153, 153, 1))
@@ -411,7 +426,6 @@ Container buildContainer(BuildContext context) {
 }
 
 Future<void> changeDeviceType(context) async {
-  
   final publicController _selfController = Get.put(publicController());
   Future<sheetBack?> selectedIndex = await showCustomModalBottomSheet(
       isMultiple: false,
@@ -433,12 +447,13 @@ Future<void> changeDeviceType(context) async {
           'value': 2
         },
       ],
-      baseValue: ['${(_selfController.showingdevicetype )}'],
+      baseValue: ['${(_selfController.showingdevicetype)}'],
       titleName: tr('switchdevice'));
   selectedIndex.then((value) => {
         if (value != null)
           {
-                          _selfController.setshowingdevicetype(int.parse(value.baseValue![0])),
+            _selfController
+                .setshowingdevicetype(int.parse(value.baseValue![0])),
             if (value.baseValue![0] == '1')
               {Get.off(const ddsHome())}
             else if (value.baseValue![0] == '2')

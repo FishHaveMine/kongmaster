@@ -24,8 +24,7 @@ showAlertDialog(BuildContext context, VoidCallback submitFunction) {
   );
 
   AlertDialog alert = AlertDialog(
-    title:
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children:  [
+    title: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
       Text('resetconfig').tr(),
     ]),
     titlePadding: const EdgeInsets.fromLTRB(15, 15, 0, 0), // 标题外间距
@@ -45,7 +44,7 @@ showAlertDialog(BuildContext context, VoidCallback submitFunction) {
     content: SizedBox(
       width: 320.w,
       height: 50,
-      child:  Center(
+      child: Center(
         child: Text('resetconfig.tip').tr(),
       ),
     ),
@@ -80,7 +79,7 @@ showAlertDialog(BuildContext context, VoidCallback submitFunction) {
                   onPressed: () {
                     Navigator.of(context).pop(false);
                   },
-                  child: const Text('cancel').tr())),
+                  child: Text(tr('cancel').toUpperCase()))),
           SizedBox(
               width: 130.w - 10, // 宽度值必须设置为double.infinity
               height: 48,
@@ -90,7 +89,7 @@ showAlertDialog(BuildContext context, VoidCallback submitFunction) {
                           Theme.of(context).colorScheme.secondary),
                       //定义文本的样式 这里设置的文本颜色，但是是不会起作用的
                       textStyle: MaterialStateProperty.all(
-                          const TextStyle(fontSize: 16)),
+                          const TextStyle(fontSize: 14)),
                       // 设置按钮圆角大小
                       shape: MaterialStateProperty.all(
                           const RoundedRectangleBorder(
@@ -100,7 +99,7 @@ showAlertDialog(BuildContext context, VoidCallback submitFunction) {
                     submitFunction();
                     Navigator.of(context).pop(true);
                   },
-                  child: const Text('determine').tr()))
+                  child: Text(tr('determine').toUpperCase())))
         ],
       )
     ],
@@ -223,7 +222,7 @@ bool deviceConfigCheck(typeItem) {
 
 bool sceneListConfigCheck(typeItem) {
   bool pass = false;
-  if(typeItem['name'] == '' || typeItem['targets'].isEmpty) {
+  if (typeItem['name'] == '' || typeItem['targets'].isEmpty) {
     showDIvToast(typeItem['name'] + '场景配置错误');
     return true;
   }
@@ -237,42 +236,45 @@ bool sceneListConfigCheck(typeItem) {
   return pass;
 }
 
-
 bool inputListConfigCheck(typeItem) {
   bool pass = false;
-  if(typeItem['funtion'] == '' || typeItem['input'].isEmpty || typeItem['output'].isEmpty) {
+  if (typeItem['funtion'] == '' ||
+      typeItem['input'].isEmpty ||
+      typeItem['output'].isEmpty) {
     showDIvToast('面板配置错误');
     return true;
   }
   for (var element in typeItem['input']) {
-    if(element['channel'] == 'Zigbee') {
-      if(element['Mac'] == '' || element['endpoint'] == '' || element['Mac'] == null || element['endpoint'] == null)
-      {
+    if (element['channel'] == 'Zigbee') {
+      if (element['Mac'] == '' ||
+          element['endpoint'] == '' ||
+          element['Mac'] == null ||
+          element['endpoint'] == null) {
         showDIvToast('面板属性配置缺失');
         return true;
       }
     }
 
-
-     if(element['channel'] == 'IO') {
-      if(element['device'].toString() == '0' || element['address'].toString() == '0')
-      {
+    if (element['channel'] == 'IO') {
+      if (element['device'].toString() == '0' ||
+          element['address'].toString() == '0') {
         showDIvToast('面板输入属性配置缺失');
         return true;
       }
     }
 
-
-    if(element['channel'] == 'Serial485') {
-      if(element['device'].toString() == '0' || element['address'].toString() == '0' || element['Model'].toString() == '' || element['property'].toString() == '')
-      {
+    if (element['channel'] == 'Serial485') {
+      if (element['device'].toString() == '0' ||
+          element['address'].toString() == '0' ||
+          element['Model'].toString() == '' ||
+          element['property'].toString() == '') {
         showDIvToast('面板输入属性配置缺失');
         return true;
       }
     }
   }
   for (var element in typeItem['output']) {
-    if(element['name'].isEmpty) {
+    if (element['name'].isEmpty) {
       showDIvToast('面板输出配置错误');
       return true;
     }
@@ -344,7 +346,7 @@ Future<bool?> showConfirm(context, tip) async {
                       onPressed: () {
                         Navigator.of(context).pop(false);
                       },
-                      child: const Text('cancel').tr())),
+                      child: Text(tr('cancel').toUpperCase()))),
               SizedBox(
                   width: 130.w - 10, // 宽度值必须设置为double.infinity
                   height: 48,
@@ -354,7 +356,7 @@ Future<bool?> showConfirm(context, tip) async {
                               Theme.of(context).colorScheme.secondary),
                           //定义文本的样式 这里设置的文本颜色，但是是不会起作用的
                           textStyle: MaterialStateProperty.all(
-                              const TextStyle(fontSize: 16)),
+                              const TextStyle(fontSize: 14)),
                           // 设置按钮圆角大小
                           shape: MaterialStateProperty.all(
                               const RoundedRectangleBorder(
@@ -363,7 +365,7 @@ Future<bool?> showConfirm(context, tip) async {
                       onPressed: () {
                         Navigator.of(context).pop(true);
                       },
-                      child: const Text('determine').tr()))
+                      child: Text(tr('determine').toUpperCase())))
             ],
           )
         ],

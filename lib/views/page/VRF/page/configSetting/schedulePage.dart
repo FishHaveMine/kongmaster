@@ -62,16 +62,16 @@ class _schedulePageState extends State<schedulePage> {
   List<int> showDay = [7, 1, 2, 3, 4, 5, 6];
   int errorTime = 0;
   _initList() async {
-
     print('_scencePagestate _initList');
-    if (_vrfsetttingController.devices.isEmpty && !_vrfsetttingController.devices_Loaded.value) {
-      SmartDialog.showLoading(msg:tr("vrfsettting.getdate"));
+    if (_vrfsetttingController.devices.isEmpty &&
+        !_vrfsetttingController.devices_Loaded.value) {
+      SmartDialog.showLoading(msg: tr("vrfsettting.getdate"));
       try {
         var back = await udpService?.post({
           "op": "get_config_deviceList",
           "data": {},
         });
-       _vrfsetttingController.setScenes(back['data']['deviceList']);
+        _vrfsetttingController.setScenes(back['data']['deviceList']);
         SmartDialog.dismiss();
         errorTime = 0;
       } catch (e) {
@@ -86,8 +86,9 @@ class _schedulePageState extends State<schedulePage> {
       }
     }
 
-    if (_vrfsetttingController.scenes.isEmpty && !_vrfsetttingController.scenes_Loaded.value) {
-      SmartDialog.showLoading(msg:tr("vrfsettting.getsceneList"));
+    if (_vrfsetttingController.scenes.isEmpty &&
+        !_vrfsetttingController.scenes_Loaded.value) {
+      SmartDialog.showLoading(msg: tr("vrfsettting.getsceneList"));
       try {
         var back = await udpService?.post({
           "op": "get_config_sceneList",
@@ -108,8 +109,9 @@ class _schedulePageState extends State<schedulePage> {
       }
     }
 
-    if (_vrfsetttingController.schedule.isEmpty && !_vrfsetttingController.schedule_Loaded.value) {
-      SmartDialog.showLoading(msg:tr("vrfsettting.getscheduleList"));
+    if (_vrfsetttingController.schedule.isEmpty &&
+        !_vrfsetttingController.schedule_Loaded.value) {
+      SmartDialog.showLoading(msg: tr("vrfsettting.getscheduleList"));
       try {
         var back = await udpService?.post({
           "op": "get_config_scheduleList",
@@ -134,7 +136,8 @@ class _schedulePageState extends State<schedulePage> {
       }
     } else {
       setState(() {
-        schedule = jsonDecode(jsonEncode(_vrfsetttingController.schedule.value));
+        schedule =
+            jsonDecode(jsonEncode(_vrfsetttingController.schedule.value));
       });
     }
   }
@@ -170,7 +173,7 @@ class _schedulePageState extends State<schedulePage> {
             child: Column(
               children: [
                 Container(
-                    height: 41+15,
+                    height: 41 + 15,
                     width: double.infinity,
                     padding: EdgeInsets.fromLTRB(0, 0, 0, 15),
                     decoration: const BoxDecoration(color: Colors.white),
@@ -242,7 +245,9 @@ class _schedulePageState extends State<schedulePage> {
                                         fontSize: 16),
                                   ).tr()));
                         } else {
-                          return schedule[index]['weekdays'] != null && schedule[index]['weekdays'].contains(activeDay.toString())
+                          return schedule[index]['weekdays'] != null &&
+                                  schedule[index]['weekdays']
+                                      .contains(activeDay.toString())
                               ? SizedBox(
                                   width: double.infinity,
                                   child: Column(
@@ -305,7 +310,8 @@ class _schedulePageState extends State<schedulePage> {
                                                                   )),
                                                               GestureDetector(
                                                                   onTap: () {
-                                                                    _editItem(index);
+                                                                    _editItem(
+                                                                        index);
                                                                   },
                                                                   child:
                                                                       const Icon(
@@ -330,7 +336,9 @@ class _schedulePageState extends State<schedulePage> {
                                                           Row(
                                                             children: [
                                                               Text(
-                                                                  schedule[index]['t'] ??
+                                                                  schedule[index]
+                                                                          [
+                                                                          't'] ??
                                                                       '--',
                                                                   style: deviceCardDescription(
                                                                       context)),
@@ -338,11 +346,12 @@ class _schedulePageState extends State<schedulePage> {
                                                                 width: 14,
                                                               ),
                                                               Text(
-                                                                  scenes[schedule[index]['scIdx'].toString()] ==
+                                                                  scenes[schedule[index]['scIdx']
+                                                                              .toString()] ==
                                                                           null
                                                                       ? ''
-                                                                      : scenes[schedule[index]
-                                                                              ['scIdx'].toString()]
+                                                                      : scenes[schedule[index]['scIdx']
+                                                                              .toString()]
                                                                           ['n'],
                                                                   style: deviceCardDescriptionBlack(
                                                                       context)),
@@ -353,7 +362,8 @@ class _schedulePageState extends State<schedulePage> {
                                                                 .fromLTRB(0, 0,
                                                                     0, 16),
                                                           ),
-                                                          if (schedule[index]['weekdays'] !=
+                                                          if (schedule[index][
+                                                                  'weekdays'] !=
                                                               null)
                                                             SizedBox(
                                                                 width: double
@@ -373,7 +383,9 @@ class _schedulePageState extends State<schedulePage> {
                                                                           24,
                                                                       child:
                                                                           weekShow(
-                                                                        week: schedule[index]['weekdays'],
+                                                                        week: schedule[index]
+                                                                            [
+                                                                            'weekdays'],
                                                                       ),
                                                                     )
                                                                   ],
@@ -396,9 +408,7 @@ class _schedulePageState extends State<schedulePage> {
                                       ),
                                     ],
                                   ))
-                              : Container(
-                                
-                              );
+                              : Container();
                         }
                       }),
                 ),
@@ -447,8 +457,7 @@ class _schedulePageState extends State<schedulePage> {
           );
   }
 
-  _addproduct() async{
-
+  _addproduct() async {
     _editItem(schedule.length);
   }
 
@@ -460,7 +469,7 @@ class _schedulePageState extends State<schedulePage> {
      */
     var _formKey = GlobalKey<FormState>();
     var editItem = isAdd
-        ? { "n": "", "t": "01:00", "weekdays": "12345", "scIdx": '' }
+        ? {"n": "", "t": "01:00", "weekdays": "12345", "scIdx": ''}
         : json.decode(json.encode(schedule[item]));
 
     bool? back = await showModalBottomSheet(
@@ -536,7 +545,9 @@ class _schedulePageState extends State<schedulePage> {
                         child: Form(
                           key: _formKey,
                           autovalidateMode: AutovalidateMode.onUserInteraction,
-                          child: scheduleEditForm(scheduleItem: editItem,),
+                          child: scheduleEditForm(
+                            scheduleItem: editItem,
+                          ),
                         ),
                       )))),
               Padding(
@@ -571,7 +582,7 @@ class _schedulePageState extends State<schedulePage> {
                               onPressed: () {
                                 Navigator.of(context).pop(false);
                               },
-                              child: const Text('cancel').tr())),
+                              child: Text(tr('cancel').toUpperCase()))),
                       SizedBox(
                           width: 155.w, // 宽度值必须设置为double.infinity
                           height: 48,
@@ -581,7 +592,7 @@ class _schedulePageState extends State<schedulePage> {
                                       Theme.of(context).colorScheme.secondary),
                                   //定义文本的样式 这里设置的文本颜色，但是是不会起作用的
                                   textStyle: MaterialStateProperty.all(
-                                      const TextStyle(fontSize: 16)),
+                                      const TextStyle(fontSize: 14)),
                                   // 设置按钮圆角大小
                                   shape: MaterialStateProperty.all(
                                       const RoundedRectangleBorder(
@@ -602,7 +613,7 @@ class _schedulePageState extends State<schedulePage> {
                                   Navigator.of(context).pop(true);
                                 }
                               },
-                              child: const Text('determine').tr()))
+                              child: Text(tr('determine').toUpperCase())))
                     ],
                   ))
             ],
@@ -630,8 +641,7 @@ class weekShow extends StatelessWidget {
       itemBuilder: (BuildContext context, int index) {
         return Center(
           child: Text(
-            tr('wdays${weeks[index]}') +
-                (weeks.length - 1 != index ? '、' : ''),
+            tr('wdays${weeks[index]}') + (weeks.length - 1 != index ? '、' : ''),
             style: deviceCardDescription(context),
           ),
         );

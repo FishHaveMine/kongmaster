@@ -59,12 +59,10 @@ class _MyDropdownButtonFormFieldState extends State<MyDropdownButtonFormField> {
       return DropdownMenuItem<String>(
         value: item!['value'].toString(), // 假设 Map 中有一个名为 value 的键
         child: SizedBox(
-          width: 240,
-          child:  widget.needTr
-            ? Text(tr(item!['label']))
-            : Text(item!['label']),
+          child:
+              widget.needTr ? Text(tr(item!['label'])) : Text(item!['label']),
         ),
-         // 假设 Map 中有一个名为 label 的键
+        // 假设 Map 中有一个名为 label 的键
       );
     }).toList();
     setState(() {
@@ -77,7 +75,7 @@ class _MyDropdownButtonFormFieldState extends State<MyDropdownButtonFormField> {
     return Container(
       child: IgnorePointer(
         ignoring: widget.isDisable,
-        child:DropdownButtonFormField<String>(
+        child: DropdownButtonFormField<String>(
           // menuMaxHeight: 240,
           validator: (String? value) {
             if (widget.isRequired) {
@@ -122,7 +120,7 @@ class _MyDropdownButtonFormFieldState extends State<MyDropdownButtonFormField> {
             return stringItems;
           },
         ),
-        ),
+      ),
     );
   }
 }

@@ -1,5 +1,7 @@
 // ignore_for_file: unnecessary_new
 
+import 'dart:io';
+
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -77,117 +79,118 @@ class _welcomePgaeState extends State<welcomePgae> {
         Positioned(
             left: 30.w,
             top: 42 + 44,
-            child: SingleChildScrollView(
-                child: Container(
-              width: 315.w,
-              height: 560.h - (42 + 44),
-              padding: EdgeInsets.fromLTRB(0, 35.h, 0, 0),
-              margin: const EdgeInsets.all(0),
-              alignment: Alignment.topLeft,
-              child: Column(
-                textDirection: TextDirection.ltr,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(0, 0, 0, 16),
-                    child: Wrap(
-                      children: [
-                        GestureDetector(
-                            onTap: () async {
-                              // Get.to(userPage(showBack:true));
-                              Navigator.of(context).push(
-                                CupertinoPageRoute(
-                                  builder: (context) =>
-                                      userPage(showBack: true),
-                                ),
-                              );
-                            },
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 52.w,
-                                  height: 52.w,
-                                  decoration: const BoxDecoration(
-                                      color: Colors.white,
-                                      border: null,
-                                      image: DecorationImage(
-                                          alignment: Alignment.bottomCenter,
-                                          image: AssetImage(
-                                              'images/public/kongSmall.png'),
-                                          fit: BoxFit.cover),
-                                      shape: BoxShape.circle),
-                                ),
-                                const Padding(padding: EdgeInsets.all(8)),
+            child: Container(
+                width: 315.w,
+                height: 560.h - (42 + 65),
+                padding: EdgeInsets.fromLTRB(0, 35.h, 0, 0),
+                margin: const EdgeInsets.all(0),
+                alignment: Alignment.topLeft,
+                child: SingleChildScrollView(
+                  child: Column(
+                    textDirection: TextDirection.ltr,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(0, 0, 0, 16),
+                        child: Wrap(
+                          children: [
+                            GestureDetector(
+                                onTap: () async {
+                                  // Get.to(userPage(showBack:true));
+                                  Navigator.of(context).push(
+                                    CupertinoPageRoute(
+                                      builder: (context) =>
+                                          userPage(showBack: true),
+                                    ),
+                                  );
+                                },
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 52.w,
+                                      height: 52.w,
+                                      decoration: const BoxDecoration(
+                                          color: Colors.white,
+                                          border: null,
+                                          image: DecorationImage(
+                                              alignment: Alignment.bottomCenter,
+                                              image: AssetImage(
+                                                  'images/public/kongSmall.png'),
+                                              fit: BoxFit.cover),
+                                          shape: BoxShape.circle),
+                                    ),
+                                    const Padding(padding: EdgeInsets.all(8)),
 
-                                // TextButton(onPressed: (){_getBatteryLevel();}, child: Text(_batteryLevel)),
-                                if (context.watch<GlobalData>().isLogin)
-                                  Text(
-                                    context.watch<GlobalData>().UserNmae,
-                                    style: getTitleStyle(context),
-                                  )
-                              ],
-                            )),
-                      ],
-                    ),
+                                    // TextButton(onPressed: (){_getBatteryLevel();}, child: Text(_batteryLevel)),
+                                    if (context.watch<GlobalData>().isLogin)
+                                      Text(
+                                        context.watch<GlobalData>().UserNmae,
+                                        style: getTitleStyle(context),
+                                      )
+                                  ],
+                                )),
+                          ],
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(0, 0, 0, 8),
+                        child: Text(
+                          tr("welcomeTip1"),
+                          style: getTitleStyle(context),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(0, 0, 0, 20),
+                        child: Row(
+                          children: [
+                            SizedBox(
+                              width: 375.w - 80,
+                              child: Text("welcomeTip2",
+                                      style: TextStyle(
+                                          // 文字颜色
+                                          color: const Color.fromARGB(
+                                              185, 255, 255, 255),
+                                          fontFamily: 'APPLE MID',
+                                          // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
+                                          decoration: TextDecoration.none,
+                                          // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
+                                          decorationStyle:
+                                              TextDecorationStyle.solid,
+                                          // 装饰线的颜色
+                                          decorationColor: Theme.of(context)
+                                              .colorScheme
+                                              .secondary,
+                                          // 文字大小
+                                          fontSize: 14.0,
+                                          // normal 正常，italic 斜体
+                                          fontStyle: FontStyle.normal,
+                                          // 字体的粗细
+                                          fontWeight: FontWeight.w400,
+                                          // 文字间的宽度
+                                          letterSpacing: 1.0,
+                                          // 文本行与行的高度，作为字体大小的倍数（取值1~2，如1.2）
+                                          height: 1,
+                                          //对齐文本的水平线:
+                                          //TextBaseline.alphabetic：文本基线是标准的字母基线
+                                          //TextBaseline.ideographic：文字基线是表意字基线；
+                                          //如果字符本身超出了alphabetic 基线，那么ideograhpic基线位置在字符本身的底部。
+                                          textBaseline:
+                                              TextBaseline.alphabetic))
+                                  .tr(),
+                            )
+                          ],
+                        ),
+                      ),
+                      _cardPage(
+                        onBack: () {
+                          context.read<GlobalData>().initLogin();
+                          // initUserInfo();
+                        },
+                      ),
+                    ],
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(0, 0, 0, 8),
-                    child: Text(
-                      tr("welcomeTip1"),
-                      style: getTitleStyle(context),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(0, 0, 0, 20),
-                    child: Row(
-                      children: [
-                        SizedBox(
-                          width: 375.w - 80,
-                          child: Text("welcomeTip2",
-                                  style: TextStyle(
-                                      // 文字颜色
-                                      color: const Color.fromARGB(
-                                          185, 255, 255, 255),
-                                      fontFamily: 'APPLE MID',
-                                      // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
-                                      decoration: TextDecoration.none,
-                                      // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
-                                      decorationStyle:
-                                          TextDecorationStyle.solid,
-                                      // 装饰线的颜色
-                                      decorationColor: Theme.of(context)
-                                          .colorScheme
-                                          .secondary,
-                                      // 文字大小
-                                      fontSize: 14.0,
-                                      // normal 正常，italic 斜体
-                                      fontStyle: FontStyle.normal,
-                                      // 字体的粗细
-                                      fontWeight: FontWeight.w400,
-                                      // 文字间的宽度
-                                      letterSpacing: 1.0,
-                                      // 文本行与行的高度，作为字体大小的倍数（取值1~2，如1.2）
-                                      height: 1,
-                                      //对齐文本的水平线:
-                                      //TextBaseline.alphabetic：文本基线是标准的字母基线
-                                      //TextBaseline.ideographic：文字基线是表意字基线；
-                                      //如果字符本身超出了alphabetic 基线，那么ideograhpic基线位置在字符本身的底部。
-                                      textBaseline: TextBaseline.alphabetic))
-                              .tr(),
-                        )
-                      ],
-                    ),
-                  ),
-                  _cardPage(
-                    onBack: () {
-                      context.read<GlobalData>().initLogin();
-                      // initUserInfo();
-                    },
-                  )
-                ],
-              ),
-            ))),
+                ))),
         if (!context.watch<GlobalData>().isLogin)
           Positioned(
             right: 5.w,
@@ -225,35 +228,40 @@ class _welcomePgaeState extends State<welcomePgae> {
             ),
           ),
         Positioned(
-          right: 15.w,
-          bottom: 5.h,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.end,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                '${tr("internalVersion")}  $externalVersion($internalVersion)',
-                style: const TextStyle(color: Colors.black, fontSize: 12),
-              ),
-              const SizedBox(
-                height: 5,
-              ),
-              GestureDetector(
-                  onTap: () async {
-                    try {
-                      String filePath = 'https://beian.miit.gov.cn/';
-                      if (await canLaunch(filePath)) {
-                        await launch(filePath);
-                      } else {
-                        print('无法打开文件：$filePath');
-                      }
-                    } catch (e) {}
-                  },
-                  child: const Text(
-                    '备案号：粤ICP备15025917号-10A',
-                    style: TextStyle(color: Colors.black, fontSize: 12),
-                  )),
-            ],
+          right: 0.w,
+          bottom: 0.h,
+          child: Container(
+            width: 720.w,
+            padding: EdgeInsets.fromLTRB(10.w, 10.w, 15.w, 10.w),
+            color: const Color.fromRGBO(249, 249, 249, 1),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  '${tr("internalVersion")}  $externalVersion($internalVersion)',
+                  style: const TextStyle(color: Colors.black, fontSize: 12),
+                ),
+                const SizedBox(
+                  height: 5,
+                ),
+                GestureDetector(
+                    onTap: () async {
+                      try {
+                        String filePath = 'https://beian.miit.gov.cn/';
+                        if (await canLaunch(filePath)) {
+                          await launch(filePath);
+                        } else {
+                          print('无法打开文件：$filePath');
+                        }
+                      } catch (e) {}
+                    },
+                    child: const Text(
+                      '备案号：粤ICP备15025917号-10A',
+                      style: TextStyle(color: Colors.black, fontSize: 12),
+                    )),
+              ],
+            ),
           ),
         )
       ],
@@ -270,7 +278,7 @@ class _cardPage extends StatelessWidget {
   List<String> deviceType = ['DDS'];
 
   final publicController _selfController = Get.put(publicController());
-  List<Widget> _deviceTypePage(context) {
+  List<Widget> _deviceTypePage(context, languageCode) {
     List<Widget> list = [];
     for (int index = 0; index < deviceType.length; index++) {
       list.add(
@@ -300,16 +308,16 @@ class _cardPage extends StatelessWidget {
                         var toPage;
                         switch (index) {
                           case 1:
-                          _selfController.setshowingdevicetype(1);
+                            _selfController.setshowingdevicetype(1);
                             Get.put(pageStatusController()).setPageStatus(1);
                             toPage = const ddsHome();
                             break;
                           case 2:
-                          _selfController.setshowingdevicetype(2);
+                            _selfController.setshowingdevicetype(2);
                             toPage = const FlutterBlueApp();
                             break;
                           case 0:
-                          _selfController.setshowingdevicetype(0);
+                            _selfController.setshowingdevicetype(0);
                             Get.put(pageStatusController()).setPageStatus(0);
                             toPage = const vrfHome();
                             break;
@@ -408,7 +416,8 @@ class _cardPage extends StatelessWidget {
                                             .colorScheme
                                             .secondary,
                                         // 文字大小
-                                        fontSize: 14.0,
+                                        fontSize:
+                                            languageCode == "en" ? 10 : 14.0,
                                         // normal 正常，italic 斜体
                                         fontStyle: FontStyle.normal,
                                         // 字体的粗细
@@ -540,17 +549,19 @@ class _cardPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // if (Platform.isAndroid) {
-    //   deviceType = ['DDS', 'WUKONG'];
-    // }
-    deviceType = [ 'VRF','DDS', 'WUKONG'];
+    // 获取当前的语言
+    Locale currentLocale = context.locale;
+
+    // 获取语言代码和国家代码
+    String languageCode = currentLocale.languageCode ?? "";
+    deviceType = ['VRF', 'DDS', 'WUKONG'];
     return SizedBox(
         width: 345.w,
-        height: 560.h - 350,
+        height: 560.h - 350 - (Platform.isAndroid ? 0.w : 20.w),
         child: Scrollbar(
             child: SingleChildScrollView(
                 child: Column(
-          children: _deviceTypePage(context),
+          children: _deviceTypePage(context, languageCode),
         ))));
   }
 }

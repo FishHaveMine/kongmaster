@@ -127,26 +127,26 @@ class _resetPwState extends State<resetPw> {
          */
         String showMs = tr("passwordReset") + tr("success");
         SmartDialog.dismiss();
-              SmartDialog.show(
-          builder: (_) {
-            return Container(
-              height: 80,
-              width: 180,
-              padding: const EdgeInsets.all(15),
-              decoration: BoxDecoration(
-                color: const Color.fromRGBO(0, 0, 0, 0.6),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                showMs,
-                style: const TextStyle(color: Colors.white),
-              ),
-            );
-          },
-          displayTime: const Duration(seconds: 5),
-          animationType: SmartAnimationType.fade);
-        Future.delayed(const Duration(seconds: 1),(){
+        SmartDialog.show(
+            builder: (_) {
+              return Container(
+                height: 80,
+                width: 180,
+                padding: const EdgeInsets.all(15),
+                decoration: BoxDecoration(
+                  color: const Color.fromRGBO(0, 0, 0, 0.6),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  showMs,
+                  style: const TextStyle(color: Colors.white),
+                ),
+              );
+            },
+            displayTime: const Duration(seconds: 5),
+            animationType: SmartAnimationType.fade);
+        Future.delayed(const Duration(seconds: 1), () {
           Navigator.pop(context);
         });
       } else {
@@ -330,6 +330,14 @@ class _resetPwState extends State<resetPw> {
 
   @override
   Widget build(BuildContext context) {
+    // 获取当前的语言
+    Locale currentLocale = context.locale;
+
+    // 获取语言代码和国家代码
+    String languageCode = currentLocale.languageCode;
+    String countryCode = currentLocale.countryCode ?? '';
+
+    print("languageCode: $languageCode");
     return WillPopScope(
         onWillPop: () async {
           bool isback = await divConfirmDialog(context,
@@ -408,8 +416,7 @@ class _resetPwState extends State<resetPw> {
                               border: Border(
                                   bottom: BorderSide(
                                       width: 1,
-                                      color:
-                                          Theme.of(context).dividerColor)),
+                                      color: Theme.of(context).dividerColor)),
                             ),
                             child: Row(children: [
                               SizedBox(
@@ -419,7 +426,8 @@ class _resetPwState extends State<resetPw> {
                                     child: SizedBox(
                                         width: 75,
                                         child: Text(tr('loginphone'),
-                                            style: TextStyle(fontFamily: 'APPLE MID',
+                                            style: TextStyle(
+                                                fontFamily: 'APPLE MID',
                                                 // 文字颜色
                                                 color: Theme.of(context)
                                                     .indicatorColor,
@@ -434,7 +442,9 @@ class _resetPwState extends State<resetPw> {
                                                         .colorScheme
                                                         .secondary,
                                                 // 文字大小
-                                                fontSize: 16.0,
+                                                fontSize: languageCode == "en"
+                                                    ? 14
+                                                    : 16.0,
                                                 // normal 正常，italic 斜体
                                                 fontStyle: FontStyle.normal,
                                                 // 字体的粗细
@@ -488,8 +498,7 @@ class _resetPwState extends State<resetPw> {
                               border: Border(
                                   bottom: BorderSide(
                                       width: 1,
-                                      color:
-                                          Theme.of(context).dividerColor)),
+                                      color: Theme.of(context).dividerColor)),
                             ),
                             child: Row(children: [
                               SizedBox(
@@ -499,7 +508,8 @@ class _resetPwState extends State<resetPw> {
                                     child: SizedBox(
                                         width: 75,
                                         child: Text(tr('loginpassword'),
-                                            style: TextStyle(fontFamily: 'APPLE MID',
+                                            style: TextStyle(
+                                                fontFamily: 'APPLE MID',
                                                 // 文字颜色
                                                 color: Theme.of(context)
                                                     .indicatorColor,
@@ -514,7 +524,9 @@ class _resetPwState extends State<resetPw> {
                                                         .colorScheme
                                                         .secondary,
                                                 // 文字大小
-                                                fontSize: 16.0,
+                                                fontSize: languageCode == "en"
+                                                    ? 14
+                                                    : 16.0,
                                                 // normal 正常，italic 斜体
                                                 fontStyle: FontStyle.normal,
                                                 // 字体的粗细
@@ -547,9 +559,8 @@ class _resetPwState extends State<resetPw> {
                                                 return tr('value.isEmpty');
                                               }
                                               if (value.length < 10) {
-                                                return tr('value.length',namedArgs: {
-                                                  "val":"10"
-                                                });
+                                                return tr('value.length',
+                                                    namedArgs: {"val": "10"});
                                               }
                                               if (value.contains(' ')) {
                                                 return tr('value.contains');
@@ -571,8 +582,7 @@ class _resetPwState extends State<resetPw> {
                               border: Border(
                                   bottom: BorderSide(
                                       width: 1,
-                                      color:
-                                          Theme.of(context).dividerColor)),
+                                      color: Theme.of(context).dividerColor)),
                             ),
                             child: Row(children: [
                               SizedBox(
@@ -582,7 +592,8 @@ class _resetPwState extends State<resetPw> {
                                     child: SizedBox(
                                         width: 75,
                                         child: Text(tr('loginpasswordcheck'),
-                                            style: TextStyle(fontFamily: 'APPLE MID',
+                                            style: TextStyle(
+                                                fontFamily: 'APPLE MID',
                                                 // 文字颜色
                                                 color: Theme.of(context)
                                                     .indicatorColor,
@@ -597,7 +608,9 @@ class _resetPwState extends State<resetPw> {
                                                         .colorScheme
                                                         .secondary,
                                                 // 文字大小
-                                                fontSize: 16.0,
+                                                fontSize: languageCode == "en"
+                                                    ? 14
+                                                    : 16.0,
                                                 // normal 正常，italic 斜体
                                                 fontStyle: FontStyle.normal,
                                                 // 字体的粗细
@@ -630,7 +643,8 @@ class _resetPwState extends State<resetPw> {
                                                 return tr('value.isEmpty');
                                               }
                                               if (value != UserPassword.value) {
-                                                return tr('value.passwordcheck');
+                                                return tr(
+                                                    'value.passwordcheck');
                                               }
                                               return null;
                                             }))),
@@ -644,8 +658,7 @@ class _resetPwState extends State<resetPw> {
                               border: Border(
                                   bottom: BorderSide(
                                       width: 1,
-                                      color:
-                                          Theme.of(context).dividerColor)),
+                                      color: Theme.of(context).dividerColor)),
                             ),
                             child: Row(
                               children: [
@@ -671,7 +684,9 @@ class _resetPwState extends State<resetPw> {
                                                   .colorScheme
                                                   .secondary,
                                               // 文字大小
-                                              fontSize: 16.0,
+                                              fontSize: languageCode == "en"
+                                                  ? 14
+                                                  : 16.0,
                                               // normal 正常，italic 斜体
                                               fontStyle: FontStyle.normal,
                                               // 字体的粗细
@@ -704,7 +719,10 @@ class _resetPwState extends State<resetPw> {
                                                 decoration: InputDecoration(
                                                   border: InputBorder.none,
                                                   // labelText: tr('logincode'),
-                                                  hintStyle: const TextStyle(color: Color.fromRGBO(169, 169, 169, 1),),
+                                                  hintStyle: const TextStyle(
+                                                    color: Color.fromRGBO(
+                                                        169, 169, 169, 1),
+                                                  ),
                                                   hintText:
                                                       "${tr('self.input')}${tr('logincode')}",
                                                 ),
@@ -734,25 +752,34 @@ class _resetPwState extends State<resetPw> {
                                           ? Text(
                                               "verificationcode",
                                               style: TextStyle(
-                                                  fontSize: 14,
+                                                  fontSize: languageCode == "en"
+                                                      ? 12
+                                                      : 14,
                                                   fontWeight: FontWeight.w400,
-                                                    color: isPassPhone.value ? Theme.of(
-                                                                      context)
-                                                                  .focusColor : Color.fromRGBO(
+                                                  color: isPassPhone.value
+                                                      ? Theme.of(context)
+                                                          .focusColor
+                                                      : Color.fromRGBO(
                                                           15, 17, 28, 0.5)),
                                             ).tr()
                                           : countTime.value > 0
                                               ? Text(
                                                   "${tr('self.sended')}(${countTime.value})s",
                                                   style: TextStyle(
-                                                      fontSize: 14,
+                                                      fontSize:
+                                                          languageCode == "en"
+                                                              ? 12
+                                                              : 14,
                                                       fontWeight:
                                                           FontWeight.w400,
                                                       color: Theme.of(context)
                                                           .focusColor))
                                               : Text("verificationcode",
                                                       style: TextStyle(
-                                                          fontSize: 14,
+                                                          fontSize:
+                                                              languageCode == "en"
+                                                                  ? 12
+                                                                  : 14,
                                                           fontWeight:
                                                               FontWeight.w400,
                                                           color:
@@ -846,6 +873,12 @@ Future<bool?> showConfirm(context, tip) async {
     context: context,
     barrierDismissible: false, // user must tap button!
     builder: (BuildContext context) {
+      // 获取当前的语言
+      Locale currentLocale = context.locale;
+
+      // 获取语言代码和国家代码
+      String languageCode = currentLocale.languageCode;
+      String countryCode = currentLocale.countryCode ?? '';
       return AlertDialog(
         // title: const Text('loginTip4').tr(),
         elevation: 0,
@@ -867,7 +900,7 @@ Future<bool?> showConfirm(context, tip) async {
                             decorationColor:
                                 Theme.of(context).colorScheme.secondary,
                             // 文字大小
-                            fontSize: 16.0,
+                            fontSize: languageCode == "en" ? 14 : 16.0,
                             // normal 正常，italic 斜体
                             fontStyle: FontStyle.normal,
                             // 字体的粗细
@@ -892,7 +925,7 @@ Future<bool?> showConfirm(context, tip) async {
                             decorationColor:
                                 Theme.of(context).colorScheme.secondary,
                             // 文字大小
-                            fontSize: 16.0,
+                            fontSize: languageCode == "en" ? 14 : 16.0,
                             // normal 正常，italic 斜体
                             fontStyle: FontStyle.normal,
                             // 字体的粗细

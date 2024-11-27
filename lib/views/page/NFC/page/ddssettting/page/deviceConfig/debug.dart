@@ -142,7 +142,7 @@ class _debugpageState extends State<debugpage> {
   _setNodeValue(nodeID, nodeName, newValue) async {
     bool isback = await divConfirmDialog(context,
         confirmTitle: tr("debugTip"),
-        confirmDescription: "${nodeName} ${tr("debugTipTo")} {newValue}");
+        confirmDescription: "${nodeName} ${tr("debugTipTo")} ${newValue}");
     if (isback) {
       var postData = {
         'devid': widget.editItemIndex,
@@ -227,6 +227,10 @@ class _debugpageState extends State<debugpage> {
 
   @override
   Widget build(BuildContext context) {
+    Locale currentLocale = context.locale;
+
+    // 获取语言代码和国家代码
+    String languageCode = currentLocale.languageCode;
     return Column(
       children: [
         ListView.separated(
@@ -284,7 +288,8 @@ class _debugpageState extends State<debugpage> {
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                       decoration: const BoxDecoration(),
                       child: Column(
-                        children: _buildeItem(configuration[index]),
+                        children:
+                            _buildeItem(configuration[index], languageCode),
                       ),
                     ),
                   ),
@@ -297,7 +302,7 @@ class _debugpageState extends State<debugpage> {
     );
   }
 
-  List<Widget> _buildeItem(element) {
+  List<Widget> _buildeItem(element, languageCode) {
     List<Widget> _page = [];
     if (element['page'] != null) {
       element['page'].forEach((key, value) {
@@ -343,7 +348,7 @@ class _debugpageState extends State<debugpage> {
                       ? tr(options[nodeValueInt]['label'])
                       : _nodeValue[nodeIDbyName].toString(),
                   textAlign: TextAlign.right,
-                  style: const TextStyle(fontSize: 16)),
+                  style: const TextStyle(fontSize: 14)),
               const SizedBox(
                 width: 28,
               )
@@ -460,10 +465,10 @@ class _debugpageState extends State<debugpage> {
                                     Setting >= minValue) {
                                   _setNodeValue(nodeIDbyName, value, Setting);
                                 } else {
-                                  SmartDialog.showToast(
-                                      tr('inputlimit',namedArgs: {
-                                        "minValue":"$minValue",
-                                        "maxValue":"$maxValue"
+                                  SmartDialog.showToast(tr('inputlimit',
+                                      namedArgs: {
+                                        "minValue": "$minValue",
+                                        "maxValue": "$maxValue"
                                       }));
                                 }
                               }
@@ -531,7 +536,7 @@ class _debugpageState extends State<debugpage> {
                           ? tr(options[nodeValueInt]['label'])
                           : _nodeValue[nodeIDbyName].toString(),
                       textAlign: TextAlign.right,
-                      style: const TextStyle(fontSize: 16)),
+                      style: const TextStyle(fontSize: 14)),
                   const SizedBox(
                     width: 28,
                   )
@@ -575,12 +580,13 @@ class _debugpageState extends State<debugpage> {
                       constraints: const BoxConstraints(maxWidth: 100),
                       child: Text(
                         value,
-                        maxLines: 1,
+                        maxLines: languageCode == "en" ? 2 : 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontFamily: 'APPLE MID',
+                            // ignore: prefer_const_constructors
                             color: Color.fromRGBO(102, 102, 102, 1),
-                            fontSize: 14,
+                            fontSize: languageCode == "en" ? 12 : 14,
                             fontWeight: FontWeight.w400),
                       ).tr(),
                     )),

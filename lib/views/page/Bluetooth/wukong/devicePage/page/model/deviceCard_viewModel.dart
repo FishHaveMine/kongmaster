@@ -2,11 +2,12 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:kong/views/page/Class/deviceTypeList.dart';
+
 Map<String, List<Map<String, dynamic>>> ZigbeeByType = new Map();
 // Map<String, List<Map<String, dynamic>>> Serial485ByType = new Map();
 List<Map<String, dynamic>> Serial485ByType = [];
 List<Map<String, dynamic>> Serial485ByModel = [];
-Map<String, List<Map<String, dynamic>>>  Serial485ByModel_properties = new Map();
+Map<String, List<Map<String, dynamic>>> Serial485ByModel_properties = new Map();
 Map<String, List<Map<String, dynamic>>> Serial485EnableByType = new Map();
 List<Map<String, dynamic>> IOEnable = [];
 List<Map<String, dynamic>> outputType = [
@@ -96,7 +97,7 @@ Future<void> showMyDialog(context, confirmBack) async {
                   onPressed: () {
                     Navigator.of(context).pop(false);
                   },
-                  child: const Text('cancel').tr())),
+                  child: Text(tr('cancel').toUpperCase()))),
           SizedBox(
               width: 130.w - 10, // 宽度值必须设置为double.infinity
               height: 48,
@@ -106,7 +107,7 @@ Future<void> showMyDialog(context, confirmBack) async {
                           Theme.of(context).colorScheme.secondary),
                       //定义文本的样式 这里设置的文本颜色，但是是不会起作用的
                       textStyle: MaterialStateProperty.all(
-                          const TextStyle(fontSize: 16)),
+                          const TextStyle(fontSize: 14)),
                       // 设置按钮圆角大小
                       shape: MaterialStateProperty.all(
                           const RoundedRectangleBorder(
@@ -116,7 +117,7 @@ Future<void> showMyDialog(context, confirmBack) async {
                     confirmBack();
                     Navigator.of(context).pop(true);
                   },
-                  child: const Text('determine').tr()))
+                  child: Text(tr('determine').toUpperCase())))
         ],
       )
     ],
@@ -138,6 +139,7 @@ Future<void> showMyDialog(context, confirmBack) async {
     },
   );
 }
+
 bool setTheZigbeeByType() {
   ZigbeeByType = new Map();
   if (!configJson['Zigbee-List'].isEmpty) {
@@ -149,6 +151,7 @@ bool setTheZigbeeByType() {
   }
   return true;
 }
+
 bool setTheSerial485ByType() {
   Serial485ByType = [];
   Serial485ByModel = [];
@@ -174,7 +177,11 @@ bool setTheSerial485ByType() {
   if (!configJson['Serial485-Model'].isEmpty) {
     for (var i = 0; i < configJson['Serial485-Model'].length; i++) {
       var elementModel = configJson['Serial485-Model'][i];
-      Serial485ByModel.add({'label': elementModel['label'],'type': elementModel['type'],  'value': elementModel['value']});
+      Serial485ByModel.add({
+        'label': elementModel['label'],
+        'type': elementModel['type'],
+        'value': elementModel['value']
+      });
 
       List<Map<String, dynamic>> properties =
           Serial485ByModel_properties[elementModel['value']] ?? [];
@@ -186,6 +193,7 @@ bool setTheSerial485ByType() {
   }
   return true;
 }
+
 bool setTheIOEnable() {
   IOEnable = [];
   for (var element in configJson['IO']) {
@@ -198,6 +206,7 @@ bool setTheIOEnable() {
   }
   return true;
 }
+
 bool setTheTypeProxyNameMap(type) {
   DeviceConfig base = configJson['deviceTypeList'][type]['baseObject'];
   for (DeviceConfigItem element in base.getNotRequiredList()) {
@@ -205,18 +214,22 @@ bool setTheTypeProxyNameMap(type) {
   }
   return true;
 }
+
 List<Map<String, dynamic>> getTheZigbeeByType(type) {
   List<Map<String, dynamic>> back = ZigbeeByType[type] ?? [];
   return back;
 }
+
 List<Map<String, dynamic>> getTheSerial485ByType(type) {
   List<Map<String, dynamic>> back = Serial485ByType ?? [];
   return back;
 }
+
 List<Map<String, dynamic>> getTheSerial485Properties(type) {
   List<Map<String, dynamic>> back = Serial485ByModel_properties[type] ?? [];
   return back;
 }
+
 List<Map<String, dynamic>> getTheSerial485bus(type) {
   if (type == null) {
     return [];
@@ -225,6 +238,7 @@ List<Map<String, dynamic>> getTheSerial485bus(type) {
     return back;
   }
 }
+
 int isPassTheEndpoint(item, value) {
   if (value.isEmpty) {
     return 999;

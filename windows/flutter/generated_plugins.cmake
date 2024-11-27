@@ -3,8 +3,8 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  connectivity_plus_windows
   desktop_window
-  flutter_js
   url_launcher_windows
   window_size
 )

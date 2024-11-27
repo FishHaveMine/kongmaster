@@ -40,11 +40,9 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
     1: 'devtype_xye_idu',
     2: 'devtype_x1x2_idu',
     3: 'devtype_wenkongqi_idu',
-
     5: 'devtype_wkq_86m_idu',
     6: 'devtype_x1x2ToRtu',
     7: 'devtype_xye_v6_idu',
-    
     10: 'devtype_awm2611_sensor',
     11: 'devtype_ksm_sensor',
     12: 'devtype_mk3200',
@@ -113,7 +111,7 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
 
     if (_vrfsetttingController.devices.isEmpty &&
         !_vrfsetttingController.devices_Loaded.value) {
-      SmartDialog.showLoading(msg:tr("vrfsettting.getdate"));
+      SmartDialog.showLoading(msg: tr("vrfsettting.getdate"));
       try {
         var back = await udpService?.post({
           "op": "get_config_deviceList",
@@ -122,8 +120,8 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
         print("get_config_deviceList: $back");
         _vrfsetttingController.setDevices(back['data']['deviceList']);
 
- devices = jsonDecode(jsonEncode(_vrfsetttingController.devices
-        .toList()));
+        devices =
+            jsonDecode(jsonEncode(_vrfsetttingController.devices.toList()));
         setState(() {
           devices;
         });
@@ -149,7 +147,7 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
 
     if (_vrfsetttingController.scenes.isEmpty &&
         !_vrfsetttingController.scenes_Loaded.value) {
-      SmartDialog.showLoading(msg:tr("vrfsettting.getsceneList"));
+      SmartDialog.showLoading(msg: tr("vrfsettting.getsceneList"));
       try {
         var back = await udpService?.post({
           "op": "get_config_sceneList",
@@ -173,7 +171,7 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
 
     if (_vrfsetttingController.schedule.isEmpty &&
         !_vrfsetttingController.schedule_Loaded.value) {
-      SmartDialog.showLoading(msg:tr("vrfsettting.getscheduleList"));
+      SmartDialog.showLoading(msg: tr("vrfsettting.getscheduleList"));
       try {
         var back = await udpService?.post({
           "op": "get_config_scheduleList",
@@ -197,7 +195,7 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
 
     if (_vrfsetttingController.common['isAutoLock'] == null &&
         !_vrfsetttingController.common_Loaded.value) {
-      SmartDialog.showLoading(msg:tr("vrfsettting.getcommon"));
+      SmartDialog.showLoading(msg: tr("vrfsettting.getcommon"));
       try {
         var back = await udpService?.post({
           "op": "get_config_common",
@@ -266,6 +264,11 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
       backgroundColor: const Color.fromARGB(0, 107, 107, 107),
       isScrollControlled: true,
       builder: (BuildContext context) {
+        // 获取当前的语言
+        Locale currentLocale = context.locale;
+
+        // 获取语言代码和国家代码
+        String languageCode = currentLocale.languageCode ?? "";
         return Container(
           width: double.infinity,
           height: MediaQuery.of(context).size.height * 0.75,
@@ -374,7 +377,7 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
                                           .secondary)),
                                   //定义文本的样式 这里设置的文本颜色，但是是不会起作用的
                                   textStyle: MaterialStateProperty.all(
-                                      const TextStyle(
+                                      TextStyle(
                                           fontSize: 16,
                                           color: Color(0xFF12507B))),
                                   foregroundColor: MaterialStateProperty.all(
@@ -387,7 +390,7 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
                               onPressed: () {
                                 Navigator.of(context).pop(false);
                               },
-                              child: const Text('cancel').tr())),
+                              child: Text(tr('cancel').toUpperCase()))),
                       SizedBox(
                           width: 155.w, // 宽度值必须设置为double.infinity
                           height: 48,
@@ -397,7 +400,7 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
                                       Theme.of(context).colorScheme.secondary),
                                   //定义文本的样式 这里设置的文本颜色，但是是不会起作用的
                                   textStyle: MaterialStateProperty.all(
-                                      const TextStyle(fontSize: 16)),
+                                      TextStyle(fontSize: 16)),
                                   // 设置按钮圆角大小
                                   shape: MaterialStateProperty.all(
                                       const RoundedRectangleBorder(
@@ -437,7 +440,7 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
                                   Navigator.of(context).pop(true);
                                 }
                               },
-                              child: const Text('determine').tr()))
+                              child: Text(tr('determine').toUpperCase())))
                     ],
                   ))
             ],

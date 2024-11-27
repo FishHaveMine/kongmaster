@@ -58,58 +58,62 @@ class _nfcIndexViewState extends State<nfcIndexView> {
       print('释放NFC资源失败：${e}');
     }
   }
+
   var mockJson = {
-  "sn": "CCMDDSEE0EFE0FB27D160F11B53E6E",
-  "eth": {
-    "ip": [192, 168, 100, 185],
-    "netmask": [255, 255, 255, 0],
-    "gw": [192, 168, 100, 1],
-    "mac": [192, 73, 239, 232, 129, 3],
-    "dhcp": 0
-  },
-  "wifi": {
-    "on": 0,
-    "mo": 0,
-    "ap": {
-      "ssid": "dds_c049efe88103",
-      "password": "12345678",
-      "am": 4,
-      "mac": [192, 73, 239, 232, 129, 1]
+    "sn": "CCMDDSEE0EFE0FB27D160F11B53E6E",
+    "eth": {
+      "ip": [192, 168, 100, 185],
+      "netmask": [255, 255, 255, 0],
+      "gw": [192, 168, 100, 1],
+      "mac": [192, 73, 239, 232, 129, 3],
+      "dhcp": 0
     },
-    "sta": {
-      "ssid": "kong_wifi",
-      "password": "12345678",
-      "mac": [192, 73, 239, 232, 129, 0]
-    }
-  },
-  "bacnet": {
-    "devName": "kong_dds",
-    "devInstance": 43210,
-    "bbmdEnable": 0,
-    "bbmdPort": 48562,
-    "bbmdTTL": 300,
-    "bbmdIP": [192, 168, 100, 66]
-  },
-  "system": {"pincode": "123AB@ab"},
-  "modbus": {
-    "baud": 9600,
-    "parity": 0,
-    "stopbit": 1,
-    "reqDelay": 10,
-    "respTimeout": 100
-  },
-  "kongbus": {
-    "baud": 9600,
-    "parity": 0,
-    "stopbit": 1,
-    "reqDelay": 10,
-    "respTimeout": 100
-  },
-  "uptime": "202304171041498"
-};
+    "wifi": {
+      "on": 0,
+      "mo": 0,
+      "ap": {
+        "ssid": "dds_c049efe88103",
+        "password": "12345678",
+        "am": 4,
+        "mac": [192, 73, 239, 232, 129, 1]
+      },
+      "sta": {
+        "ssid": "kong_wifi",
+        "password": "12345678",
+        "mac": [192, 73, 239, 232, 129, 0]
+      }
+    },
+    "bacnet": {
+      "devName": "kong_dds",
+      "devInstance": 43210,
+      "bbmdEnable": 0,
+      "bbmdPort": 48562,
+      "bbmdTTL": 300,
+      "bbmdIP": [192, 168, 100, 66]
+    },
+    "system": {"pincode": "123AB@ab"},
+    "modbus": {
+      "baud": 9600,
+      "parity": 0,
+      "stopbit": 1,
+      "reqDelay": 10,
+      "respTimeout": 100
+    },
+    "kongbus": {
+      "baud": 9600,
+      "parity": 0,
+      "stopbit": 1,
+      "reqDelay": 10,
+      "respTimeout": 100
+    },
+    "uptime": "202304171041498"
+  };
 
   toMockJson() async {
-    var dataBack = await Get.to(nfcConfigEditForm(JsonString: json.encode( mockJson),isOnLine: true,));
+    var dataBack = await Get.to(nfcConfigEditForm(
+      JsonString: json.encode(mockJson),
+      isOnLine: true,
+    ));
     print(dataBack);
   }
 
@@ -581,7 +585,8 @@ TextStyle getMainTitleStyle(context) {
 // font-weight: 500;
   TextStyle titleStyle = TextStyle(
       // 文字颜色
-      color: Color.fromRGBO(102, 102, 102, 1), fontFamily: 'APPLE MID',
+      color: Color.fromRGBO(102, 102, 102, 1),
+      fontFamily: 'APPLE MID',
       // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
       decoration: TextDecoration.none,
       // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线
@@ -609,7 +614,8 @@ TextStyle getMainTitleStyle(context) {
 TextStyle getTitleStyle(context) {
   TextStyle titleStyle = TextStyle(
       // 文字颜色
-      color: Color.fromRGBO(51, 51, 51, 1), fontFamily: 'APPLE MID',
+      color: Color.fromRGBO(51, 51, 51, 1),
+      fontFamily: 'APPLE MID',
       // none 不显示装饰线条，underline 字体下方，overline 字体上方，lineThrough穿过文字
       decoration: TextDecoration.none,
       // solid 直线，double 双下划线，dotted 虚线，dashed 点下划线，wavy 波浪线

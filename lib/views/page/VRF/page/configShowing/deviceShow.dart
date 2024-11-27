@@ -55,7 +55,7 @@ class _deviceShowState extends State<deviceShow> {
   _initStatus() async {
     try {
       print("_isMethodExecuted: $_isMethodExecuted");
-      if(_isMethodExecuted) {
+      if (_isMethodExecuted) {
         var back = await udpService?.post({
           "op": "get_device_status",
           "data": {"deviceList": devicesIdx},
@@ -116,7 +116,7 @@ class _deviceShowState extends State<deviceShow> {
     devicesIdx = [];
     if (_vrfsetttingController.devices.isEmpty &&
         !_vrfsetttingController.devices_Loaded.value) {
-      SmartDialog.showLoading(msg:tr("vrfsettting.getdate"));
+      SmartDialog.showLoading(msg: tr("vrfsettting.getdate"));
       try {
         var back = await udpService?.post({
           "op": "get_config_deviceList",
@@ -139,7 +139,6 @@ class _deviceShowState extends State<deviceShow> {
     }
   }
 
-
   bool _isMethodExecuted = true; // 用于标记方法是否已执行
 
   // 方法：设置 5 秒内只执行一次
@@ -149,15 +148,12 @@ class _deviceShowState extends State<deviceShow> {
     });
   }
 
-  _cleanClock(restart){
-    
+  _cleanClock(restart) {
     print("_cleanClock: $restart");
     try {
-       t?.cancel();
-    } catch (e) {
-      
-    }
-    if(restart) {
+      t?.cancel();
+    } catch (e) {}
+    if (restart) {
       _initTime();
     }
   }
@@ -209,7 +205,9 @@ class _deviceShowState extends State<deviceShow> {
                     changeStatus: () {
                       _initStatus();
                     },
-                    switechUpdate: (isstop) {_performAction(isstop);}),
+                    switechUpdate: (isstop) {
+                      _performAction(isstop);
+                    }),
               if (oddNumbers.length > index)
                 deviceItem(
                     key: ValueKey('oddNumbers${keyID}_${index}'),
@@ -219,7 +217,9 @@ class _deviceShowState extends State<deviceShow> {
                     changeStatus: () {
                       _initStatus();
                     },
-                    switechUpdate: (isstop) {_performAction(isstop);})
+                    switechUpdate: (isstop) {
+                      _performAction(isstop);
+                    })
             ],
           );
         },
@@ -359,7 +359,7 @@ class _deviceItemState extends State<deviceItem> {
   }
 
   _sendAcStatus(item, context) async {
-    print( {'idx': Item['idx'], ...item});
+    print({'idx': Item['idx'], ...item});
     try {
       SmartDialog.showLoading(msg: tr('con_sending'));
       var back = await udpService?.post({
@@ -512,7 +512,7 @@ class _deviceItemState extends State<deviceItem> {
                               onPressed: () {
                                 Navigator.of(context).pop(false);
                               },
-                              child: const Text('cancel').tr())),
+                              child: Text(tr('cancel').toUpperCase()))),
                       SizedBox(
                           width: 155.w, // 宽度值必须设置为double.infinity
                           height: 48,
@@ -522,7 +522,7 @@ class _deviceItemState extends State<deviceItem> {
                                       Theme.of(context).colorScheme.secondary),
                                   //定义文本的样式 这里设置的文本颜色，但是是不会起作用的
                                   textStyle: MaterialStateProperty.all(
-                                      const TextStyle(fontSize: 16)),
+                                      const TextStyle(fontSize: 14)),
                                   // 设置按钮圆角大小
                                   shape: MaterialStateProperty.all(
                                       const RoundedRectangleBorder(
@@ -542,7 +542,7 @@ class _deviceItemState extends State<deviceItem> {
                                   Navigator.of(context).pop(true);
                                 }
                               },
-                              child: const Text('conSend').tr()))
+                              child: Text(tr('conSend').toUpperCase())))
                     ],
                   ))
             ],
@@ -736,7 +736,7 @@ class _deviceItemState extends State<deviceItem> {
                               onPressed: () {
                                 Navigator.of(context).pop(false);
                               },
-                              child: const Text('cancel').tr())),
+                              child: Text(tr('cancel').toUpperCase()))),
                       SizedBox(
                           width: 155.w, // 宽度值必须设置为double.infinity
                           height: 48,
@@ -746,7 +746,7 @@ class _deviceItemState extends State<deviceItem> {
                                       Theme.of(context).colorScheme.secondary),
                                   //定义文本的样式 这里设置的文本颜色，但是是不会起作用的
                                   textStyle: MaterialStateProperty.all(
-                                      const TextStyle(fontSize: 16)),
+                                      const TextStyle(fontSize: 14)),
                                   // 设置按钮圆角大小
                                   shape: MaterialStateProperty.all(
                                       const RoundedRectangleBorder(
@@ -762,7 +762,7 @@ class _deviceItemState extends State<deviceItem> {
                                   Navigator.of(context).pop(true);
                                 }
                               },
-                              child: const Text('conSend').tr()))
+                              child: Text(tr('conSend').toUpperCase())))
                     ],
                   ))
             ],
@@ -775,11 +775,9 @@ class _deviceItemState extends State<deviceItem> {
   _showonoff() async {
     widget.switechUpdate(false);
     bool isChange = await divConfirmDialog(context,
-        confirmDescription: tr("vrfsettting.showonoff",namedArgs: {
-          "isOn":isOn ? tr("关闭") : tr("开启")
-        }));
-        
-       
+        confirmDescription: tr("vrfsettting.showonoff",
+            namedArgs: {"isOn": isOn ? tr("关闭") : tr("开启")}));
+
     if (isChange) {
       errorStatusTime = 0;
       // ignore: use_build_context_synchronously
@@ -789,42 +787,61 @@ class _deviceItemState extends State<deviceItem> {
     widget.switechUpdate(true);
   }
 
-  _ERRORCHANGE(number){
-    if(number == null) {
-
-  return "--";
+  _ERRORCHANGE(number) {
+    if (number == null) {
+      return "--";
     }
-    try{
-        // 定义范围和前缀列表
-  List<Map<String, dynamic>> ranges = [
-    {"start": 1, "end": 20, "prefix": "A"},
-    {"start": 21, "end": 40, "prefix": "b"},
-    {"start": 41, "end": 60, "prefix": "C"},
-    {"start": 61, "end": 80, "prefix": "E"},
-    {"start": 81, "end": 100, "prefix": "F"},
-    {"start": 101, "end": 120, "prefix": "H"},
-    {"start": 121, "end": 140, "prefix": "L"},
-    {"start": 141, "end": 160, "prefix": "J"},
-    {"start": 161, "end": 180, "prefix": "n"},
-    {"start": 181, "end": 200, "prefix": "P"},
-    {"start": 201, "end": 220, "prefix": "r"},
-    {"start": 221, "end": 240, "prefix": "t"},
-  ];
+    try {
+      // 定义范围和前缀列表
+      List<Map<String, dynamic>> ranges = [
+        {"start": 1, "end": 20, "prefix": "A"},
+        {"start": 21, "end": 40, "prefix": "b"},
+        {"start": 41, "end": 60, "prefix": "C"},
+        {"start": 61, "end": 80, "prefix": "E"},
+        {"start": 81, "end": 100, "prefix": "F"},
+        {"start": 101, "end": 120, "prefix": "H"},
+        {"start": 121, "end": 140, "prefix": "L"},
+        {"start": 141, "end": 160, "prefix": "J"},
+        {"start": 161, "end": 180, "prefix": "n"},
+        {"start": 181, "end": 200, "prefix": "P"},
+        {"start": 201, "end": 220, "prefix": "r"},
+        {"start": 221, "end": 240, "prefix": "t"},
+      ];
 
-  // 扩展的字符集合
-  List<String> suffixes = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", 
-                            "A", "B", "C", "D", "E", "F", "H", "L", "P", "U"];
+      // 扩展的字符集合
+      List<String> suffixes = [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "H",
+        "L",
+        "P",
+        "U"
+      ];
 
-  for (var range in ranges) {
-    if (number >= range["start"] && number <= range["end"]) {
-      int index = number - range["start"];
-      String prefix = range["prefix"];
-      return "$prefix${suffixes[index]}";
-    }
-  }
+      for (var range in ranges) {
+        if (number >= range["start"] && number <= range["end"]) {
+          int index = number - range["start"];
+          String prefix = range["prefix"];
+          return "$prefix${suffixes[index]}";
+        }
+      }
 
-  return "--";
-    } catch(e){
+      return "--";
+    } catch (e) {
       return "--";
     }
   }
@@ -883,7 +900,8 @@ class _deviceItemState extends State<deviceItem> {
                         width: 4,
                         height: double.infinity,
                       ),
-                      Expanded(child: Text(
+                      Expanded(
+                          child: Text(
                         "${Item['n']}",
                         overflow: TextOverflow.ellipsis,
                         maxLines: 1,

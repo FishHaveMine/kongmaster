@@ -129,7 +129,6 @@ class _showingIndexState extends State<showingIndex>
     return GetBuilder<vrfsetttingController>(
         builder: (_) => Column(children: [
               ConstrainedBox(
-                
                   constraints:
                       BoxConstraints.loose(Size(375.w - 17 * 2, 105.0)),
                   child: Container(
@@ -138,15 +137,13 @@ class _showingIndexState extends State<showingIndex>
                     ),
                     child: Center(
                       child: Swiper(
-                        autoplay:true,
+                        autoplay: true,
                         outer: false,
                         control: const SwiperControl(
-                          size: 0,
-                          color:Color.fromRGBO(18, 80, 123, 1)
-                        ),
+                            size: 0, color: Color.fromRGBO(18, 80, 123, 1)),
                         itemBuilder: (c, index) {
                           return Wrap(
-                            alignment:WrapAlignment.center,
+                            alignment: WrapAlignment.center,
                             runSpacing: 0,
                             children: showEnvironment
                                 .sublist(
@@ -165,8 +162,9 @@ class _showingIndexState extends State<showingIndex>
                             }).toList(),
                           );
                         },
-                        pagination:
-                            const SwiperPagination(margin: EdgeInsets.fromLTRB(0, 25, 0, 0),),
+                        pagination: const SwiperPagination(
+                          margin: EdgeInsets.fromLTRB(0, 25, 0, 0),
+                        ),
                         itemCount: showEnvironment.length > 4 ? 2 : 1,
                       ),
                     ),
@@ -265,14 +263,15 @@ class _showingIndexState extends State<showingIndex>
                             Tab(
                               child: SizedBox(
                                 height: 30,
-                                child: Center(child: Text("name.scene").tr()),
+                                child: Center(
+                                    child: const Text("name.scene").tr()),
                               ),
                             ),
                             Tab(
                               child: SizedBox(
                                 height: 30,
-                                child:
-                                    Center(child: Text("name.deviceCon").tr()),
+                                child: Center(
+                                    child: const Text("name.deviceCon").tr()),
                               ),
                             ),
                           ],
@@ -289,7 +288,11 @@ class _showingIndexState extends State<showingIndex>
               //     child:SingleChildScrollView(
               //       child:  ,
               //     )),
-              Expanded(child: Container( width: double.infinity,color: const Color.fromRGBO(243, 243, 243, 1), child:tabView[activeIndex])),
+              Expanded(
+                  child: Container(
+                      width: double.infinity,
+                      color: const Color.fromRGBO(243, 243, 243, 1),
+                      child: tabView[activeIndex])),
               if (activeIndex == 1)
                 Container(
                     width: 375.w,
@@ -311,7 +314,7 @@ class _showingIndexState extends State<showingIndex>
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Padding(
-                          padding: EdgeInsets.fromLTRB(0, 0, 0, 0),
+                          padding: const EdgeInsets.fromLTRB(0, 0, 0, 0),
                           child: Center(
                             child: TextButton(
                                 style: ButtonStyle(
@@ -392,8 +395,13 @@ class headerItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 获取当前的语言
+    Locale currentLocale = context.locale;
+
+    // 获取语言代码和国家代码
+    String languageCode = currentLocale.languageCode;
     return Container(
-      padding: EdgeInsets.fromLTRB(0, 24, 0, 0),
+      padding: const EdgeInsets.fromLTRB(0, 24, 0, 0),
       width: 320.w / 4,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -406,9 +414,10 @@ class headerItem extends StatelessWidget {
           ),
           const Padding(padding: EdgeInsets.all(2)),
           Text(tr(titleValue).toUpperCase(),
-              style: const TextStyle(
-                  fontSize: 14,
-                  color: Color.fromRGBO(0, 0, 0, 0.5),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  fontSize: languageCode == "en" ? 12 : 14,
+                  color: const Color.fromRGBO(0, 0, 0, 0.5),
                   fontWeight: FontWeight.w400))
         ],
       ),

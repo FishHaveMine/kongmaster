@@ -13,6 +13,7 @@ import '../share.dart';
 import 'com/configType.dart';
 
 var baseConfig;
+String showinglanguageCode = "";
 Widget createSwitchItem(context, key,
     {op = '',
     childop = '',
@@ -75,18 +76,20 @@ Widget createSwitchItem(context, key,
               // // height: 35,
               alignment: Alignment.centerLeft,
               child: Text(
-                childop != "" ? tr(childop) :
-                tr(op) == ""
-                    ? key == 'TR'
-                        ? tr('statustitle')
-                        : op
-                    : tr(op),
+                childop != ""
+                    ? tr(childop.toString().toLowerCase())
+                    : tr(op.toString().toLowerCase()) == ""
+                        ? key == 'TR'
+                            ? tr('statustitle')
+                            : op
+                        : tr(op.toString().toLowerCase()),
                 textAlign: TextAlign.left,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                    fontFamily: 'APPLE MID',
-                    fontWeight: FontWeight.w500,
-                    fontSize: 16.0),
+                style: TextStyle(
+                  fontFamily: 'APPLE MID',
+                  fontWeight: FontWeight.w500,
+                  fontSize: showinglanguageCode == "en" ? 12 : 16.0,
+                ),
                 maxLines: 2,
               ),
             ),
@@ -403,13 +406,16 @@ Widget _createItemWidget(
                 width: 85.w,
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  tr(callKey) == "" ? callKey : tr(callKey),
+                  tr(callKey.toString().toLowerCase()) == ""
+                      ? callKey
+                      : tr(callKey.toString().toLowerCase()),
                   textAlign: TextAlign.left,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                      fontFamily: 'APPLE MID',
-                      fontWeight: FontWeight.w500,
-                      fontSize: 16.0),
+                  style: TextStyle(
+                    fontFamily: 'APPLE MID',
+                    fontWeight: FontWeight.w500,
+                    fontSize: showinglanguageCode == "en" ? 12 : 16.0,
+                  ),
                   maxLines: 2,
                 ),
               ),
@@ -500,42 +506,48 @@ List<Widget> eth_page(NFC_APConfig, context, StreamController streamController,
     'DA11'
   ];
   var groupKey = {
-    '基础配置': {'showList': [],'limitKey': [
-      'model',
-      'sn',
-      'ver',
-      'slaveAddr',
-      'TR',
-      'err',
-      'msgVersion',
-      'upflag',
-      'uptime',
-    ]},
-    '输入输出': {'showList': [],'limitKey': [
-      'ai',
-      'ao',
-      'forceTime',
-      'forceEn',
-      'DI1',
-      'DI2',
-      'DI3',
-      'DI4',
-      'AI5',
-      'AO6',
-      'DO7',
-      'mutiFunc',
-      'X8',
-      'X9',
-      'X10',
-      'X11',
-      'stepMotorType',
-      'stepMotorFreq',
-      'stepMotorStep',
-    ]},
-    '传感器': {'showList': [],'limitKey': [
-      'temp',
-      'humi'
-    ]},
+    '基础配置': {
+      'showList': [],
+      'limitKey': [
+        'model',
+        'sn',
+        'ver',
+        'slaveAddr',
+        'TR',
+        'err',
+        'msgVersion',
+        'upflag',
+        'uptime',
+      ]
+    },
+    '输入输出': {
+      'showList': [],
+      'limitKey': [
+        'ai',
+        'ao',
+        'forceTime',
+        'forceEn',
+        'DI1',
+        'DI2',
+        'DI3',
+        'DI4',
+        'AI5',
+        'AO6',
+        'DO7',
+        'mutiFunc',
+        'X8',
+        'X9',
+        'X10',
+        'X11',
+        'stepMotorType',
+        'stepMotorFreq',
+        'stepMotorStep',
+      ]
+    },
+    '传感器': {
+      'showList': [],
+      'limitKey': ['temp', 'humi']
+    },
   };
 
   // print(basePase);
@@ -544,7 +556,8 @@ List<Widget> eth_page(NFC_APConfig, context, StreamController streamController,
       if (baseConfig[configKey].runtimeType.toString() !=
               '_InternalLinkedHashMap<String, dynamic>' &&
           (!basePase.contains(configKey) &&
-              !basePase.contains(configKey.toLowerCase()))&& groupKey[group]!['limitKey']!.contains(configKey) ) {
+              !basePase.contains(configKey.toLowerCase())) &&
+          groupKey[group]!['limitKey']!.contains(configKey)) {
         groupKey[group]!['showList']?.add(configKey);
       }
     }
@@ -596,7 +609,7 @@ List<Widget> eth_page(NFC_APConfig, context, StreamController streamController,
                         ? 375.w / 2
                         : tr(element).length * 18,
                 child: Text(
-                  tr(element) +
+                  tr(element.toString().toLowerCase()) +
                       (baseConfig[element].runtimeType.toString() ==
                               '_InternalLinkedHashMap<String, dynamic>'
                           ? tr("configtitle")
@@ -642,7 +655,7 @@ List<Widget> eth_page(NFC_APConfig, context, StreamController streamController,
                           decorationColor:
                               Theme.of(context).colorScheme.secondary,
                           // 文字大小
-                          fontSize: 16.0,
+                          fontSize: showinglanguageCode == "en" ? 12 : 16.0,
                           // normal 正常，italic 斜体
                           fontStyle: FontStyle.normal,
                           // 字体的粗细
@@ -766,17 +779,17 @@ List<Widget> eth_page(NFC_APConfig, context, StreamController streamController,
                                                     10, 10, 0, 0),
                                             title: '',
                                             borderColor: Colors.transparent,
-                                            optionsList:  [
+                                            optionsList: [
                                               {
                                                 'text': tr('mutiFunc0'),
-                                                'name':  tr('mutiFunc0'),
-                                                'label':  tr('mutiFunc0'),
+                                                'name': tr('mutiFunc0'),
+                                                'label': tr('mutiFunc0'),
                                                 'value': 0
                                               },
                                               {
-                                                'text':  tr('mutiFunc1'),
-                                                'name':  tr('mutiFunc1'),
-                                                'label':  tr('mutiFunc1'),
+                                                'text': tr('mutiFunc1'),
+                                                'name': tr('mutiFunc1'),
+                                                'label': tr('mutiFunc1'),
                                                 'value': 1
                                               }
                                             ],
@@ -1036,7 +1049,7 @@ List<Widget> eth_page(NFC_APConfig, context, StreamController streamController,
               child: Padding(
                   padding: const EdgeInsets.fromLTRB(0, 25, 25, 15),
                   child: Text(
-                    formItem,
+                    formItem.toString().toLowerCase(),
                     style:
                         const TextStyle(fontFamily: 'APPLE MID', fontSize: 16),
                   ).tr()),
@@ -1172,7 +1185,7 @@ List<Widget> eth_page(NFC_APConfig, context, StreamController streamController,
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            group,
+            group.toString().toLowerCase(),
             style: TextStyle(
                 // 文字颜色
                 color: Theme.of(context).colorScheme.secondary,

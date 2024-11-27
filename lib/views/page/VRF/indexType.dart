@@ -61,7 +61,7 @@ class _vrfIndexViewState extends State<vrfIndexView> {
         if (datagram != null) {
           String message = String.fromCharCodes(datagram.data).trim();
 
-        print(message);
+          print(message);
           if (message != '') {
             try {
               var backJson = jsonDecode(message);
@@ -101,7 +101,7 @@ class _vrfIndexViewState extends State<vrfIndexView> {
                     'token': backJson['token'],
                     'name': backJson['name'] ?? "--"
                   });
-                
+
                   setState(() {
                     IPToken;
                   });
@@ -137,7 +137,7 @@ class _vrfIndexViewState extends State<vrfIndexView> {
                   if (value) {searhS0()}
                 });
       } else {
-        if (IPToken.length  > 1) {
+        if (IPToken.length > 1) {
           showDialog(
               context: context,
               builder: (BuildContext context) {
@@ -170,7 +170,8 @@ class _vrfIndexViewState extends State<vrfIndexView> {
                                         port: 8101);
                                     Get.to(const vrfsettting());
                                   },
-                                  child: Text(IPToken[index]['host']+"(${IPToken[index]['name']})"),
+                                  child: Text(IPToken[index]['host'] +
+                                      "(${IPToken[index]['name']})"),
                                 );
                               },
                             ))
@@ -188,7 +189,8 @@ class _vrfIndexViewState extends State<vrfIndexView> {
     });
     String message = jsonEncode({
       "op": "gettoken",
-      "seq": seq, "type":type,
+      "seq": seq,
+      "type": type,
       "isAck": 0,
       "data": {},
       "token": "",
@@ -200,9 +202,10 @@ class _vrfIndexViewState extends State<vrfIndexView> {
     var value = 0;
     Future.doWhile(() async {
       value++;
-      await Future.delayed(const Duration(milliseconds: 450));
+      await Future.delayed(const Duration(seconds: 1));
       message = jsonEncode({
-        "op": "gettoken","type":type,
+        "op": "gettoken",
+        "type": type,
         "seq": Random().nextInt(100) + 50,
         "isAck": 0,
         "data": {},

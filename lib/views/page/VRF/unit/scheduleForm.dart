@@ -160,9 +160,11 @@ class _scheduleEditFormState extends State<scheduleEditForm> {
                       },
                       children: List<Widget>.generate(24, (int index) {
                         return Center(
-                          child: Text('${index }'),
+                          child: Text('${index}'),
                         );
-                      }),  scrollController: FixedExtentScrollController(initialItem: hours),
+                      }),
+                      scrollController:
+                          FixedExtentScrollController(initialItem: hours),
                     ),
 
                     //  NumberPicker(
@@ -209,7 +211,9 @@ class _scheduleEditFormState extends State<scheduleEditForm> {
                         return Center(
                           child: Text('${index}'),
                         );
-                      }), scrollController: FixedExtentScrollController(initialItem: minu),
+                      }),
+                      scrollController:
+                          FixedExtentScrollController(initialItem: minu),
                     ),
                     // NumberPicker(
                     //                 max: 59,
@@ -307,6 +311,7 @@ class weekShow extends StatelessWidget {
               child: Text(
                 tr('weekdays${showDay[index]}'),
                 style: TextStyle(
+                  fontSize: 12,
                   color: weeks.contains(showDay[index].toString())
                       ? Colors.white
                       : Colors.black,

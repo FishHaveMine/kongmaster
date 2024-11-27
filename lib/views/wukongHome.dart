@@ -52,19 +52,18 @@ class FlutterBlueApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
-        
         child: StreamBuilder<BluetoothAdapterState>(
-        stream: FlutterBluePlus.adapterState,
-        initialData: BluetoothAdapterState.unknown,
-        builder: (c, snapshot) {
-          final adapterState = snapshot.data;
-          if (adapterState == BluetoothAdapterState.on) {
-            return const FindDevicesScreen();
-          } else {
-            FlutterBluePlus.stopScan();
-            return BluetoothOffScreen(adapterState: adapterState);
-          }
-        }));
+            stream: FlutterBluePlus.adapterState,
+            initialData: BluetoothAdapterState.unknown,
+            builder: (c, snapshot) {
+              final adapterState = snapshot.data;
+              if (adapterState == BluetoothAdapterState.on) {
+                return const FindDevicesScreen();
+              } else {
+                FlutterBluePlus.stopScan();
+                return BluetoothOffScreen(adapterState: adapterState);
+              }
+            }));
   }
 }
 
@@ -78,7 +77,30 @@ class BluetoothOffScreen extends StatelessWidget {
     return ScaffoldMessenger(
       key: snackBarKeyA,
       child: Scaffold(
-        // backgroundColor: Colors.lightBlue,
+        appBar: AppBar(
+            title: const Text('appTitle').tr(),
+            flexibleSpace: Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.black,
+                    Colors.black,
+                  ],
+                ),
+              ),
+            ),
+            leading: IconButton(
+              icon: Icon(
+                Platform.isAndroid ? Icons.arrow_back : Icons.arrow_back_ios,
+              ),
+              onPressed: () {
+                Navigator.pop(context);
+              },
+            ),
+            centerTitle: true,
+            actions: const []),
         body: Container(
           color: Colors.black,
           child: Center(
@@ -196,7 +218,9 @@ class _FindDevicesScreenState extends State<FindDevicesScreen> {
                                   if (snapshot.data ==
                                       BluetoothConnectionState.connected) {
                                     return ElevatedButton(
-                                      child: const Text('BluetoothOffScreen.turnOn').tr(),
+                                      child: const Text(
+                                              'BluetoothOffScreen.turnOn')
+                                          .tr(),
                                       onPressed: () => {
                                         Navigator.of(context).push(
                                             MaterialPageRoute(
@@ -210,7 +234,9 @@ class _FindDevicesScreenState extends State<FindDevicesScreen> {
                                   if (snapshot.data ==
                                       BluetoothConnectionState.disconnected) {
                                     return ElevatedButton(
-                                        child: const Text('BluetoothOffScreen.connect').tr(),
+                                        child: const Text(
+                                                'BluetoothOffScreen.connect')
+                                            .tr(),
                                         onPressed: () async {
                                           Navigator.of(context).push(
                                               MaterialPageRoute(

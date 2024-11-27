@@ -105,7 +105,7 @@ class _ddsModelstate extends State<ddsModel> {
             "tag": [],
           }
         : json.decode(json.encode(productAddList[item]));
-        print(editItem);
+    print(editItem);
     List<String> productAlready = [];
     productAddList.forEach((element) {
       addressList.add(element['address']);
@@ -201,8 +201,7 @@ class _ddsModelstate extends State<ddsModel> {
                         ],
                       ),
                     ),
-                    Divider(height: 1.0,
-                                  color: Color.fromARGB(46, 0, 0, 0)),
+                    Divider(height: 1.0, color: Color.fromARGB(46, 0, 0, 0)),
                     SizedBox(
                       height: 250,
                       child: SingleChildScrollView(
@@ -406,7 +405,7 @@ class _ddsModelstate extends State<ddsModel> {
                                     onPressed: () {
                                       Navigator.of(context).pop(false);
                                     },
-                                    child: const Text('cancel').tr())),
+                                    child: Text(tr('cancel').toUpperCase()))),
                             SizedBox(
                                 width: 155.w, // 宽度值必须设置为double.infinity
                                 height: 48,
@@ -419,7 +418,7 @@ class _ddsModelstate extends State<ddsModel> {
                                                     .secondary),
                                         //定义文本的样式 这里设置的文本颜色，但是是不会起作用的
                                         textStyle: MaterialStateProperty.all(
-                                            const TextStyle(fontSize: 16)),
+                                            const TextStyle(fontSize: 14)),
                                         // 设置按钮圆角大小
                                         shape: MaterialStateProperty.all(
                                             const RoundedRectangleBorder(
@@ -440,7 +439,7 @@ class _ddsModelstate extends State<ddsModel> {
                                         Navigator.of(context).pop(true);
                                       }
                                     },
-                                    child: const Text('determine').tr()))
+                                    child: Text(tr('determine').toUpperCase())))
                           ],
                         ))
                   ]),
@@ -520,17 +519,18 @@ class _ddsModelstate extends State<ddsModel> {
                                       children: [
                                         Row(
                                           children: [
-                                           SizedBox(
-                                            width: 150,
-                                            child:  Text(
-                                                tr(productAddList[index]
-                                                        ['description']
-                                                    .toString()),
-                                                    maxLines: 1,
-                                                    overflow: TextOverflow.ellipsis,
-                                                style:
-                                                    deviceCardTitle(context)),
-                                           ),
+                                            SizedBox(
+                                              width: 150,
+                                              child: Text(
+                                                  tr(productAddList[index]
+                                                          ['description']
+                                                      .toString()),
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style:
+                                                      deviceCardTitle(context)),
+                                            ),
                                             const SizedBox(
                                               width: 8,
                                             ),
@@ -542,7 +542,7 @@ class _ddsModelstate extends State<ddsModel> {
                                             ),
                                           ],
                                         ),
-                                         const Padding(
+                                        const Padding(
                                           padding: EdgeInsets.all(8),
                                         ),
                                         Text(
@@ -550,7 +550,7 @@ class _ddsModelstate extends State<ddsModel> {
                                                     ['modelLabel']
                                                 .toString()),
                                             style: deviceCardMsg(context)),
-                                          const Padding(
+                                        const Padding(
                                           padding: EdgeInsets.all(8),
                                         ),
                                         Text(

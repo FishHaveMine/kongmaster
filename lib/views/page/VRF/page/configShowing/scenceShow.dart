@@ -145,9 +145,7 @@ class _scenceShowState extends State<scenceShow> {
   void changeScence(item) async {
     bool isChange = await divConfirmDialog(context,
         confirmDescription: tr("vrfsettting.changeScence",
-        namedArgs: {
-          "item":'${item['n']}'
-        }));
+            namedArgs: {"item": '${item['n']}'}));
     if (isChange) {
       _SetCurrentScene(int.parse(item['idx'].toString()));
       // setState(() {
@@ -202,7 +200,7 @@ class _scenceShowState extends State<scenceShow> {
                         });
                       },
                       child: SizedBox(
-                        width: 80,
+                        width: 90,
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
@@ -257,7 +255,11 @@ class _scenceShowState extends State<scenceShow> {
                                     ),
                                     child: Center(
                                       child: Text(
-                                        item['n'].length > 2 ? item['n'].toString().substring(0, 2) : item['n'],
+                                        item['n'].length > 2
+                                            ? item['n']
+                                                .toString()
+                                                .substring(0, 2)
+                                            : item['n'],
                                         style: TextStyle(
                                             color:
                                                 activeScenceIdx == item['idx']
@@ -289,43 +291,43 @@ class _scenceShowState extends State<scenceShow> {
                           width: 90,
                           child: Center(
                             child: GestureDetector(
-                              onTap: () async {
-                                changeScence(item);
-                              },
-                              child: Container(
-                                margin: const EdgeInsets.all(8),
-                                height: 41 + 15,
-                                child: Center(
-                                  child: Container(
-                                    height: 41,
-                                    width: 200.w,
-                                padding: const EdgeInsets.symmetric(horizontal: 8),
-                                    decoration: BoxDecoration(
-                                      color: activeScenceIdx == item['idx']
-                                          ? Theme.of(context)
-                                              .colorScheme
-                                              .secondary
-                                          : const Color.fromRGBO(
-                                              242, 242, 242, 1),
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: Center(
-                                      child: Text(
-                                        item['n'].toString(),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                            color:
-                                                activeScenceIdx == item['idx']
-                                                    ? Colors.white
-                                                    : Colors.black),
+                                onTap: () async {
+                                  changeScence(item);
+                                },
+                                child: Container(
+                                  margin: const EdgeInsets.all(8),
+                                  height: 41 + 15,
+                                  child: Center(
+                                    child: Container(
+                                      height: 41,
+                                      width: 200.w,
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 8),
+                                      decoration: BoxDecoration(
+                                        color: activeScenceIdx == item['idx']
+                                            ? Theme.of(context)
+                                                .colorScheme
+                                                .secondary
+                                            : const Color.fromRGBO(
+                                                242, 242, 242, 1),
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: Center(
+                                        child: Text(
+                                          item['n'].toString(),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                              color:
+                                                  activeScenceIdx == item['idx']
+                                                      ? Colors.white
+                                                      : Colors.black),
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                              )),
-                          )
-                              );
+                                )),
+                          ));
                     }),
                   ),
                 )),

@@ -94,7 +94,11 @@ class SendCommentPage extends StatelessWidget {
               margin: const EdgeInsets.fromLTRB(0, 25, 0, 0),
               padding: const EdgeInsets.fromLTRB(0, 15, 0, 15),
               width: double.infinity,
-              child: Center(child: Text(tr('setfilename'),style: getBottomSheetTitleStyle(context),)),
+              child: Center(
+                  child: Text(
+                tr('setfilename'),
+                style: getBottomSheetTitleStyle(context),
+              )),
             ),
             Container(
                 padding: const EdgeInsets.fromLTRB(25, 10, 25, 10),
@@ -133,7 +137,7 @@ class SendCommentPage extends StatelessWidget {
                     style: ButtonStyle(
                         //定义文本的样式 这里设置的文本颜色，但是是不会起作用的
                         textStyle: MaterialStateProperty.all(
-                            const TextStyle(fontSize: 16)),
+                            const TextStyle(fontSize: 14)),
                         // 设置按钮圆角大小
                         shape: MaterialStateProperty.all(
                             const RoundedRectangleBorder(

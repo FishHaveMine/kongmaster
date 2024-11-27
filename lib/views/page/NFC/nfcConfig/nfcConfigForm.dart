@@ -172,6 +172,12 @@ class _nfcConfigEditFormState extends State<nfcConfigEditForm> {
     // Calculate remaining height for page content
     double contentHeight = screenHeight - appBarHeight;
 
+  // 获取当前的语言
+  Locale currentLocale = context.locale;
+
+  // 获取语言代码和国家代码
+   showinglanguageCode = currentLocale.languageCode ?? "";
+
     var start = DateTime.now();
 
     // 将配置分类组成对应的模块
@@ -448,7 +454,7 @@ class _nfcConfigEditFormState extends State<nfcConfigEditForm> {
                                                                         context)
                                                                     .pop(false);
                                                               },
-                                                              child: const Text('cancel').tr())),
+                                                              child: Text(tr('cancel').toUpperCase()))),
                                                       SizedBox(
                                                           width: 155
                                                               .w, // 宽度值必须设置为double.infinity
@@ -481,9 +487,7 @@ class _nfcConfigEditFormState extends State<nfcConfigEditForm> {
                                                                           true);
                                                                 }
                                                               },
-                                                              child: const Text(
-                                                                      'determine')
-                                                                  .tr()))
+                                                              child: Text(tr('determine').toUpperCase()) ))
                                                     ],
                                                   ))
                                             ]),

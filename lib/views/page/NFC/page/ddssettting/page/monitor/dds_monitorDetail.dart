@@ -91,7 +91,7 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
 
   _startDebug() {
     _endDebug();
-     _timer = Timer.periodic(const Duration(seconds: 3), (timer) {
+    _timer = Timer.periodic(const Duration(seconds: 3), (timer) {
       _initTableInfo();
     });
   }
@@ -210,23 +210,24 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
       var getValue = '';
       var getValueStatus = '';
       double? flexValue = double.tryParse(nodeValue[5]);
-      int? node_state= int.tryParse(nodeValue[3]);
+      int? node_state = int.tryParse(nodeValue[3]);
       try {
         getValue = flexValue == null ? nodeValue[5] : flexValue.toString();
-        getValueStatus = node_state == null ? nodeValue[3] : node_state.toString();
+        getValueStatus =
+            node_state == null ? nodeValue[3] : node_state.toString();
       } catch (e) {
         getValue = '';
       }
       if (getValue == '') {
         return;
       }
-      if (nodeValue[0].toString() == devId && 
-        nodeValue.length == 6 &&
+      if (nodeValue[0].toString() == devId &&
+          nodeValue.length == 6 &&
           _nodeValue[nodeValue[2]] != null &&
           _nodeValue[nodeValue[2]] != getValue) {
         setState(() {
           _nodeValue[nodeValue[2]] = getValue;
-          _nodeValue[nodeValue[2]+'Status'] = getValueStatus;
+          _nodeValue[nodeValue[2] + 'Status'] = getValueStatus;
           _nodeValueBase[nodeValue[2]] = getValue;
           _nodeValue[nodeValue[2] + 'Key'] =
               nodeValue[2] + DateTime.now().toString();
@@ -380,7 +381,7 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
                       ? tr(options[nodeValueInt]['label'])
                       : _nodeValue[nodeIDbyName].toString(),
                   textAlign: TextAlign.right,
-                  style: const TextStyle(fontSize: 16)),
+                  style: const TextStyle(fontSize: 14)),
               const SizedBox(
                 width: 28,
               )
@@ -450,8 +451,8 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
             case "3":
               double minValue = 0;
               double maxValue = 100;
-              bool isminValue =options['minValue'] != null;
-              bool ismaxValue =options['maxValue'] != null;
+              bool isminValue = options['minValue'] != null;
+              bool ismaxValue = options['maxValue'] != null;
               int _step = 1;
               int _rolution = 1;
               try {
@@ -502,17 +503,17 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
                                 if (Setting == OldValue) {
                                   return;
                                 }
-                                if(!isminValue && !ismaxValue) {
+                                if (!isminValue && !ismaxValue) {
                                   _setNodeValue(nodeIDbyName, value, Setting);
-                                } else
-                                if ((ismaxValue && maxValue >= Setting) ||
-                                   (isminValue && Setting >= minValue)) {
+                                } else if ((ismaxValue &&
+                                        maxValue >= Setting) ||
+                                    (isminValue && Setting >= minValue)) {
                                   _setNodeValue(nodeIDbyName, value, Setting);
                                 } else {
-                                  SmartDialog.showToast(
-                                      tr('inputlimit',namedArgs: {
-                                        "minValue":"$minValue",
-                                        "maxValue":"$maxValue"
+                                  SmartDialog.showToast(tr('inputlimit',
+                                      namedArgs: {
+                                        "minValue": "$minValue",
+                                        "maxValue": "$maxValue"
                                       }));
                                 }
                               } else {
@@ -532,7 +533,9 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
                                       r'^\d+\.?\d{0,' +
                                           _rolution.toString() +
                                           '}')),
-                                  if(isminValue||ismaxValue)MinMaxTextInputFormatter(minValue, maxValue),
+                                  if (isminValue || ismaxValue)
+                                    MinMaxTextInputFormatter(
+                                        minValue, maxValue),
                                 ],
                                 decoration: const InputDecoration(
                                     border: InputBorder.none,
@@ -555,12 +558,12 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
                                   }
                                 },
                                 onChanged: (val) {
-                                  print("isminValue:$isminValue   ismaxValue:$ismaxValue");
+                                  print(
+                                      "isminValue:$isminValue   ismaxValue:$ismaxValue");
                                   double Setting = double.parse(val.toString());
-                                  if(!isminValue && !ismaxValue) {
-                                 _nodeValue[changeKey] = val.toString();
-                                }  else 
-                                  if (maxValue >= Setting &&
+                                  if (!isminValue && !ismaxValue) {
+                                    _nodeValue[changeKey] = val.toString();
+                                  } else if (maxValue >= Setting &&
                                       Setting >= minValue) {
                                     _nodeValue[changeKey] = val.toString();
                                     setState(() => {
@@ -588,7 +591,7 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
                           ? tr(options[nodeValueInt]['label'])
                           : _nodeValue[nodeIDbyName].toString(),
                       textAlign: TextAlign.right,
-                      style: const TextStyle(fontSize: 16)),
+                      style: const TextStyle(fontSize: 14)),
                   const SizedBox(
                     width: 28,
                   )
@@ -601,10 +604,18 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
             title: Row(
               children: [
                 Icon(
-                  _nodeValue['${nodeIDbyName}Status'].toString() == '' || _nodeValue['${nodeIDbyName}Status'].toString() == '3' ? Icons.circle : Icons.circle,
+                  _nodeValue['${nodeIDbyName}Status'].toString() == '' ||
+                          _nodeValue['${nodeIDbyName}Status'].toString() == '3'
+                      ? Icons.circle
+                      : Icons.circle,
                   size: 16,
-                  color: _nodeValue['${nodeIDbyName}Status'].toString() == '' || _nodeValue['${nodeIDbyName}Status'].toString() == '3' ? Colors.red : _nodeValue['${nodeIDbyName}Status'].toString() == '2' ? Colors.grey : Colors.green,
-                ), 
+                  color: _nodeValue['${nodeIDbyName}Status'].toString() == '' ||
+                          _nodeValue['${nodeIDbyName}Status'].toString() == '3'
+                      ? Colors.red
+                      : _nodeValue['${nodeIDbyName}Status'].toString() == '2'
+                          ? Colors.grey
+                          : Colors.green,
+                ),
                 const SizedBox(
                   width: 10,
                 ),
@@ -613,7 +624,7 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
                       if (_nodeFields[value] == true) {
                         _endDebug();
                         var back = await Get.to(dds_deviceCharts(
-                          dev_id:editingDevice['dev_idx'].toString(),
+                          dev_id: editingDevice['dev_idx'].toString(),
                           watchNodeId: [nodeIDbyName],
                           watchNodeName: [value],
                         ));
@@ -641,7 +652,7 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
                       onTap: () async {
                         _endDebug();
                         var back = await Get.to(dds_deviceCharts(
-                          dev_id:editingDevice['dev_idx'].toString(),
+                          dev_id: editingDevice['dev_idx'].toString(),
                           watchNodeId: [nodeIDbyName],
                           watchNodeName: [value],
                         ));

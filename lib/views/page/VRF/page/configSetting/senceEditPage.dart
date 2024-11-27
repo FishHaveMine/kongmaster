@@ -43,11 +43,11 @@ class _senceEditPageState extends State<senceEditPage> {
   Map deviceIdxMap = {};
 
   String limitLength(String? input) {
-     if (input == null) {
-    return "";
+    if (input == null) {
+      return "";
+    }
+    return input.length > 3 ? input.substring(0, 3) : input;
   }
-  return input.length > 3 ? input.substring(0, 3) : input;
-}
 
   @override
   void initState() {
@@ -60,24 +60,23 @@ class _senceEditPageState extends State<senceEditPage> {
     }
     scenes = jsonDecode(jsonEncode(_vrfsetttingController.scenes));
     schedule = jsonDecode(jsonEncode(_vrfsetttingController.schedule));
-    if(scenes.isNotEmpty)
-    {
+    if (scenes.isNotEmpty) {
       idx = scenes.map((e) => e['idx']).reduce((a, b) => a > b ? a : b) + 1;
     }
     String scenceName = '自定义';
     switch (scenes.length) {
-        case 0:
-          scenceName = '营业';
-          break;
-        case 1:
-          scenceName = '打烊';
-          break;
-        case 2:
-          scenceName = '店员';
-          break;
-        default:
-          scenceName = '自定义';
-      }
+      case 0:
+        scenceName = '营业';
+        break;
+      case 1:
+        scenceName = '打烊';
+        break;
+      case 2:
+        scenceName = '店员';
+        break;
+      default:
+        scenceName = '自定义';
+    }
     editItem = scenes.length == widget.editItemIndex
         ? {"idx": idx, "n": scenceName, "des": "", "turnon": [], "turnoff": []}
         : Map.from(scenes[widget.editItemIndex]);
@@ -88,10 +87,9 @@ class _senceEditPageState extends State<senceEditPage> {
     }
 
     editItem['n'] = limitLength(editItem['n']);
-    if(editItem['des'] == null) {
+    if (editItem['des'] == null) {
       editItem['des'] = "";
     }
-
 
     if (editItem['turnoff'] != null) {
       for (var element in editItem['turnoff']) {
@@ -158,24 +156,26 @@ class _senceEditPageState extends State<senceEditPage> {
                     .tr(),
                 centerTitle: true,
                 actions: [
-                  if (widget.editItemIndex != scenes.length && widget.editItemIndex > 2)
+                  if (widget.editItemIndex != scenes.length &&
+                      widget.editItemIndex > 2)
                     TextButton(
                         onPressed: () async {
                           bool? isback = await delectConfirm(context,
                               tip: tr('delectScencefirm'));
                           if (isback == true) {
                             int removeidx = scenes[widget.editItemIndex]['idx'];
-                            if(schedule.any((element) => element['scIdx'] == removeidx.toString()))
-                            {
+                            if (schedule.any((element) =>
+                                element['scIdx'] == removeidx.toString())) {
                               for (var scheduleItem in schedule) {
-                                if(scheduleItem['scIdx'] == removeidx.toString()) {
-                                  scheduleItem['scIdx']  = '';
+                                if (scheduleItem['scIdx'] ==
+                                    removeidx.toString()) {
+                                  scheduleItem['scIdx'] = '';
                                 }
                               }
-                               _vrfsetttingController.setSchedules(schedule);
+                              _vrfsetttingController.setSchedules(schedule);
                             }
                             scenes.removeAt(widget.editItemIndex);
-                            
+
                             _vrfsetttingController.setScenes(scenes);
                             Navigator.of(context).pop();
                           }
@@ -193,7 +193,8 @@ class _senceEditPageState extends State<senceEditPage> {
                 body: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(child: Container(
+                      Expanded(
+                          child: Container(
                         width: 375.w,
                         decoration: BoxDecoration(
                           color: const Color.fromRGBO(243, 243, 243, 1),
@@ -206,51 +207,7 @@ class _senceEditPageState extends State<senceEditPage> {
                         padding: const EdgeInsets.fromLTRB(17, 17, 17, 0),
                         child: SingleChildScrollView(
                           child: Column(
-                          children: [
-                            Padding(
-                                padding: const EdgeInsets.fromLTRB(0, 0, 0, 15),
-                                child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(tr('sceneName')),
-                                      const SizedBox(
-                                        height: 12,
-                                      ),
-                                      TextFormField(
-
-                                            maxLength: 3,
-                                          initialValue:
-                                              editItem['n'].toString(),
-                                          decoration: InputDecoration(
-                                            // labelText: tr('deviceName'),
-                                            hintText: tr("sceneName"),
-                                            labelStyle: getTipContent(context),
-                                            filled: true,
-                                            fillColor: const Color.fromRGBO(
-                                                255, 255, 255, 1),
-                                            focusedBorder:
-                                                const UnderlineInputBorder(
-                                                    borderSide: BorderSide(
-                                                        color: Color.fromRGBO(
-                                                            0, 0, 0, 0.0))),
-                                            enabledBorder:
-                                                const UnderlineInputBorder(
-                                                    borderSide: BorderSide(
-                                                        color: Color.fromRGBO(
-                                                            0, 0, 0, 0.0))),
-                                          ),
-                                          validator: (v) {
-                                            return validateLength(v, 10);
-                                          },
-                                          onSaved: (value) {
-                                            editItem['n'] = value.toString();
-                                          },
-                                          onChanged: (value) {
-                                            editItem['n'] = value.toString();
-                                          })
-                                    ])),
-                            if (editItem['des'] != null)
+                            children: [
                               Padding(
                                   padding:
                                       const EdgeInsets.fromLTRB(0, 0, 0, 15),
@@ -258,17 +215,17 @@ class _senceEditPageState extends State<senceEditPage> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        Text(tr('sceneDis')),
+                                        Text(tr('sceneName')),
                                         const SizedBox(
                                           height: 12,
                                         ),
                                         TextFormField(
-                                            maxLength: 20,
+                                            maxLength: 3,
                                             initialValue:
-                                                editItem['des'].toString(),
+                                                editItem['n'].toString(),
                                             decoration: InputDecoration(
                                               // labelText: tr('deviceName'),
-                                              hintText: tr("sceneDis"),
+                                              hintText: tr("sceneName"),
                                               labelStyle:
                                                   getTipContent(context),
                                               filled: true,
@@ -289,147 +246,209 @@ class _senceEditPageState extends State<senceEditPage> {
                                               return validateLength(v, 10);
                                             },
                                             onSaved: (value) {
-                                              editItem['des'] =
-                                                  value.toString();
+                                              editItem['n'] = value.toString();
                                             },
                                             onChanged: (value) {
-                                              editItem['des'] =
-                                                  value.toString();
+                                              editItem['n'] = value.toString();
                                             })
                                       ])),
-                            Padding(
-                                padding: const EdgeInsets.fromLTRB(0, 0, 0, 15),
-                                child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                          '${tr('sceneDevice')} ( ${(sceneDevice.length).toString()} )'),
-                                      const SizedBox(
-                                        height: 12,
-                                      ),
-                                      SizedBox(
-                                          height: contentHeight -
-                                              78 -
-                                              50 -
-                                              (editItem['des'] != null
-                                                  ? 95 * 2 + 25
-                                                  : 95) -
-                                              17 * 2 -
-                                              70,
-                                          child: ListView.builder(
-                                            itemCount: sceneDevice.length,
-                                            itemBuilder: (BuildContext context,
-                                                int index) {
-                                              return Container(
-                                                padding:
-                                                    const EdgeInsets.fromLTRB(
-                                                        20, 10, 20, 10),
-                                                margin:
-                                                    const EdgeInsets.fromLTRB(
-                                                        0, 0, 0, 5),
-                                                decoration: const BoxDecoration(
-                                                  color: Colors.white,
-                                                  borderRadius:
-                                                      BorderRadius.all(
-                                                          Radius.circular(8.0)),
-                                                ),
-                                                child: Column(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.start,
-                                                  children: [
-                                                    Row(
-                                                      mainAxisAlignment:
-                                                          MainAxisAlignment
-                                                              .spaceBetween,
-                                                      children: [
-                                                        Text(
-                                                          deviceIdxMap[
-                                                                  sceneDevice[
-                                                                          index]
-                                                                      [
-                                                                      'idx']] ??
-                                                              '${tr('device')}${sceneDevice[index]['idx']}',
-                                                          style: getTipTitleAc(
-                                                              context),
-                                                        ),
-                                                        IconButton(
-                                                            padding:
-                                                                const EdgeInsets
-                                                                    .all(0),
-                                                            alignment: Alignment
-                                                                .centerRight,
-                                                            onPressed:
-                                                                () async {
-                                                              _editDevice(
-                                                                  index);
-                                                            },
-                                                            icon: const Icon(
-                                                              MyIcons.icon_edit,
-                                                              size: 16,
-                                                              color: Color
-                                                                  .fromRGBO(
-                                                                      153,
-                                                                      153,
-                                                                      153,
-                                                                      1),
-                                                            ))
-                                                      ],
-                                                    ),
-                                                    const Divider(
-                                                        height: 1,
-                                                        color: Color.fromARGB(
-                                                            46, 0, 0, 0)),
-                                                    Padding(
-                                                      padding: const EdgeInsets
-                                                              .fromLTRB(
-                                                          0, 10, 0, 5),
-                                                      child: SizedBox(
-                                                        width: double.infinity,
-                                                        child: Text(
-                                                          tr(sceneDevice[index]
-                                                              ['onOff']),
-                                                          style:
-                                                              deviceCardDescription(
-                                                                  context),
+                              if (editItem['des'] != null)
+                                Padding(
+                                    padding:
+                                        const EdgeInsets.fromLTRB(0, 0, 0, 15),
+                                    child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(tr('sceneDis')),
+                                          const SizedBox(
+                                            height: 12,
+                                          ),
+                                          TextFormField(
+                                              maxLength: 20,
+                                              initialValue:
+                                                  editItem['des'].toString(),
+                                              decoration: InputDecoration(
+                                                // labelText: tr('deviceName'),
+                                                hintText: tr("sceneDis"),
+                                                labelStyle:
+                                                    getTipContent(context),
+                                                filled: true,
+                                                fillColor: const Color.fromRGBO(
+                                                    255, 255, 255, 1),
+                                                focusedBorder:
+                                                    const UnderlineInputBorder(
+                                                        borderSide: BorderSide(
+                                                            color:
+                                                                Color.fromRGBO(
+                                                                    0,
+                                                                    0,
+                                                                    0,
+                                                                    0.0))),
+                                                enabledBorder:
+                                                    const UnderlineInputBorder(
+                                                        borderSide: BorderSide(
+                                                            color:
+                                                                Color.fromRGBO(
+                                                                    0,
+                                                                    0,
+                                                                    0,
+                                                                    0.0))),
+                                              ),
+                                              validator: (v) {
+                                                return validateLength(v, 10);
+                                              },
+                                              onSaved: (value) {
+                                                editItem['des'] =
+                                                    value.toString();
+                                              },
+                                              onChanged: (value) {
+                                                editItem['des'] =
+                                                    value.toString();
+                                              })
+                                        ])),
+                              Padding(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(0, 0, 0, 15),
+                                  child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                            '${tr('sceneDevice')} ( ${(sceneDevice.length).toString()} )'),
+                                        const SizedBox(
+                                          height: 12,
+                                        ),
+                                        SizedBox(
+                                            height: contentHeight -
+                                                78 -
+                                                50 -
+                                                (editItem['des'] != null
+                                                    ? 95 * 2 + 25
+                                                    : 95) -
+                                                17 * 2 -
+                                                70,
+                                            child: ListView.builder(
+                                              itemCount: sceneDevice.length,
+                                              itemBuilder:
+                                                  (BuildContext context,
+                                                      int index) {
+                                                return Container(
+                                                  padding:
+                                                      const EdgeInsets.fromLTRB(
+                                                          20, 10, 20, 10),
+                                                  margin:
+                                                      const EdgeInsets.fromLTRB(
+                                                          0, 0, 0, 5),
+                                                  decoration:
+                                                      const BoxDecoration(
+                                                    color: Colors.white,
+                                                    borderRadius:
+                                                        BorderRadius.all(
+                                                            Radius.circular(
+                                                                8.0)),
+                                                  ),
+                                                  child: Column(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment.start,
+                                                    children: [
+                                                      Row(
+                                                        mainAxisAlignment:
+                                                            MainAxisAlignment
+                                                                .spaceBetween,
+                                                        children: [
+                                                          Text(
+                                                            deviceIdxMap[
+                                                                    sceneDevice[
+                                                                            index]
+                                                                        [
+                                                                        'idx']] ??
+                                                                '${tr('device')}${sceneDevice[index]['idx']}',
+                                                            style:
+                                                                getTipTitleAc(
+                                                                    context),
+                                                          ),
+                                                          IconButton(
+                                                              padding:
+                                                                  const EdgeInsets
+                                                                      .all(0),
+                                                              alignment: Alignment
+                                                                  .centerRight,
+                                                              onPressed:
+                                                                  () async {
+                                                                _editDevice(
+                                                                    index);
+                                                              },
+                                                              icon: const Icon(
+                                                                MyIcons
+                                                                    .icon_edit,
+                                                                size: 16,
+                                                                color: Color
+                                                                    .fromRGBO(
+                                                                        153,
+                                                                        153,
+                                                                        153,
+                                                                        1),
+                                                              ))
+                                                        ],
+                                                      ),
+                                                      const Divider(
+                                                          height: 1,
+                                                          color: Color.fromARGB(
+                                                              46, 0, 0, 0)),
+                                                      Padding(
+                                                        padding:
+                                                            const EdgeInsets
+                                                                    .fromLTRB(
+                                                                0, 10, 0, 5),
+                                                        child: SizedBox(
+                                                          width:
+                                                              double.infinity,
+                                                          child: Text(
+                                                            tr(sceneDevice[
+                                                                    index]
+                                                                ['onOff']),
+                                                            style:
+                                                                deviceCardDescription(
+                                                                    context),
+                                                          ),
                                                         ),
                                                       ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              );
+                                                    ],
+                                                  ),
+                                                );
+                                              },
+                                            )),
+                                        const SizedBox(
+                                          height: 10,
+                                        ),
+                                        ElevatedButton.icon(
+                                            style: ElevatedButton.styleFrom(
+                                              primary: Colors.white,
+                                              onPrimary: Colors.black,
+                                              elevation: 0,
+                                              minimumSize: const Size(
+                                                  double.infinity, 50),
+                                            ),
+                                            onPressed: () {
+                                              _selectDevice();
                                             },
-                                          )),
-                                      const SizedBox(
-                                        height: 10,
-                                      ),
-                                      ElevatedButton.icon(
-                                          style: ElevatedButton.styleFrom(
-                                            primary: Colors.white,
-                                            onPrimary: Colors.black,
-                                            elevation: 0,
-                                            minimumSize:
-                                                const Size(double.infinity, 50),
-                                          ),
-                                          onPressed: () {
-                                            _selectDevice();
-                                          },
-                                          icon: const Icon(
-                                              Icons.add_circle_outline,
-                                              color: Color.fromRGBO(
-                                                  51, 51, 51, 1)),
-                                          label: Text(
-                                            sceneDevice.isEmpty
-                                                ? 'addDevice'
-                                                : 'selectDevice',
-                                            style: const TextStyle(
+                                            icon: const Icon(
+                                                Icons.add_circle_outline,
                                                 color: Color.fromRGBO(
-                                                    51, 51, 51, 1),
-                                                fontSize: 16),
-                                          ).tr())
-                                    ]))
-                          ],
-                        ),
+                                                    51, 51, 51, 1)),
+                                            label: Text(
+                                              sceneDevice.isEmpty
+                                                  ? 'addDevice'
+                                                  : 'selectDevice',
+                                              style: const TextStyle(
+                                                  color: Color.fromRGBO(
+                                                      51, 51, 51, 1),
+                                                  fontSize: 16),
+                                            ).tr())
+                                      ]))
+                            ],
+                          ),
                         ),
                       )),
                       Container(
@@ -673,7 +692,7 @@ class _senceEditPageState extends State<senceEditPage> {
                               onPressed: () {
                                 Navigator.of(context).pop(false);
                               },
-                              child: const Text('cancel').tr())),
+                              child: Text(tr('cancel').toUpperCase()))),
                       SizedBox(
                           width: 155.w, // 宽度值必须设置为double.infinity
                           height: 48,
@@ -683,7 +702,7 @@ class _senceEditPageState extends State<senceEditPage> {
                                       Theme.of(context).colorScheme.secondary),
                                   //定义文本的样式 这里设置的文本颜色，但是是不会起作用的
                                   textStyle: MaterialStateProperty.all(
-                                      const TextStyle(fontSize: 16)),
+                                      const TextStyle(fontSize: 14)),
                                   // 设置按钮圆角大小
                                   shape: MaterialStateProperty.all(
                                       const RoundedRectangleBorder(
@@ -695,7 +714,7 @@ class _senceEditPageState extends State<senceEditPage> {
                                 });
                                 Navigator.of(context).pop(true);
                               },
-                              child: const Text('determine').tr()))
+                              child: Text(tr('determine').toUpperCase())))
                     ],
                   ))
             ],
