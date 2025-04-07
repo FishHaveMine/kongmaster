@@ -73,13 +73,13 @@ class _nfcIndexViewState extends State<nfcIndexView> {
       "mo": 0,
       "ap": {
         "ssid": "dds_c049efe88103",
-        "password": "12345678",
+        "password": "",
         "am": 4,
         "mac": [192, 73, 239, 232, 129, 1]
       },
       "sta": {
         "ssid": "kong_wifi",
-        "password": "12345678",
+        "password": "",
         "mac": [192, 73, 239, 232, 129, 0]
       }
     },

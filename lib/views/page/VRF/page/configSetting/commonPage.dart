@@ -54,7 +54,7 @@ class _commonPageState extends State<commonPage> {
   String version = '--';
   _initList() async {
     if (!afterSetdatetime) {
-      SmartDialog.showLoading(msg:tr("vrfsettting.getdatetime"));
+      SmartDialog.showLoading(msg: tr("vrfsettting.getdatetime"));
       try {
         DateTime now = DateTime.now();
         var time = await udpService?.post({
@@ -87,7 +87,7 @@ class _commonPageState extends State<commonPage> {
     }
     if (_vrfsetttingController.devices.isEmpty &&
         !_vrfsetttingController.devices_Loaded.value) {
-      SmartDialog.showLoading(msg:tr("vrfsettting.getdate"));
+      SmartDialog.showLoading(msg: tr("vrfsettting.getdate"));
       try {
         var back = await udpService?.post({
           "op": "get_config_deviceList",
@@ -110,7 +110,7 @@ class _commonPageState extends State<commonPage> {
 
     if (_vrfsetttingController.scenes.isEmpty &&
         !_vrfsetttingController.scenes_Loaded.value) {
-      SmartDialog.showLoading(msg:tr("vrfsettting.getsceneList"));
+      SmartDialog.showLoading(msg: tr("vrfsettting.getsceneList"));
       try {
         var back = await udpService?.post({
           "op": "get_config_sceneList",
@@ -133,7 +133,7 @@ class _commonPageState extends State<commonPage> {
 
     if (_vrfsetttingController.schedule.isEmpty &&
         !_vrfsetttingController.schedule_Loaded.value) {
-      SmartDialog.showLoading(msg:tr("vrfsettting.getscheduleList"));
+      SmartDialog.showLoading(msg: tr("vrfsettting.getscheduleList"));
       try {
         var back = await udpService?.post({
           "op": "get_config_scheduleList",
@@ -156,7 +156,7 @@ class _commonPageState extends State<commonPage> {
 
     if (_vrfsetttingController.common['isAutoLock'] == null &&
         !_vrfsetttingController.common_Loaded.value) {
-      SmartDialog.showLoading(msg:tr("vrfsettting.getcommon"));
+      SmartDialog.showLoading(msg: tr("vrfsettting.getcommon"));
       try {
         var back = await udpService?.post({
           "op": "get_config_common",
@@ -192,11 +192,10 @@ class _commonPageState extends State<commonPage> {
     try {
       DateTime now = DateTime.now();
       bool isback = await divConfirmDialog(context,
-          confirmDescription:
-            tr("vrfsettting.setdatetime",namedArgs: {
-              "val":"${now.year}-${now.month}-${now.day} ${now.hour}:${now.minute}:${now.second}"
-            })
-             );
+          confirmDescription: tr("vrfsettting.setdatetime", namedArgs: {
+            "val":
+                "${now.year}-${now.month}-${now.day} ${now.hour}:${now.minute}:${now.second}"
+          }));
       if (isback) {
         await udpService?.post({
           "op": "setdatetime",
@@ -224,7 +223,7 @@ class _commonPageState extends State<commonPage> {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 alignment: Alignment.center,
-                child:  Text(
+                child: Text(
                   tr("vrfsettting.setdatetimesuccess"),
                   style: const TextStyle(color: Colors.white),
                 ),
@@ -261,7 +260,7 @@ class _commonPageState extends State<commonPage> {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 alignment: Alignment.center,
-                child:  Text(
+                child: Text(
                   tr('vrfsettting.setdatetimeerror'),
                   style: TextStyle(color: Colors.white),
                 ),
@@ -314,7 +313,7 @@ class _commonPageState extends State<commonPage> {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 alignment: Alignment.center,
-                child:  Text(
+                child: Text(
                   tr('vrfsettting.urlcheck'),
                   style: TextStyle(color: Colors.white),
                 ),
@@ -601,242 +600,17 @@ class _commonPageState extends State<commonPage> {
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Expanded(
-                                        child: Row(
-                                          children: [
-                                            Column(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.center,
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                if (common['isAutoLock'] !=
-                                                    null)
-                                                  SizedBox(
-                                                    width: 270.w,
-                                                    child: Row(
-                                                      mainAxisAlignment:
-                                                          MainAxisAlignment
-                                                              .spaceBetween,
-                                                      crossAxisAlignment:
-                                                          CrossAxisAlignment
-                                                              .center,
-                                                      children: [
-                                                        Container(
-                                                          padding:
-                                                              const EdgeInsets
-                                                                      .fromLTRB(
-                                                                  0, 10, 0, 0),
-                                                          child: Center(
-                                                            child: Text(
-                                                                    'common.isAutoLock',
-                                                                    style: deviceCardTitle(
-                                                                        context))
-                                                                .tr(),
-                                                          ),
-                                                        ),
-                                                        ToggleSwitch(
-                                                            initialLabelIndex:
-                                                                common[
-                                                                    'isAutoLock'],
-                                                            onToggle: (val) {
-                                                              setState(() {
-                                                                common['isAutoLock'] =
-                                                                    val;
-                                                              });
-                                                            var commondata =
-                                                                  jsonDecode(jsonEncode(
-                                                                      common));
-                                                                      print(commondata);
-                                                              _vrfsetttingController
-                                                                  .setCommon(
-                                                                      commondata);
-                                                            },
-                                                            activeBgColor:
-                                                                Theme.of(
-                                                                        context)
-                                                                    .colorScheme
-                                                                    .secondary,
-                                                            activeTextColor:
-                                                                Colors.white,
-                                                            icons: [],
-                                                            inactiveBgColor: Theme
-                                                                    .of(context)
-                                                                .unselectedWidgetColor,
-                                                            inactiveTextColor:
-                                                                Colors.white,
-                                                            labels: [
-                                                              tr('turnoff'),
-                                                              tr('turnon')
-                                                            ])
-                                                      ],
-                                                    ),
-                                                  ),
-                                                        
-                                                if (common['isAutoLock'] !=
-                                                    null)
-                                                  const Padding(
-                                                      padding:
-                                                          EdgeInsets.all(8)),
-                                                if (common['isAutoLock'] !=
-                                                    null)
-                                                  SizedBox(
-                                                    width: 240,
-                                                    child: Expanded(child: Text('common.isAutoLockTip',
-                                                          style:
-                                                              deviceCardDescription(
-                                                                  context))
-                                                      .tr()),
-                                                  ),
-
-                                                if (common['bgColor'] !=
-                                                    null)
-                                                  const Padding(
-                                                      padding:
-                                                          EdgeInsets.all(8)),
-                                                 if (common['bgColor'] !=
-                                                    null)
-                                                  SizedBox(
-                                                    width: 270.w,
-                                                    child: Row(
-                                                      mainAxisAlignment:
-                                                          MainAxisAlignment
-                                                              .spaceBetween,
-                                                      crossAxisAlignment:
-                                                          CrossAxisAlignment
-                                                              .center,
-                                                      children: [
-                                                        Container(
-                                                          padding:
-                                                              const EdgeInsets
-                                                                      .fromLTRB(
-                                                                  0, 10, 0, 0),
-                                                          child: Center(
-                                                            child: Text(
-                                                                    'common.bgColor',
-                                                                    style: deviceCardTitle(
-                                                                        context))
-                                                                .tr(),
-                                                          ),
-                                                        ),
-                                                        ToggleSwitch(
-                                                            initialLabelIndex:
-                                                                common[
-                                                                    'bgColor'],
-                                                            onToggle: (val) {
-                                                              setState(() {
-                                                                common['bgColor'] =
-                                                                    val;
-                                                              });
-                                                              var commondata =
-                                                                  jsonDecode(jsonEncode(
-                                                                      common));
-                                                                      print(commondata);
-                                                              _vrfsetttingController
-                                                                  .setCommon(
-                                                                      commondata);
-                                                            },
-                                                            activeBgColor:
-                                                                Theme.of(
-                                                                        context)
-                                                                    .colorScheme
-                                                                    .secondary,
-                                                            activeTextColor:
-                                                                Colors.white,
-                                                            icons: [],
-                                                            inactiveBgColor: Theme
-                                                                    .of(context)
-                                                                .unselectedWidgetColor,
-                                                            inactiveTextColor:
-                                                                Colors.white,
-                                                            labels: [
-                                                              tr('common.bgColor0'),
-                                                              tr('common.bgColor1')
-                                                            ])
-                                                      ],
-                                                    ),
-                                                  ),
-                                                
-                                                
-                                        
-                                                const Padding(
-                                                    padding: EdgeInsets.all(8)),
-                                                Container(
+                                      Row(
+                                        children: [
+                                          Column(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              if (common['isAutoLock'] != null)
+                                                SizedBox(
                                                   width: 270.w,
-                                                  padding:
-                                                      const EdgeInsets.fromLTRB(
-                                                          0, 0, 0, 20),
-                                                  child: Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .spaceBetween,
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .center,
-                                                    children: [
-                                                      Container(
-                                                        padding:
-                                                            const EdgeInsets
-                                                                    .fromLTRB(
-                                                                0, 10, 0, 0),
-                                                        child: Center(
-                                                          child: Column(
-                                                            mainAxisAlignment:
-                                                                MainAxisAlignment
-                                                                    .start,
-                                                            crossAxisAlignment:
-                                                                CrossAxisAlignment
-                                                                    .start,
-                                                            children: [
-                                                              Text('common.ota',
-                                                                      style: deviceCardTitle(
-                                                                          context))
-                                                                  .tr(),
-                                                              Padding(
-                                                                padding:
-                                                                    const EdgeInsets
-                                                                            .fromLTRB(
-                                                                        0,
-                                                                        15,
-                                                                        0,
-                                                                        0),
-                                                                child: Text(
-                                                                        version,
-                                                                        style: deviceCardDescription(
-                                                                            context))
-                                                                    .tr(),
-                                                              )
-                                                            ],
-                                                          ),
-                                                        ),
-                                                      ),
-                                                      TextButton.icon(
-                                                          onPressed: () {
-                                                            toOta();
-                                                          },
-                                                          icon: Icon(
-                                                            Icons.play_for_work,
-                                                            color: Theme.of(
-                                                                    context)
-                                                                .colorScheme
-                                                                .secondary,
-                                                          ),
-                                                          label: Text(
-                                                            'sendcommand',
-                                                            style: TextStyle(
-                                                                color: Theme.of(
-                                                                        context)
-                                                                    .colorScheme
-                                                                    .secondary),
-                                                          ).tr())
-                                                    ],
-                                                  ),
-                                                ),
-                                                Container(
-                                                  width: 270.w,
-                                                  padding:
-                                                      const EdgeInsets.fromLTRB(
-                                                          0, 0, 0, 20),
                                                   child: Row(
                                                     mainAxisAlignment:
                                                         MainAxisAlignment
@@ -852,39 +626,68 @@ class _commonPageState extends State<commonPage> {
                                                                 0, 10, 0, 0),
                                                         child: Center(
                                                           child: Text(
-                                                                  'common.restSystem',
+                                                                  'common.isAutoLock',
                                                                   style: deviceCardTitle(
                                                                       context))
                                                               .tr(),
                                                         ),
                                                       ),
-                                                      TextButton.icon(
-                                                          onPressed: () {
-                                                            toRestSystem();
+                                                      ToggleSwitch(
+                                                          initialLabelIndex:
+                                                              common[
+                                                                  'isAutoLock'],
+                                                          onToggle: (val) {
+                                                            setState(() {
+                                                              common['isAutoLock'] =
+                                                                  val;
+                                                            });
+                                                            var commondata =
+                                                                jsonDecode(
+                                                                    jsonEncode(
+                                                                        common));
+                                                            print(commondata);
+                                                            _vrfsetttingController
+                                                                .setCommon(
+                                                                    commondata);
                                                           },
-                                                          icon: Icon(
-                                                            Icons.play_for_work,
-                                                            color: Theme.of(
-                                                                    context)
-                                                                .colorScheme
-                                                                .secondary,
-                                                          ),
-                                                          label: Text(
-                                                            'sendcommand',
-                                                            style: TextStyle(
-                                                                color: Theme.of(
-                                                                        context)
-                                                                    .colorScheme
-                                                                    .secondary),
-                                                          ).tr())
+                                                          activeBgColor:
+                                                              Theme.of(context)
+                                                                  .colorScheme
+                                                                  .secondary,
+                                                          activeTextColor:
+                                                              Colors.white,
+                                                          icons: [],
+                                                          inactiveBgColor: Theme
+                                                                  .of(context)
+                                                              .unselectedWidgetColor,
+                                                          inactiveTextColor:
+                                                              Colors.white,
+                                                          labels: [
+                                                            tr('turnoff'),
+                                                            tr('turnon')
+                                                          ])
                                                     ],
                                                   ),
                                                 ),
-                                                Container(
+                                              if (common['isAutoLock'] != null)
+                                                const Padding(
+                                                    padding: EdgeInsets.all(8)),
+                                              if (common['isAutoLock'] != null)
+                                                SizedBox(
+                                                  width: 240,
+                                                  child: Text(
+                                                          'common.isAutoLockTip',
+                                                          style:
+                                                              deviceCardDescription(
+                                                                  context))
+                                                      .tr(),
+                                                ),
+                                              if (common['bgColor'] != null)
+                                                const Padding(
+                                                    padding: EdgeInsets.all(8)),
+                                              if (common['bgColor'] != null)
+                                                SizedBox(
                                                   width: 270.w,
-                                                  padding:
-                                                      const EdgeInsets.fromLTRB(
-                                                          0, 0, 0, 20),
                                                   child: Row(
                                                     mainAxisAlignment:
                                                         MainAxisAlignment
@@ -899,69 +702,246 @@ class _commonPageState extends State<commonPage> {
                                                                     .fromLTRB(
                                                                 0, 10, 0, 0),
                                                         child: Center(
-                                                          child: Column(
-                                                            mainAxisAlignment:
-                                                                MainAxisAlignment
-                                                                    .start,
-                                                            crossAxisAlignment:
-                                                                CrossAxisAlignment
-                                                                    .start,
-                                                            children: [
-                                                              Text('vrfsettting.devicetime',
-                                                                      style: deviceCardTitle(
-                                                                          context))
-                                                                  .tr(),
-                                                              if (timeobject !=
-                                                                      null &&
-                                                                  timeobject[
-                                                                          "year"] !=
-                                                                      null)
-                                                                Padding(
-                                                                  padding:
-                                                                      const EdgeInsets
-                                                                              .fromLTRB(
-                                                                          0,
-                                                                          15,
-                                                                          0,
-                                                                          0),
-                                                                  child: Text(
-                                                                          '${timeobject["year"]}-${timeobject["month"]}-${timeobject["day"]}  ${timeobject["hour"]}:${timeobject["minute"]}',
-                                                                          style:
-                                                                              deviceCardDescription(context))
-                                                                      .tr(),
-                                                                )
-                                                            ],
-                                                          ),
+                                                          child: Text(
+                                                                  'common.bgColor',
+                                                                  style: deviceCardTitle(
+                                                                      context))
+                                                              .tr(),
                                                         ),
                                                       ),
-                                                      TextButton.icon(
-                                                          onPressed: () {
-                                                            errorTime = 0;
-                                                            tosetdatetime();
+                                                      ToggleSwitch(
+                                                          initialLabelIndex:
+                                                              common['bgColor'],
+                                                          onToggle: (val) {
+                                                            setState(() {
+                                                              common['bgColor'] =
+                                                                  val;
+                                                            });
+                                                            var commondata =
+                                                                jsonDecode(
+                                                                    jsonEncode(
+                                                                        common));
+                                                            print(commondata);
+                                                            _vrfsetttingController
+                                                                .setCommon(
+                                                                    commondata);
                                                           },
-                                                          icon: Icon(
-                                                            Icons.play_for_work,
-                                                            color: Theme.of(
-                                                                    context)
-                                                                .colorScheme
-                                                                .secondary,
-                                                          ),
-                                                          label: Text(
-                                                            'synchronize',
-                                                            style: TextStyle(
-                                                                color: Theme.of(
-                                                                        context)
-                                                                    .colorScheme
-                                                                    .secondary),
-                                                          ).tr())
+                                                          activeBgColor:
+                                                              Theme.of(context)
+                                                                  .colorScheme
+                                                                  .secondary,
+                                                          activeTextColor:
+                                                              Colors.white,
+                                                          icons: [],
+                                                          inactiveBgColor: Theme
+                                                                  .of(context)
+                                                              .unselectedWidgetColor,
+                                                          inactiveTextColor:
+                                                              Colors.white,
+                                                          labels: [
+                                                            tr('common.bgColor0'),
+                                                            tr('common.bgColor1')
+                                                          ])
                                                     ],
                                                   ),
                                                 ),
-                                              ],
-                                            )
-                                          ],
-                                        ),
-                                      ),
+                                              const Padding(
+                                                  padding: EdgeInsets.all(8)),
+                                              Container(
+                                                width: 270.w,
+                                                padding:
+                                                    const EdgeInsets.fromLTRB(
+                                                        0, 0, 0, 20),
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.center,
+                                                  children: [
+                                                    Container(
+                                                      padding: const EdgeInsets
+                                                              .fromLTRB(
+                                                          0, 10, 0, 0),
+                                                      child: Center(
+                                                        child: Column(
+                                                          mainAxisAlignment:
+                                                              MainAxisAlignment
+                                                                  .start,
+                                                          crossAxisAlignment:
+                                                              CrossAxisAlignment
+                                                                  .start,
+                                                          children: [
+                                                            Text('common.ota',
+                                                                    style: deviceCardTitle(
+                                                                        context))
+                                                                .tr(),
+                                                            Padding(
+                                                              padding:
+                                                                  const EdgeInsets
+                                                                          .fromLTRB(
+                                                                      0,
+                                                                      15,
+                                                                      0,
+                                                                      0),
+                                                              child: Text(
+                                                                      version,
+                                                                      style: deviceCardDescription(
+                                                                          context))
+                                                                  .tr(),
+                                                            )
+                                                          ],
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    TextButton.icon(
+                                                        onPressed: () {
+                                                          toOta();
+                                                        },
+                                                        icon: Icon(
+                                                          Icons.play_for_work,
+                                                          color:
+                                                              Theme.of(context)
+                                                                  .colorScheme
+                                                                  .secondary,
+                                                        ),
+                                                        label: Text(
+                                                          'sendcommand',
+                                                          style: TextStyle(
+                                                              color: Theme.of(
+                                                                      context)
+                                                                  .colorScheme
+                                                                  .secondary),
+                                                        ).tr())
+                                                  ],
+                                                ),
+                                              ),
+                                              Container(
+                                                width: 270.w,
+                                                padding:
+                                                    const EdgeInsets.fromLTRB(
+                                                        0, 0, 0, 20),
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.center,
+                                                  children: [
+                                                    Container(
+                                                      padding: const EdgeInsets
+                                                              .fromLTRB(
+                                                          0, 10, 0, 0),
+                                                      child: Center(
+                                                        child: Text(
+                                                                'common.restSystem',
+                                                                style:
+                                                                    deviceCardTitle(
+                                                                        context))
+                                                            .tr(),
+                                                      ),
+                                                    ),
+                                                    TextButton.icon(
+                                                        onPressed: () {
+                                                          toRestSystem();
+                                                        },
+                                                        icon: Icon(
+                                                          Icons.play_for_work,
+                                                          color:
+                                                              Theme.of(context)
+                                                                  .colorScheme
+                                                                  .secondary,
+                                                        ),
+                                                        label: Text(
+                                                          'sendcommand',
+                                                          style: TextStyle(
+                                                              color: Theme.of(
+                                                                      context)
+                                                                  .colorScheme
+                                                                  .secondary),
+                                                        ).tr())
+                                                  ],
+                                                ),
+                                              ),
+                                              Container(
+                                                width: 270.w,
+                                                padding:
+                                                    const EdgeInsets.fromLTRB(
+                                                        0, 0, 0, 20),
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.center,
+                                                  children: [
+                                                    Container(
+                                                      padding: const EdgeInsets
+                                                              .fromLTRB(
+                                                          0, 10, 0, 0),
+                                                      child: Center(
+                                                        child: Column(
+                                                          mainAxisAlignment:
+                                                              MainAxisAlignment
+                                                                  .start,
+                                                          crossAxisAlignment:
+                                                              CrossAxisAlignment
+                                                                  .start,
+                                                          children: [
+                                                            Text('vrfsettting.devicetime',
+                                                                    style: deviceCardTitle(
+                                                                        context))
+                                                                .tr(),
+                                                            if (timeobject !=
+                                                                    null &&
+                                                                timeobject[
+                                                                        "year"] !=
+                                                                    null)
+                                                              Padding(
+                                                                padding:
+                                                                    const EdgeInsets
+                                                                            .fromLTRB(
+                                                                        0,
+                                                                        15,
+                                                                        0,
+                                                                        0),
+                                                                child: Text(
+                                                                        '${timeobject["year"]}-${timeobject["month"]}-${timeobject["day"]}  ${timeobject["hour"]}:${timeobject["minute"]}',
+                                                                        style: deviceCardDescription(
+                                                                            context))
+                                                                    .tr(),
+                                                              )
+                                                          ],
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    TextButton.icon(
+                                                        onPressed: () {
+                                                          errorTime = 0;
+                                                          tosetdatetime();
+                                                        },
+                                                        icon: Icon(
+                                                          Icons.play_for_work,
+                                                          color:
+                                                              Theme.of(context)
+                                                                  .colorScheme
+                                                                  .secondary,
+                                                        ),
+                                                        label: Text(
+                                                          'synchronize',
+                                                          style: TextStyle(
+                                                              color: Theme.of(
+                                                                      context)
+                                                                  .colorScheme
+                                                                  .secondary),
+                                                        ).tr())
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
+                                          )
+                                        ],
+                                      )
                                     ],
                                   ),
                                 ),

@@ -64,16 +64,14 @@ Future<Uint8List> _Ultra_ReadAll() async {
     if (BACKAWAIT[1] == 0xff) {
       Uint8List datLen = Uint8List(1);
       datLen[0] = BACKAWAIT[3] == 0xff ? BACKAWAIT[4] : BACKAWAIT[3];
-      blocknum = BACKAWAIT[3]*256+BACKAWAIT[4];
+      blocknum = BACKAWAIT[3] * 256 + BACKAWAIT[4];
     } else {
       Uint8List datLen = Uint8List(1);
       datLen[0] = BACKAWAIT[1];
       blocknum = datLen[0];
     }
   } catch (e) {}
-  Future.delayed(const Duration(milliseconds: 150), () {
-   
-  });
+  Future.delayed(const Duration(milliseconds: 150), () {});
   // String result = "";
   try {
     int finishBlock = 0;
@@ -187,7 +185,7 @@ String _NFC_data_read(Uint8List arry) {
   }
   String jsonString = "";
   try {
-    Uint8List payloadData = arry.sublist(i + 3 , i + payload);
+    Uint8List payloadData = arry.sublist(i + 3, i + payload);
     int randomByte = payloadData[0];
     // 遍历数组并将数组元素和随机字节进行异或运算
     for (int i = 1; i < payloadData.length; i++) {
@@ -562,10 +560,14 @@ checkPromission(context) async {
  */
 
 /// -----------------------  WIFI  -----------------------
-String mockJson = '{"kongbus":{"bd":9600,"py":0,"sb":1,"rD":10,"rT":100},"model":"MK4511-P1","ver":"V1.0_20231127160926","slaveAddr":1,"TR":0,"DI1":0,"DI2":0,"DI3":0,"DI4":0,"AI5":0,"AO6":0,"DO7":0,"X8":0,"X9":0,"X10":0,"X11":0,"upflag":40,"uptime":"202311291115297","forceEn":0,"forceTime":1,"mutiFunc":1,"stepMotorType":3,"stepMotorFreq":100,"stepMotorStep":0,"sn":"004A00544B31500B20363856","msgVersion":1,"WR":1}';
+String mockJson =
+    '{"kongbus":{"bd":9600,"py":0,"sb":1,"rD":10,"rT":100},"model":"MK4511-P1","ver":"V1.0_20231127160926","slaveAddr":1,"TR":0,"DI1":0,"DI2":0,"DI3":0,"DI4":0,"AI5":0,"AO6":0,"DO7":0,"X8":0,"X9":0,"X10":0,"X11":0,"upflag":40,"uptime":"202311291115297","forceEn":0,"forceTime":1,"mutiFunc":1,"stepMotorType":3,"stepMotorFreq":100,"stepMotorStep":0,"sn":"004A00544B31500B20363856","msgVersion":1,"WR":1}';
 
 toMockJson() async {
-  var dataBack = await Get.to(nfcConfigEditForm(JsonString: mockJson,isOnLine: true,));
+  var dataBack = await Get.to(nfcConfigEditForm(
+    JsonString: mockJson,
+    isOnLine: true,
+  ));
   print(dataBack);
 }
 
@@ -678,7 +680,6 @@ Future<void> _createUDP(context, Setting) async {
         Datagram? d = socket.receive();
         if (d == null) return;
         String message = Utf8Decoder().convert(d.data);
-       
 
         var messagaJson = json.decode(message);
         if (messagaJson['SN'] == Setting['sn'] && isUdpBack == false) {
@@ -942,9 +943,12 @@ Future<String> toConfigEdit(context, isAutoComply) async {
 }
 
 toNfcConfigEditForm(context, jsonString) async {
-  bool? back = await ResultConfirm.show<bool>(context, true);
+  // bool? back = await ResultConfirm.show<bool>(context, true);
   NFCConnectPageState.reset();
-  dataBack = await Get.to(nfcConfigEditForm(JsonString: jsonString,isOnLine: ErrorTime < 6,));
+  dataBack = await Get.to(nfcConfigEditForm(
+    JsonString: jsonString,
+    isOnLine: ErrorTime < 6,
+  ));
   // print(dataBack);
   // ignore: unnecessary_null_comparison
   if (dataBack != 'ddsHome') {
@@ -957,7 +961,6 @@ toNfcConfigEditForm(context, jsonString) async {
     Navigator.pop(context);
   }
 }
-
 
 var future;
 Future<void> toReadTheSensor(context, {String jsonString = ""}) async {
@@ -1046,7 +1049,7 @@ Future<void> toReadTheSensor(context, {String jsonString = ""}) async {
       String minute = TimeCheck(now.minute);
       //获取当前时间的秒
       String millisecond = TimeCheck(now.millisecond);
-      
+
       data['WR'] = 0;
       data['uptime'] = "$year$month$day$hour$minute$millisecond";
       sendUptime = "$year$month$day$hour$minute$millisecond";
@@ -1067,9 +1070,8 @@ Future<void> toReadTheSensor(context, {String jsonString = ""}) async {
 
     await Future.delayed(const Duration(milliseconds: 500));
     sendingPresent.changePresent(0);
-    sendingPresent.changeTip(tr("nfctryread",namedArgs: {
-      "ErrorTime":"${ErrorTime + 1}"
-    }));
+    sendingPresent.changeTip(
+        tr("nfctryread", namedArgs: {"ErrorTime": "${ErrorTime + 1}"}));
 
     if (ErrorTime > 10) {
       NFCConnectPageState.reset();
@@ -1121,7 +1123,6 @@ Future<void> toReadTheSensor(context, {String jsonString = ""}) async {
   await toNfcConfigEditForm(context, json.encode(finallyData));
 }
 
-
 Future<void> toSensor(context) async {
   SmartDialog.dismiss();
   String jsonString = "";
@@ -1136,7 +1137,8 @@ Future<void> toSensor(context) async {
         builder: (BuildContext context) {
           return AlertDialog(
               title: Text('sensortitle').tr(),
-              content: SingleChildScrollView(child: Text(jsonString)),elevation: 0,
+              content: SingleChildScrollView(child: Text(jsonString)),
+              elevation: 0,
               actions: <Widget>[
                 TextButton(
                   child: const Text('Approve'),

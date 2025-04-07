@@ -107,12 +107,28 @@ String apiHost = "btri-dev.midea.com";
 String file_Url = '';
 String externalVersion = '';
 String internalVersion = '';
+bool istoupdata = true;
 final options = BaseOptions(
   baseUrl: 'https://${apiHost}/api/apps-version-manager/',
   connectTimeout: const Duration(seconds: 30),
   receiveTimeout: const Duration(seconds: 60),
 );
 final dio = Dio(options);
+
+Future<bool> checkNet() async {
+  try {
+    bool isnetconnecd = true;
+    final response = await Dio().get('https://${apiHost}/');
+    print("response: ${response.statusCode}");
+    isnetconnecd = response.statusCode == 200;
+
+    return isnetconnecd;
+  } catch (e) {
+    print(e);
+
+    return false;
+  }
+}
 
 void _launchURL(String url) async {
   await launch(url);
@@ -147,30 +163,18 @@ checkversion(context) async {
           _launchURL(file_Url);
           return;
         } else {
-          divConfirmDialog(context,
-              confirmTitle: "提示",
-              confirmWidget: Container(
-                width: 560.w,
-                height: response.data['data']["msg"] != null &&
-                        response.data['data']["msg"] != ""
-                    ? 220
-                    : 100,
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      Padding(
-                          padding: const EdgeInsets.all(15),
-                          child: RichText(
-                            text: TextSpan(
-                              style: const TextStyle(
-                                  color: Colors.black,
-                                  height: 1.5,
-                                  fontSize: 16.0),
-                              text: "发现新版本可更新，是否下载？",
-                            ),
-                          )),
-                      if (response.data['data']["msg"] != null &&
-                          response.data['data']["msg"] != "")
+          if (istoupdata) {
+            divConfirmDialog(context,
+                confirmTitle: "提示",
+                confirmWidget: Container(
+                  width: 560.w,
+                  height: response.data['data']["msg"] != null &&
+                          response.data['data']["msg"] != ""
+                      ? 220
+                      : 100,
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
                         Padding(
                             padding: const EdgeInsets.all(15),
                             child: RichText(
@@ -179,20 +183,35 @@ checkversion(context) async {
                                     color: Colors.black,
                                     height: 1.5,
                                     fontSize: 16.0),
-                                text: response.data['data']["msg"],
+                                text: "发现新版本可更新，是否下载？",
                               ),
-                            ))
-                    ],
+                            )),
+                        if (response.data['data']["msg"] != null &&
+                            response.data['data']["msg"] != "")
+                          Padding(
+                              padding: const EdgeInsets.all(15),
+                              child: RichText(
+                                text: TextSpan(
+                                  style: const TextStyle(
+                                      color: Colors.black,
+                                      height: 1.5,
+                                      fontSize: 16.0),
+                                  text: response.data['data']["msg"],
+                                ),
+                              ))
+                      ],
+                    ),
                   ),
-                ),
-              )).then((value) => {
-                if (value)
-                  {
-                    _launchURL(file_Url)
-                    // Get.off(() => UpdateInProgressPage())
-                    // UpdateManager.downloadAndInstall(file_Url)
-                  }
-              });
+                )).then((value) => {
+                  istoupdata = value,
+                  if (value)
+                    {
+                      _launchURL(file_Url)
+                      // Get.off(() => UpdateInProgressPage())
+                      // UpdateManager.downloadAndInstall(file_Url)
+                    }
+                });
+          }
         }
       }
     }

@@ -46,24 +46,25 @@ class _deviceFormState extends State<deviceForm> {
   Map<int, List<Map<String, dynamic>>> acBus = {};
   String acBusKey = '';
 
-  Map<int, String> deviceType = {
-    1: 'devtype_xye_idu',
-    2: 'devtype_x1x2_idu',
-    3: 'devtype_wenkongqi_idu',
-    5: 'devtype_wkq_86m_idu',
-    6: 'devtype_x1x2ToRtu',
-    7: 'devtype_xye_v6_idu',
-    10: 'devtype_awm2611_sensor',
-    9: 'devtype_dds_sensor',
-    11: 'devtype_ksm_sensor',
-    12: 'devtype_mk3200',
-    13: 'devtype_mkb2',
-  };
-  Map<String, List> deviceTypeLimit = {
-    'deviceType-ac': [1, 2, 3, 5, 6, 7],
-    'deviceType-light': [12, 13],
-    'deviceType-sensor': [10, 11, 9]
-  };
+  // Map<int, String> deviceType = {
+  //   1: 'devtype_xye_idu',
+  //   2: 'devtype_x1x2_idu',
+  //   3: 'devtype_wenkongqi_idu',
+  //   5: 'devtype_wkq_86m_idu',
+  //   8: 'pocket_lynk_modbus',
+  //   6: 'devtype_x1x2ToRtu',
+  //   7: 'devtype_xye_v6_idu',
+  //   10: 'devtype_awm2611_sensor',
+  //   9: 'devtype_dds_sensor',
+  //   11: 'devtype_ksm_sensor',
+  //   12: 'devtype_mk3200',
+  //   13: 'devtype_mkb2',
+  // };
+  // Map<String, List> deviceTypeLimit = {
+  //   'deviceType-ac': [1, 2, 3, 5, 6, 7],
+  //   'deviceType-light': [12, 13],
+  //   'deviceType-sensor': [10, 11, 9, 8]
+  // };
 
   Map<String, int> deviceTypeCount = {
     'deviceType-ac': 0,
@@ -101,7 +102,7 @@ class _deviceFormState extends State<deviceForm> {
       Map<String, List<int>> acBustype = {
         'xye_list': [1, 7],
         'x1x2_list': [2],
-        'wkq_list': [3, 5, 6]
+        'wkq_list': [3, 5, 6, 4, 8]
       };
       acBustype.forEach((key, value) {
         List xye_list = [];
@@ -267,6 +268,8 @@ class _deviceFormState extends State<deviceForm> {
         "devtype_xye_v6_idu": "xye_v6",
         "devtype_wenkongqi_idu": "wenkongqi",
         "devtype_wkq_86m_idu": "wenkongqi_86m",
+        "devtype_demry_modbus_idu": "demry_modbus",
+        "devtype_pocket_lynk_modbus_idus": "pocket_lynk_modbus",
         "devtype_x1x2ToRtu": "x1x2ToRtu"
       };
       var _bus = busmap[deviceType[editItem_t]] ?? '';
@@ -435,7 +438,7 @@ class _deviceFormState extends State<deviceForm> {
 
   bool isinput = false;
   bool isAinput = false;
-  bool isA2input = false;
+  bool isA2input = true;
 
   @override
   Widget build(BuildContext context) {
@@ -501,7 +504,7 @@ class _deviceFormState extends State<deviceForm> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${tr('S0device_t')}  $deviceItemType  '),
+                Text('${tr('S0device_t')}  '),
                 const SizedBox(
                   height: 12,
                 ),
@@ -530,7 +533,7 @@ class _deviceFormState extends State<deviceForm> {
             padding: const EdgeInsets.fromLTRB(0, 0, 0, 15),
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(tr('S0device_a') + "$deviceItemType"),
+              Text(tr('S0device_a')),
               const SizedBox(
                 height: 12,
               ),
@@ -665,7 +668,7 @@ class _deviceFormState extends State<deviceForm> {
                       child: SizedBox(
                         width: 80.w,
                         child: Text(
-                          !isAinput ? tr('textinput') : tr('selectinput'),
+                          isAinput ? tr('textinput') : tr('selectinput'),
                           textAlign: TextAlign.center,
                           style: deviceCardDescription(context),
                         ),
@@ -780,7 +783,7 @@ class _deviceFormState extends State<deviceForm> {
                         child: SizedBox(
                           width: 80.w,
                           child: Text(
-                            !isinput ? tr('textinput') : tr('selectinput'),
+                            isinput ? tr('textinput') : tr('selectinput'),
                             textAlign: TextAlign.center,
                             style: deviceCardDescription(context),
                           ),
@@ -872,9 +875,9 @@ class _deviceFormState extends State<deviceForm> {
                                             .toString(),
                                         'label': (index == 0 ? "DO4" : "DO5")
                                             .toString(),
-                                        'value': (index + 1).toString()
+                                        'value': (index).toString()
                                       }),
-                              initValue: editItem['a'].toString(),
+                              initValue: editItem['a2'].toString(),
                               changeCallBack: (value) => {
                                 if (value != null)
                                   {
@@ -895,9 +898,7 @@ class _deviceFormState extends State<deviceForm> {
                           child: SizedBox(
                             width: 80.w,
                             child: Text(
-                              (!isA2input
-                                  ? tr('textinput')
-                                  : tr('selectinput')),
+                              (isA2input ? tr('textinput') : tr('selectinput')),
                               textAlign: TextAlign.center,
                               style: deviceCardDescription(context),
                             ),

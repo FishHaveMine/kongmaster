@@ -35,19 +35,20 @@ class _ddsDevicePagestate extends State<ddsDevicePage> {
 // #define devtype_ksm_sensor      11
 // #define devtype_mk3200        12
 // #define devtype_mkb2        13
-  Map<int, String> deviceType = {
-    0: 'devtype_none',
-    1: 'devtype_xye_idu',
-    2: 'devtype_x1x2_idu',
-    3: 'devtype_wenkongqi_idu',
-    5: 'devtype_wkq_86m_idu',
-    6: 'devtype_x1x2ToRtu',
-    7: 'devtype_xye_v6_idu',
-    10: 'devtype_awm2611_sensor',
-    11: 'devtype_ksm_sensor',
-    12: 'devtype_mk3200',
-    13: 'devtype_mkb2',
-  };
+  // Map<int, String> deviceType = {
+  //   0: 'devtype_none',
+  //   1: 'devtype_xye_idu',
+  //   2: 'devtype_x1x2_idu',
+  //   3: 'devtype_wenkongqi_idu',
+  //   5: 'devtype_wkq_86m_idu',
+  //   8: 'pocket_lynk_modbus',
+  //   6: 'devtype_x1x2ToRtu',
+  //   7: 'devtype_xye_v6_idu',
+  //   10: 'devtype_awm2611_sensor',
+  //   11: 'devtype_ksm_sensor',
+  //   12: 'devtype_mk3200',
+  //   13: 'devtype_mkb2',
+  // };
 
   List<Map<String, dynamic>> deviceTypeOp = [];
   _initOp() {

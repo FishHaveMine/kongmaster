@@ -48,38 +48,38 @@ var devices = {
 var scenes = {
   'sceneList': 
   [
-    {
-      "idx": 1,
-      "n": "on",
-      "des": "on1",
-      "turnon": [1, 2, 3, 4, 5],
-      "turnoff": [6,7,8]
-    },
-    {
-      "idx": 2,
-      "des": "on1",
-      "n": "off"
-    },
-    {
-      "idx": 3,
-      "des": "on1",
-      "n": "eco"
-    },
-    {
-      "idx": 4,
-      "des": "on1",
-      "n": "selfdefine-1"
-    },
-    {
-      "idx": 5,
-      "des": "on1",
-      "n": "selfdefine-2"
-    },
-    {
-      "idx": 6,
-      "des": "on1",
-      "n": "selfdefine-3"
-    }
+    // {
+    //   "idx": 1,
+    //   "n": "on",
+    //   "des": "on1",
+    //   "turnon": [1, 2, 3, 4, 5],
+    //   "turnoff": [6,7,8]
+    // },
+    // {
+    //   "idx": 2,
+    //   "des": "on1",
+    //   "n": "off"
+    // },
+    // {
+    //   "idx": 3,
+    //   "des": "on1",
+    //   "n": "eco"
+    // },
+    // {
+    //   "idx": 4,
+    //   "des": "on1",
+    //   "n": "selfdefine-1"
+    // },
+    // {
+    //   "idx": 5,
+    //   "des": "on1",
+    //   "n": "selfdefine-2"
+    // },
+    // {
+    //   "idx": 6,
+    //   "des": "on1",
+    //   "n": "selfdefine-3"
+    // }
   ]
 };
 var schedule = {

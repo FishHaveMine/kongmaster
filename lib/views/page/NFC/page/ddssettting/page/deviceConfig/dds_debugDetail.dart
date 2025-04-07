@@ -54,6 +54,7 @@ class _dds_debugDetailState extends State<dds_debugDetail>
   @override
   void initState() {
     super.initState();
+
     scrollmController.addListener(() {
       if (scrollmController.offset < 200 && showToTopBtn) {
         setState(() {
@@ -180,9 +181,9 @@ class _dds_debugDetailState extends State<dds_debugDetail>
               actions: [
                 TextButton(
                     onPressed: () async {
-                                var back = await Get.to(() => svgPrint(
-                                      editingDevice: editingDevice,
-                                    ));
+                      var back = await Get.to(() => svgPrint(
+                            editingDevice: editingDevice,
+                          ));
                     },
                     child: const Text(
                       "ddssettting.svgPrint",
@@ -238,7 +239,7 @@ class _dds_debugDetailState extends State<dds_debugDetail>
                                                   child: Text(
                                                 _tabs[0],
                                                 style: const TextStyle(
-                                                  fontFamily: 'APPLE MID',
+                                                    fontFamily: 'APPLE MID',
                                                     color: Color.fromRGBO(
                                                         51, 51, 51, 1),
                                                     fontSize: 16,
@@ -289,7 +290,7 @@ class _dds_debugDetailState extends State<dds_debugDetail>
                                                   child: Text(
                                                 _tabs[1],
                                                 style: const TextStyle(
-                                                  fontFamily: 'APPLE MID',
+                                                    fontFamily: 'APPLE MID',
                                                     color: Color.fromRGBO(
                                                         51, 51, 51, 1),
                                                     fontSize: 16,

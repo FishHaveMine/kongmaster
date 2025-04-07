@@ -71,14 +71,14 @@ class _dds_monitorState extends State<dds_monitor> {
 
   _startDebug() {
     _endDebug();
-     _timer = Timer.periodic(const Duration(seconds: 3), (timer) {
+    _timer = Timer.periodic(const Duration(seconds: 3), (timer) {
       _initTableInfo();
     });
   }
 
   _endDebug() {
     try {
-       if (_timer != null && _timer.isActive) {
+      if (_timer != null && _timer.isActive) {
         _timer.cancel();
       }
     } catch (e) {}
@@ -113,7 +113,7 @@ class _dds_monitorState extends State<dds_monitor> {
                   }
                 } else {
                   _nodeID[element['name']] = element['id'];
-                   String devid = '${editingDevice['dev_idx']}_${element['id']}';
+                  String devid = '${editingDevice['dev_idx']}_${element['id']}';
                   _nodeValue[devid] = "";
                   _nodeValue['${devid}Key'] = element['id'];
                   _nodeValue['${devid}Setting'] = "";
@@ -141,7 +141,7 @@ class _dds_monitorState extends State<dds_monitor> {
       }
     } catch (e) {
       errorTime++;
-      if(errorTime > 10){
+      if (errorTime > 10) {
         errorTime = 0;
         _endDebug();
       }
@@ -162,8 +162,7 @@ class _dds_monitorState extends State<dds_monitor> {
         String getValue = value == null ? nodeValue[5] : value.toString();
         setState(() {
           _nodeValue[devid] = getValue;
-          _nodeValue[devid + 'Key'] =
-              devid + DateTime.now().toString();
+          _nodeValue[devid + 'Key'] = devid + DateTime.now().toString();
         });
       } catch (e) {}
     }
@@ -182,14 +181,14 @@ class _dds_monitorState extends State<dds_monitor> {
     configuration.forEach((configurationkey, configurationvalue) {
       for (var element in configurationvalue) {
         if (element['label'] == 'summary') {
-          List<Widget> _page = [
-            
-          ];
+          List<Widget> _page = [];
           if (element['page'] != null) {
             element['page'].forEach((key, value) {
               String nodeIDbyName = _nodeID[value.toString()] ?? "";
               if (nodeIDbyName != "") {
-                String nod = configurationkey.toString().split('.')[0] + '_' + nodeIDbyName;
+                String nod = configurationkey.toString().split('.')[0] +
+                    '_' +
+                    nodeIDbyName;
                 nodeIDbyName = nod;
                 String changeKey = '${nodeIDbyName}Setting';
                 bool nodeCanEdit = false;
@@ -209,7 +208,11 @@ class _dds_monitorState extends State<dds_monitor> {
                             ? Row(
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
-                                  Text(_nodeValue[nodeIDbyName] != null ? _nodeValue[nodeIDbyName]!.toString() : '',
+                                  Text(
+                                          _nodeValue[nodeIDbyName] != null
+                                              ? _nodeValue[nodeIDbyName]!
+                                                  .toString()
+                                              : '',
                                           style: listInput(context))
                                       .tr(),
                                   // const Icon(Icons.chevron_right)
@@ -218,9 +221,10 @@ class _dds_monitorState extends State<dds_monitor> {
                             : Container(
                                 width: 120,
                                 height: 20,
-                                key: _nodeValue['${nodeIDbyName}Key'] != null ?  ValueKey(
-                                    value + _nodeValue['${nodeIDbyName}Key']) : ValueKey(
-                                    value),
+                                key: _nodeValue['${nodeIDbyName}Key'] != null
+                                    ? ValueKey(value +
+                                        _nodeValue['${nodeIDbyName}Key'])
+                                    : ValueKey(value),
                                 child: Focus(
                                   onFocusChange: (hasFocus) async {
                                     if (!hasFocus &&
@@ -260,11 +264,13 @@ class _dds_monitorState extends State<dds_monitor> {
                                   child: TextFormField(
                                       textAlign: TextAlign.end,
                                       style: listInput(context),
-                                      initialValue:
-                                          _nodeValue[nodeIDbyName] != null ? _nodeValue[nodeIDbyName]!.toString() : '',
+                                      initialValue: _nodeValue[nodeIDbyName] !=
+                                              null
+                                          ? _nodeValue[nodeIDbyName]!.toString()
+                                          : '',
                                       keyboardType:
                                           const TextInputType.numberWithOptions(
-                                              decimal: true),
+                                              signed: true, decimal: true),
                                       decoration: InputDecoration(
                                           border: InputBorder.none,
                                           hintText:

@@ -527,7 +527,7 @@ class _dds_monitorDetailState extends State<dds_monitorDetail> {
                                     _nodeValue[nodeIDbyName].toString(),
                                 keyboardType:
                                     const TextInputType.numberWithOptions(
-                                        decimal: true), //设置键盘为数字
+                                        signed: true, decimal: true), //设置键盘为数字
                                 inputFormatters: [
                                   FilteringTextInputFormatter.allow(RegExp(
                                       r'^\d+\.?\d{0,' +

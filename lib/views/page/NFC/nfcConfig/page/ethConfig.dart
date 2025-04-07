@@ -274,6 +274,9 @@ Widget _createItemWidget(
           child: TextFormField(
               enabled: !isDisable && isEnabled,
               validator: (v) {
+                if (callKey == "password" || callKey == 'pw') {
+                  return null;
+                }
                 if (v == null || v.isEmpty) {
                   return tr('inpttip');
                 }

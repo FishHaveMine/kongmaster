@@ -656,6 +656,7 @@ class _parameterinfoState extends State<parameterinfo> {
                         }
                       },
                       child: TextFormField(
+                          textInputAction: TextInputAction.done, // 设置“完成”按钮
                           textAlign: TextAlign.end,
                           // readOnly: editItem['modelname'] == 'mainModelv1',
                           key: ValueKey(
@@ -664,7 +665,7 @@ class _parameterinfoState extends State<parameterinfo> {
                                   ['value']
                               .toString(),
                           keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true), //设置键盘为数字
+                              signed: true, decimal: true), //设置键盘为数字
                           inputFormatters: [
                             FilteringTextInputFormatter.allow(RegExp(
                                 // ignore: prefer_interpolation_to_compose_strings

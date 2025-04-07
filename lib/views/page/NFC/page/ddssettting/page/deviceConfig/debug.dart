@@ -480,7 +480,7 @@ class _debugpageState extends State<debugpage> {
                                     _nodeValue[nodeIDbyName].toString(),
                                 keyboardType:
                                     const TextInputType.numberWithOptions(
-                                        decimal: true), //设置键盘为数字
+                                        signed: true, decimal: true), //设置键盘为数字
                                 inputFormatters: [
                                   FilteringTextInputFormatter.allow(
                                       RegExp(r'^\d+\.?\d{0,2}')),

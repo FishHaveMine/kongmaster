@@ -13,6 +13,7 @@ import 'package:kong/GetxController/pageStatus.dart';
 import 'package:kong/unit/confirm.dart';
 import 'package:kong/views/page/NFC/page/connect/connect.dart';
 
+import '../NFC/nfcConfig/nfcConfigForm.dart';
 import 'page/index.dart';
 import 'unit/udpUnit.dart';
 
@@ -26,6 +27,7 @@ class vrfIndexView extends StatefulWidget {
 class _vrfIndexViewState extends State<vrfIndexView> {
   final _pageStatus = Get.put(pageStatusController());
   int _status = 0;
+  int _port = 8110;
   String type = "dds_vrf";
   RawDatagramSocket? socket;
   // ignore: non_constant_identifier_names
@@ -47,7 +49,7 @@ class _vrfIndexViewState extends State<vrfIndexView> {
     SmartDialog.showLoading(msg: "${tr("udpinit")}....");
     try {
       final RawDatagramSocket socketSet =
-          await RawDatagramSocket.bind(InternetAddress.anyIPv4, 8110);
+          await RawDatagramSocket.bind(InternetAddress.anyIPv4, _port);
       socket = socketSet;
       setState(() {
         socket;
@@ -108,11 +110,15 @@ class _vrfIndexViewState extends State<vrfIndexView> {
                 }
                 // Get.to(vrfsettting());
               }
-            } catch (e) {}
+            } catch (e) {
+              print(e);
+            }
           } else {}
         }
       });
     } catch (e) {
+      print(e);
+      _port++;
       SmartDialog.dismiss();
       bool isback = await divConfirmDialog(context,
           confirmDescription: tr('udpiniterror'));
@@ -234,6 +240,64 @@ class _vrfIndexViewState extends State<vrfIndexView> {
   void dispose() {
     super.dispose();
     clearSocket();
+  }
+
+  var mockJson = {
+    "sn": "CCMDDSEE0EFE0FB27D160F11B53E6E",
+    "eth": {
+      "ip": [192, 168, 100, 185],
+      "netmask": [255, 255, 255, 0],
+      "gw": [192, 168, 100, 1],
+      "mac": [192, 73, 239, 232, 129, 3],
+      "dhcp": 0
+    },
+    "wifi": {
+      "on": 0,
+      "mo": 0,
+      "ap": {
+        "ssid": "dds_c049efe88103",
+        "password": "",
+        "am": 4,
+        "mac": [192, 73, 239, 232, 129, 1]
+      },
+      "sta": {
+        "ssid": "kong_wifi",
+        "password": "123456",
+        "mac": [192, 73, 239, 232, 129, 0]
+      }
+    },
+    "bacnet": {
+      "devName": "kong_dds",
+      "devInstance": 43210,
+      "bbmdEnable": 0,
+      "bbmdPort": 48562,
+      "bbmdTTL": 300,
+      "bbmdIP": [192, 168, 100, 66]
+    },
+    "system": {"pincode": "123AB@ab"},
+    "modbus": {
+      "baud": 9600,
+      "parity": 0,
+      "stopbit": 1,
+      "reqDelay": 10,
+      "respTimeout": 100
+    },
+    "kongbus": {
+      "baud": 9600,
+      "parity": 0,
+      "stopbit": 1,
+      "reqDelay": 10,
+      "respTimeout": 100
+    },
+    "uptime": "202304171041498"
+  };
+
+  toMockJson() async {
+    var dataBack = await Get.to(nfcConfigEditForm(
+      JsonString: json.encode(mockJson),
+      isOnLine: true,
+    ));
+    print(dataBack);
   }
 
   @override

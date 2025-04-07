@@ -310,6 +310,7 @@ class _loginWebState extends State<registerWeb> {
       await prefs.setString('userId', now.millisecondsSinceEpoch.toString());
       final response = await dio.post(Api.PHONECODE,
           data: {...send, 'sign': digest.toString().toUpperCase()});
+      print(response);
       if (response.data['success']) {
         isPassVerity.value = true;
         SmartDialog.dismiss();
@@ -705,7 +706,7 @@ class _loginWebState extends State<registerWeb> {
                                             style: TextStyle(
                                                 fontSize: 14,
                                                 fontWeight: FontWeight.w400,
-                                                color: !isPassPhone.value
+                                                color: isPassPhone.value
                                                     ? Theme.of(context)
                                                         .focusColor
                                                     : Color.fromRGBO(
@@ -731,8 +732,12 @@ class _loginWebState extends State<registerWeb> {
                                                                 17, 28, 0.5)))
                                                 .tr(),
                                     onPressed: () async {
-                                      if (isPassVerity.value) {
-                                        if (countTime.value <= 0) {
+                                      isPassPhone.value =
+                                          validatePhone(Userphone.value) ==
+                                              null;
+                                      if (!isPassVerity.value) {
+                                        if (countTime.value <= 0 ||
+                                            countTime.value == 60) {
                                           sendTheCode();
                                         }
                                       } else {

@@ -70,12 +70,14 @@ class NFCConnectPageState extends State<NFCConnectPage> {
   void initState() {
     // TODO: implement initState
     super.initState();
-    initNFC(context, () {
-      setState(() {
-        _status = _pageStatus.getPageStatus();
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+      initNFC(context, () {
+        setState(() {
+          _status = _pageStatus.getPageStatus();
+        });
+        reset();
+        startConnect(context);
       });
-      reset();
-      startConnect(context);
     });
   }
 
@@ -88,7 +90,8 @@ class NFCConnectPageState extends State<NFCConnectPage> {
     initiosStatus();
     try {
       ErrorTime = 100; //直接退出循环
-      await future.cancel(); // 取消执行
+      await future.cancel(); // 取消执行§
+      await FlutterNfcKit.finish();
     } catch (e) {}
 
     try {
@@ -130,7 +133,7 @@ class NFCConnectPageState extends State<NFCConnectPage> {
             timeout: Duration(seconds: 120),
             iosMultipleTagMessage: "Multiple tags found!",
             iosAlertMessage: "Scan your tag");
-            print('开启扫描标签 120秒超时');
+        print('开启扫描标签 120秒超时');
       } catch (e) {
         print('FlutterNfcKit.poll error ${e}');
         connectStatus.value = 0;
@@ -183,7 +186,7 @@ class NFCConnectPageState extends State<NFCConnectPage> {
               } catch (e) {
                 print('释放NFC资源失败：${e}');
               }
-              
+
               try {
                 reset();
               } catch (e) {
@@ -378,9 +381,12 @@ class NFCConnectPageState extends State<NFCConnectPage> {
 
                                                   print('开始扫描标签');
                                                   //开始扫描
-                                                  initNFC(context, () => {
-                                                    startConnect(context)
-                                                  });
+                                                  initNFC(
+                                                      context,
+                                                      () => {
+                                                            startConnect(
+                                                                context)
+                                                          });
                                                 },
                                                 child:
                                                     const Text("nfcscan").tr()),
@@ -539,7 +545,10 @@ class NFCConnectPageState extends State<NFCConnectPage> {
                                                                             8))))),
                                                         onPressed: () {
                                                           initiosStatus();
-                                                          iosOnlyReadSensorios(context, widget.isAutoComply);
+                                                          iosOnlyReadSensorios(
+                                                              context,
+                                                              widget
+                                                                  .isAutoComply);
                                                         },
                                                         child: const Text(
                                                                 "nfcscan")
@@ -566,13 +575,15 @@ class NFCConnectPageState extends State<NFCConnectPage> {
                                                                         BorderRadius.all(Radius.circular(
                                                                             8))))),
                                                         onPressed: () async {
-                                                          if (!Platform.isAndroid) {
-                                                            iosOnlytryToWirteJsonRe(context);
-                                                          }  
+                                                          if (!Platform
+                                                              .isAndroid) {
+                                                            iosOnlytryToWirteJsonRe(
+                                                                context);
+                                                          }
                                                         },
-                                                        child:
-                                                            const Text("sendagain")
-                                                                .tr()),
+                                                        child: const Text(
+                                                                "sendagain")
+                                                            .tr()),
                                                   ),
                                                 if (connectStatus.value == 6)
                                                   SizedBox(
@@ -595,7 +606,8 @@ class NFCConnectPageState extends State<NFCConnectPage> {
                                                                             8))))),
                                                         onPressed: () async {
                                                           try {
-                                                            await FlutterNfcKit.finish();
+                                                            await FlutterNfcKit
+                                                                .finish();
                                                           } catch (e) {}
                                                           // await Future.delayed(const Duration(seconds: 1), () {});
                                                           // await FlutterNfcKit.poll(
@@ -608,9 +620,9 @@ class NFCConnectPageState extends State<NFCConnectPage> {
                                                           // // ignore: use_build_context_synchronously
                                                           // tryToCheckJsonIsUpdata(context);
                                                         },
-                                                        child:
-                                                            const Text("onlinedata")
-                                                                .tr()),
+                                                        child: const Text(
+                                                                "onlinedata")
+                                                            .tr()),
                                                   )
                                               ],
                                             ),

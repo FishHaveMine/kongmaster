@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:easy_localization/easy_localization.dart';
@@ -40,10 +41,21 @@ Future<void> iosOnlyReadSensorios(context, isAutoComply) async {
   try {
     String backString = '';
     if (iosOnly_nfcBackConfig == '') {
+      print("开始读取");
+
+      NFCAvailability isNFCAvailability = await FlutterNfcKit.nfcAvailability;
+      print("isNFCAvailability: $isNFCAvailability");
+
       await FlutterNfcKit.poll(
-          iosAlertMessage: tr("nfcreadtitle"), timeout: const Duration(seconds: 5));
+          iosAlertMessage: tr("nfcreadtitle"),
+          timeout: const Duration(seconds: 60 * 5));
+
+      // List tag = await FlutterNfcKit.readNDEFRecords();
+      // print("tag:  $tag");
+
       Uint8List back = await iosOnly_Ultra_ReadAll();
       backString = iosOnly_NFC_data_read(back);
+      print(back);
       iosOnly_nfcBackConfig = backString;
 
       try {
@@ -74,6 +86,7 @@ Future<void> iosOnlyReadSensorios(context, isAutoComply) async {
             data['uptime'] = "$year$month$day$hour$minute$millisecond";
             String send = json.encode(data);
             bool isWriteFinsh = await iosOnly_toCompletedWriteTheJSON(send);
+            print("isWriteFinsh: $isWriteFinsh");
             if (!isWriteFinsh) {
               if (iosOnly_getConfigTime < 10) {
                 iosOnly_getConfigTime++;
@@ -87,11 +100,13 @@ Future<void> iosOnlyReadSensorios(context, isAutoComply) async {
                 await FlutterNfcKit.finish(iosErrorMessage: tr('writererror'));
               }
             } else {
-              await FlutterNfcKit.finish(iosAlertMessage:tr("nfcupdatasuccess"));
+              await FlutterNfcKit.finish(
+                  iosAlertMessage: tr("nfcupdatasuccess"));
               Navigator.of(context).pop();
             }
           } else {
-            await FlutterNfcKit.finish(iosAlertMessage: tr("nfcrgetconfig"));
+            // await FlutterNfcKit.finish(iosAlertMessage: tr("nfcrgetconfig"));
+            print("backString: $backString");
             NFCConnectPageState.reset();
             var dataBack = await Get.to(nfcConfigEditForm(
               JsonString: backString,
@@ -105,10 +120,11 @@ Future<void> iosOnlyReadSensorios(context, isAutoComply) async {
           }
           return;
         } else {
-          await Future.delayed(const Duration(seconds: 1), () {});
+          SmartDialog.showLoading(msg: tr("loading"));
+          await Future.delayed(const Duration(seconds: 10), () {});
 
           await FlutterNfcKit.finish(iosAlertMessage: tr('nfcrgetenvironment'));
-          SmartDialog.showLoading(msg: tr("loading"));
+
           await Future.delayed(const Duration(seconds: 4), () {
             SmartDialog.dismiss();
           });
@@ -119,7 +135,9 @@ Future<void> iosOnlyReadSensorios(context, isAutoComply) async {
     }
 
     if (!iosOnly_isWriteFinsh) {
-      await FlutterNfcKit.poll(iosAlertMessage: tr("nfcrupconfig"),timeout: const Duration(seconds: 2));
+      await FlutterNfcKit.poll(
+          iosAlertMessage: tr("nfcrupconfig"),
+          timeout: const Duration(seconds: 2));
       var data = json.decode(backString);
       // 获取当前时间对象
       DateTime now = DateTime.now();
@@ -160,15 +178,15 @@ Future<void> iosOnlyReadSensorios(context, isAutoComply) async {
       });
     }
 
-    await FlutterNfcKit.poll(iosAlertMessage: tr("nfcrgetenvironmentpoll"),timeout: const Duration(seconds: 1));
+    await FlutterNfcKit.poll(
+        iosAlertMessage: tr("nfcrgetenvironmentpoll"),
+        timeout: const Duration(seconds: 1));
     Uint8List back = await iosOnly_Ultra_ReadAll();
     String tillNowString = iosOnly_NFC_data_read(back);
     var tillNowdata = json.decode(tillNowString);
     if (tillNowdata['uptime'].toString() != iosOnly_sendUptime ||
         tillNowdata['upflag'].toString() != iosOnly_upflag) {
-      await Future.delayed(const Duration(seconds: 1), () {
-       
-      });
+      await Future.delayed(const Duration(seconds: 1), () {});
       FlutterNfcKit.finish(iosAlertMessage: tr('nfcrgetenvironmentsuccess'));
       iosEditConfig(tillNowdata, context);
       return;
@@ -186,12 +204,85 @@ Future<void> iosOnlyReadSensorios(context, isAutoComply) async {
       }
     }
   } catch (e) {
+    print('$e'); // Prints after 1 second.
+
+    await FlutterNfcKit.finish();
+    SmartDialog.showLoading(
+        clickMaskDismiss: true, builder: (_) => const secondscount());
     iosOnly_getConfigTime++;
-    FlutterNfcKit.finish();
-    await Future.delayed(const Duration(seconds: 1), () {
+    print(
+        'iosOnly_nfcBackConfig : $iosOnly_nfcBackConfig'); // Prints after 1 second.
+    iosOnly_nfcBackConfig = "";
+    print("FlutterNfcKit.finish");
+    await Future.delayed(const Duration(seconds: 10), () async {
       print('One second has passed.'); // Prints after 1 second.
+      iosOnly_nfcBackConfig = "";
+      SmartDialog.dismiss();
+      // await iosOnlyReadSensorios(context, isAutoComply);
+      NFCConnectPageState.connectStatus.value = 1;
     });
-    await iosOnlyReadSensorios(context, isAutoComply);
+
+    print("iosOnlyReadSensorios");
+  }
+}
+
+class secondscount extends StatefulWidget {
+  const secondscount({super.key});
+
+  @override
+  State<secondscount> createState() => _MyWidgetState();
+}
+
+class _MyWidgetState extends State<secondscount> {
+  late Timer _timer;
+  int _countdown = 10;
+
+  @override
+  void initState() {
+    super.initState();
+    startCountdown();
+  }
+
+  void startCountdown() {
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_countdown > 0) {
+        setState(() {
+          _countdown--;
+        });
+      } else {
+        _timer.cancel();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 120,
+      height: 120,
+      decoration: new BoxDecoration(
+        color: Colors.black,
+        //设置四周圆角 角度
+        borderRadius: BorderRadius.all(Radius.circular(15.0)),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text(
+            "$_countdown s",
+            style: const TextStyle(color: Colors.white),
+          ),
+          const Text("等待服务重启", style: TextStyle(color: Colors.white))
+        ],
+      ),
+    );
   }
 }
 
@@ -213,38 +304,45 @@ iosEditConfig(finallyData, context) async {
 
 String needSend = '';
 iosOnlytryToWirteJsonRe(context) async {
-  iosOnlytryToWirteJson(needSend,context);
+  iosOnlytryToWirteJson(needSend, context);
 }
+
 iosOnlytryToWirteJson(send, context) async {
   needSend = send;
   SmartDialog.showLoading(msg: tr("nfclogining"));
   await Future.delayed(const Duration(seconds: 2), () {
     SmartDialog.dismiss();
   });
-  await FlutterNfcKit.poll(
-      iosMultipleTagMessage: tr("nfctipiosMultipleTagMessage"), iosAlertMessage: tr("nfctipiosAlertMessage"));
-  bool isWriteFinsh = false;
-  if (send != '') {
-    isWriteFinsh = await iosOnly_toCompletedWriteTheJSON(send);
-    if (!isWriteFinsh) {
-      try {
-        if (iosOnlytryToWirteJsonTime < 10) {
-          iosOnlytryToWirteJsonTime++;
-          FlutterNfcKit.finish();
-          await Future.delayed(const Duration(seconds: 1), () {});
-          await iosOnlytryToWirteJson(send, context);
-        } else {
-          await FlutterNfcKit.finish(iosAlertMessage: tr("nfcupdataerror"));
+  try {
+    await FlutterNfcKit.poll(
+        iosMultipleTagMessage: tr("nfctipiosMultipleTagMessage"),
+        iosAlertMessage: tr("nfctipiosAlertMessage"));
+    bool isWriteFinsh = false;
+    if (send != '') {
+      isWriteFinsh = await iosOnly_toCompletedWriteTheJSON(send);
+      if (!isWriteFinsh) {
+        try {
+          if (iosOnlytryToWirteJsonTime < 10) {
+            iosOnlytryToWirteJsonTime++;
+            FlutterNfcKit.finish();
+            await Future.delayed(const Duration(seconds: 1), () {});
+            await iosOnlytryToWirteJson(send, context);
+          } else {
+            await FlutterNfcKit.finish(iosAlertMessage: tr("nfcupdataerror"));
+          }
+          return;
+        } catch (e) {
+          print('释放NFC资源失败：${e}');
         }
-        return;
-      } catch (e) {
-        print('释放NFC资源失败：${e}');
+        await Future.delayed(const Duration(seconds: 2));
+      } else {
+        await FlutterNfcKit.finish(iosAlertMessage: tr("nfcupdatasuccess"));
+        Navigator.of(context).pop();
       }
-      await Future.delayed(const Duration(seconds: 2));
-    } else {
-      await FlutterNfcKit.finish(iosAlertMessage: tr("nfcupdatasuccess"));
-      Navigator.of(context).pop();
     }
+  } catch (e) {
+    await FlutterNfcKit.finish();
+    print(e);
   }
 }
 
@@ -389,6 +487,7 @@ Future<Uint8List> iosOnly_Ultra_ReadAll() async {
       for (int start = 0; start < 16; start++) {
         back[i * 4 + start] = BACKAWAIT[start];
       }
+      print(BACKAWAIT);
       Address += 4;
     }
   } catch (e) {

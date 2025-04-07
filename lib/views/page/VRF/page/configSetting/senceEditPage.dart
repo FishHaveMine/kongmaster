@@ -66,10 +66,10 @@ class _senceEditPageState extends State<senceEditPage> {
     String scenceName = '自定义';
     switch (scenes.length) {
       case 0:
-        scenceName = '营业';
+        scenceName = '打烊';
         break;
       case 1:
-        scenceName = '打烊';
+        scenceName = '营业';
         break;
       case 2:
         scenceName = '店员';

@@ -145,10 +145,10 @@ class ResultConfirm extends StatelessWidget {
 
 TextStyle getTipTitle(context) {
   // 获取当前的语言
-  Locale currentLocale = context.locale;
+  // Locale currentLocale = .locale;
 
   // 获取语言代码和国家代码
-  String languageCode = currentLocale.languageCode;
+  String languageCode = "cn";
   TextStyle titleStyle = TextStyle(
       // 文字颜色
       color: const Color.fromRGBO(38, 38, 38, 1),
@@ -179,10 +179,11 @@ TextStyle getTipTitle(context) {
 
 TextStyle getTipContent(context) {
   // 获取当前的语言
-  Locale currentLocale = context.locale;
+  // Locale currentLocale = context.locale;
 
   // 获取语言代码和国家代码
-  String languageCode = currentLocale.languageCode;
+
+  String languageCode = "cn";
   TextStyle titleStyle = TextStyle(
       // 文字颜色
       color: const Color.fromRGBO(18, 80, 123, 1),

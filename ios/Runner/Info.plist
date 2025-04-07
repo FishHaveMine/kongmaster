@@ -26,30 +26,27 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-   <key>NSLocalNetworkUsageDescription</key>
-   <string>此应用程序需要使用UDP功能来搜索设备</string>
-
-   <key>NSBonjourServices</key>
-   <array>
-       <string>_yourservice._udp</string> 
-   </array>
-
-   <key>NSAppTransportSecurity</key>
-   <dict>
-       <key>NSAllowsArbitraryLoads</key>
-       <true/>
-   </dict>
-
 	<key>NFCReaderUsageDescription</key>
 	<string>此应用程序需要使用NFC功能来读写硬件配置信息</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>此应用程序需要使用蓝牙功能来连接硬件</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>
 	<string>此应用程序需要使用蓝牙功能来连接硬件</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_yourservice._udp</string>
+	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Allow access to your camera to take pictures and videos.</string>
 	<key>NSDocumentsFolderUsageDescription</key>
 	<string>Allow access to your files to select documents.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>此应用程序需要使用UDP功能来搜索设备</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>此应用程序需要位置信息开启蓝牙功能</string>
 	<key>NSLocationAlwaysUsageDescription</key>

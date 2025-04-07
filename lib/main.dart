@@ -70,22 +70,31 @@ void main() async {
       ),
     ),
   );
+  bool conn = false;
   String en_US = "";
   String zh_CN = "";
   try {
-    zh_CN = await fetchAndSaveJsonData("zh_CN");
-    en_US = await fetchAndSaveJsonData("en_US");
+    conn = await checkNet();
+    if (conn) {
+      try {
+        zh_CN = await fetchAndSaveJsonData("zh_CN");
+        en_US = await fetchAndSaveJsonData("en_US");
+      } catch (e) {}
+
+      await Future.delayed(const Duration(seconds: 2));
+    }
   } catch (e) {}
 
-  await Future.delayed(const Duration(seconds: 2));
   runApp(
     EasyLocalization(
         supportedLocales: const [Locale('zh', 'CN'), Locale('en', 'US')],
         // path:
         //     'http://192.168.100.165:3000/translations', // <-- change the path of the translation files
-        path: en_US != ""
-            ? en_US
-            : 'https://btri-dev.midea.com/api/mibp-basic-account/v1/i18n/kv/pair?source=kongmaster&',
+        path: !conn
+            ? 'assets/translations'
+            : en_US != ""
+                ? en_US
+                : 'assets/translations',
         fallbackLocale: const Locale('zh', 'CN'),
         child: MyApp()),
   );
