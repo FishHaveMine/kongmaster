@@ -11,6 +11,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:kong/GetxController/pageStatus.dart';
 import 'package:kong/unit/confirm.dart';
+import 'package:kong/views/page/File/index.dart';
 import 'package:kong/views/page/NFC/page/connect/connect.dart';
 
 import '../NFC/nfcConfig/nfcConfigForm.dart';
@@ -496,8 +497,10 @@ class _vrfIndexViewState extends State<vrfIndexView> {
                                   ),
                                   child: ListTile(
                                     onTap: () async {
-                                      Navigator.of(context)
-                                          .pushNamed('/nfcConfigList');
+                                      Get.to(nfcConfigList(
+                                        isSelectImport: false,
+                                        deviceType: '_VRF',
+                                      ));
                                     },
                                     title: Row(
                                       children: [
