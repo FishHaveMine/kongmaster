@@ -782,7 +782,7 @@ class _wifi_pageState extends State<wifi_page> {
                 title: Padding(
               padding: const EdgeInsets.fromLTRB(0, 15, 0, 15),
               child: Text(
-                "WIFI 配置",
+                "Wireless Network 配置",
                 style: TextStyle(
                     // 文字颜色
                     color: Theme.of(context).colorScheme.secondary,
